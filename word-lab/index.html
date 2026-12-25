@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rainbow Word Lab" />
+  <meta name="theme-color" content="#090b1a" />
+  <title>Rainbow Word Lab v2.0 — Starlight Spelling Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-midnight: #090b1a;
+      --glass-bg: rgba(16, 20, 46, 0.74);
+      --glass-sub: rgba(24, 30, 66, 0.68);
+      --glass-border: rgba(165, 180, 252, 0.25);
+      --glow-a: rgba(139, 92, 246, 0.30);
+      --glow-b: rgba(56, 189, 248, 0.26);
+      --glow-c: rgba(244, 114, 182, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-midnight);
+      color: #f8fafc;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      transition: background-color 0.7s ease;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    #starfield-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #ambient-glow {
+      position: fixed;
+      inset: -15%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(46% 42% at 16% 18%, var(--glow-a), transparent 70%),
+        radial-gradient(46% 42% at 84% 24%, var(--glow-b), transparent 70%),
+        radial-gradient(52% 46% at 50% 86%, var(--glow-c), transparent 72%);
+      filter: blur(46px);
+      transition: background 0.8s ease, opacity 0.6s ease;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+
+    .kid-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow:
+        0 16px 40px rgba(3, 6, 22, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .kid-subcard {
+      background: var(--glass-sub);
+      border: 1.5px solid rgba(165, 180, 252, 0.20);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .chunky-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.11s ease, filter 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+    .chunky-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+    }
+    .chunky-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .btn-indigo {
+      background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+      border: 1.5px solid rgba(199, 210, 254, 0.5);
+      box-shadow: 0 4px 0 #312e81, 0 8px 18px rgba(67, 56, 202, 0.38);
+      color: #fff;
+    }
+    .btn-indigo:active:not(:disabled) { box-shadow: 0 1px 0 #312e81; }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+      border: 1.5px solid rgba(186, 230, 253, 0.58);
+      box-shadow: 0 4px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.35);
+      color: #fff;
+    }
+    .btn-cyan:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border: 1.5px solid rgba(167, 243, 208, 0.58);
+      box-shadow: 0 4px 0 #065f46, 0 8px 18px rgba(5, 150, 105, 0.38);
+      color: #fff;
+    }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #065f46; }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 1.5px solid rgba(254, 243, 199, 0.62);
+      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(217, 119, 6, 0.36);
+      color: #fff;
+    }
+    .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 #92400e; }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      border: 1.5px solid rgba(251, 207, 232, 0.58);
+      box-shadow: 0 4px 0 #831843, 0 8px 18px rgba(219, 39, 119, 0.36);
+      color: #fff;
+    }
+    .btn-pink:active:not(:disabled) { box-shadow: 0 1px 0 #831843; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+      border: 1.5px solid rgba(233, 213, 255, 0.58);
+      box-shadow: 0 4px 0 #4c1d95, 0 8px 18px rgba(126, 34, 206, 0.36);
+      color: #fff;
+    }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #4c1d95; }
+
+    .btn-slate {
+      background: linear-gradient(180deg, rgba(51, 65, 105, 0.94) 0%, rgba(30, 41, 74, 0.96) 100%);
+      border: 1.5px solid rgba(148, 163, 214, 0.38);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.95);
+      color: #e2e8f0;
+    }
+    .btn-slate:active:not(:disabled) { box-shadow: 0 1px 0 rgba(15, 23, 42, 0.95); }
+
+    /* Starlight Picture Medallion */
+    .medallion-ring {
+      position: relative;
+      background: radial-gradient(circle at 30% 25%, rgba(99, 102, 241, 0.55), rgba(30, 27, 75, 0.92) 72%);
+      border: 2px solid rgba(199, 210, 254, 0.5);
+      box-shadow: 0 10px 28px rgba(67, 56, 202, 0.42), inset 0 0 22px rgba(244, 114, 182, 0.22);
+    }
+    .medallion-ring::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 26px;
+      background: conic-gradient(from 0deg, #f472b6, #a855f7, #38bdf8, #34d399, #fbbf24, #f472b6);
+      z-index: -1;
+      opacity: 0.55;
+      filter: blur(5px);
+      animation: spinSlow 10s linear infinite;
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Rainbow 3D Sculpted Letter Tiles */
+    .rainbow-tile {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, opacity 0.16s ease, filter 0.16s ease;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.38);
+    }
+    .rainbow-tile::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 42%;
+      border-radius: 14px 14px 50% 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+    .rainbow-tile:active:not(:disabled) {
+      transform: translateY(4px) scale(0.95);
+    }
+    .rainbow-tile:disabled {
+      opacity: 0.30;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+      transform: scale(0.95);
+    }
+
+    .tile-c0 { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); border: 2px solid #fecdd3; box-shadow: 0 5px 0 #9f1239, 0 8px 18px rgba(225, 29, 72, 0.36); color: #fff; }
+    .tile-c1 { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); border: 2px solid #fed7aa; box-shadow: 0 5px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.36); color: #fff; }
+    .tile-c2 { background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%); border: 2px solid #fef08a; box-shadow: 0 5px 0 #854d0e, 0 8px 18px rgba(202, 138, 4, 0.36); color: #fff; }
+    .tile-c3 { background: linear-gradient(180deg, #34d399 0%, #059669 100%); border: 2px solid #a7f3d0; box-shadow: 0 5px 0 #065f46, 0 8px 18px rgba(5, 150, 105, 0.36); color: #fff; }
+    .tile-c4 { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); border: 2px solid #bae6fd; box-shadow: 0 5px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.36); color: #fff; }
+    .tile-c5 { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); border: 2px solid #ddd6fe; box-shadow: 0 5px 0 #4c1d95, 0 8px 18px rgba(124, 58, 237, 0.36); color: #fff; }
+    .tile-c6 { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); border: 2px solid #fbcfe8; box-shadow: 0 5px 0 #831843, 0 8px 18px rgba(219, 39, 119, 0.36); color: #fff; }
+
+    /* Word Slots */
+    .letter-slot {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .slot-empty {
+      background: rgba(13, 18, 42, 0.78);
+      border: 2.5px dashed rgba(148, 163, 224, 0.48);
+      color: rgba(199, 210, 254, 0.52);
+      box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45);
+    }
+    .slot-empty.slot-vowel-hint {
+      border-color: rgba(251, 191, 36, 0.62);
+      background: rgba(58, 34, 28, 0.46);
+    }
+    .slot-active-cursor {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32), inset 0 2px 12px rgba(56, 189, 248, 0.24);
+    }
+    .slot-filled {
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.90) 0%, rgba(49, 46, 129, 0.96) 100%);
+      border: 2.5px solid rgba(199, 210, 254, 0.8);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1e1b4b, 0 0 18px rgba(99, 102, 241, 0.38);
+      cursor: pointer;
+    }
+    .slot-correct {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+      border: 2.5px solid #a7f3d0 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 #065f46, 0 0 24px rgba(52, 211, 153, 0.6) !important;
+    }
+    .slot-wrong {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%) !important;
+      border: 2.5px solid #fef08a !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 #92400e, 0 0 20px rgba(251, 191, 36, 0.55) !important;
+      animation: gentleWobble 0.44s ease;
+    }
+    .slot-chunk-glow {
+      transform: translateY(-6px) scale(1.09);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.95), 0 0 0 3px #fde047 !important;
+      border-color: #fde047 !important;
+    }
+    .slot-win-wave {
+      animation: rainbowWave 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Golden Firefly Halo */
+    .firefly-hint {
+      position: relative;
+      box-shadow: 0 0 0 4px #fde047, 0 0 28px rgba(250, 204, 21, 0.95) !important;
+      animation: fireflyPulse 1.15s ease-in-out infinite !important;
+      z-index: 5;
+    }
+
+    @keyframes fireflyPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 3px #fde047, 0 0 16px rgba(250, 204, 21, 0.78);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 6px #fef08a, 0 0 34px rgba(250, 204, 21, 1);
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes gentleWobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      45% { transform: translateX(6px) rotate(2deg); }
+      70% { transform: translateX(-4px) rotate(-1deg); }
+    }
+    .animate-wobble { animation: gentleWobble 0.42s ease; }
+
+    @keyframes rainbowWave {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.12); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); box-shadow: 0 0 24px rgba(251, 191, 36, 0.9); }
+    }
+    .star-pill-pulse { animation: starPulse 0.45s ease; }
+
+    /* Pip Animations */
+    @keyframes tailSwish {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(11deg); }
+    }
+    #pip-tail {
+      transform-origin: 96px 104px;
+      animation: tailSwish 2.7s ease-in-out infinite;
+    }
+    @keyframes pipHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-14px) scale(1.06); }
+      65% { transform: translateY(-3px) scale(0.98); }
+    }
+    .pip-hopping { animation: pipHop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes wandSparkle {
+      0%, 100% { opacity: 0.72; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    #pip-wand-star {
+      transform-origin: 122px 62px;
+      animation: wandSparkle 1.8s ease-in-out infinite;
+    }
+
+    /* Keyboard Keys */
+    .kb-key {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border-radius: 14px;
+      height: 52px;
+      min-width: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .kb-key:active { transform: translateY(3px) scale(0.96); }
+    .kb-consonant {
+      background: linear-gradient(180deg, rgba(56, 70, 128, 0.94) 0%, rgba(33, 42, 86, 0.96) 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.44);
+      box-shadow: 0 4px 0 #151b3d, 0 4px 12px rgba(14, 165, 233, 0.18);
+      color: #f1f5f9;
+    }
+    .kb-vowel {
+      background: linear-gradient(180deg, rgba(140, 44, 114, 0.92) 0%, rgba(88, 28, 86, 0.96) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      box-shadow: 0 4px 0 #4a1242, 0 4px 14px rgba(244, 114, 182, 0.28);
+      color: #fef3c7;
+    }
+
+    /* Nav Tabs */
+    .nav-tab {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: 'Fredoka', sans-serif;
+      border-radius: 16px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .nav-tab-active {
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.96) 0%, rgba(79, 70, 229, 0.96) 100%);
+      border: 1.5px solid rgba(221, 214, 254, 0.7);
+      box-shadow: 0 4px 0 #3730a3, 0 8px 22px rgba(124, 58, 237, 0.46);
+      color: #fff;
+    }
+    .nav-tab-idle {
+      background: rgba(25, 31, 64, 0.8);
+      border: 1.5px solid rgba(148, 163, 214, 0.24);
+      box-shadow: 0 3px 0 rgba(12, 16, 36, 0.9);
+      color: #cbd5e1;
+    }
+
+    /* Tier Pills */
+    .tier-pill {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      transition: all 0.16s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tier-pill-active {
+      background: linear-gradient(90deg, #f472b6 0%, #a855f7 50%, #38bdf8 100%);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.6);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+    .tier-pill-idle {
+      background: rgba(23, 29, 60, 0.82);
+      color: #cbd5e1;
+      border: 1.5px solid rgba(148, 163, 214, 0.24);
+    }
+
+    /* Sticker Cards in Word Book */
+    .sticker-unlocked {
+      background: linear-gradient(155deg, rgba(55, 48, 148, 0.90) 0%, rgba(30, 27, 75, 0.94) 100%);
+      border: 2px solid rgba(244, 114, 182, 0.6);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .sticker-locked {
+      background: rgba(15, 20, 42, 0.72);
+      border: 1.5px dashed rgba(148, 163, 214, 0.26);
+    }
+    .silhouette-emoji {
+      filter: brightness(0.18) contrast(1.1) drop-shadow(0 0 4px rgba(165, 180, 252, 0.38));
+      opacity: 0.65;
+    }
+
+    /* Trace Canvas Pad */
+    #trace-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background: radial-gradient(circle at 50% 45%, rgba(30, 38, 86, 0.9), rgba(11, 15, 36, 0.96));
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(129, 140, 248, 0.45); border-radius: 999px; }
+
+    @media (max-width: 640px) {
+      .kb-key { height: 46px; font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield-bg" aria-hidden="true"></canvas>
+  <div id="ambient-glow" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell max-w-5xl mx-auto flex flex-col gap-2.5 min-h-screen">
+    <!-- Top Header -->
+    <header class="kid-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 no-select">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center text-2xl shadow-lg shadow-purple-500/35">
+          🌈
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight leading-none bg-gradient-to-r from-pink-300 via-amber-200 to-cyan-300 bg-clip-text text-transparent">
+            Rainbow Word Lab
+          </h1>
+          <p class="text-[11px] sm:text-xs text-indigo-200/85 font-bold leading-tight mt-0.5">
+            Starlight Spelling Studio ✨ v2.0
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div id="star-counter-pill" class="px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-300/50 flex items-center gap-1.5 font-display font-bold text-amber-200 text-sm sm:text-base shadow-inner">
+          <span>⭐</span>
+          <span id="star-count">0</span>
+        </div>
+
+        <button id="btn-sky-theme" type="button" class="chunky-btn btn-purple px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="Switch Starlight Sky World">
+          <span id="sky-icon">🌌</span>
+          <span id="sky-label" class="hidden md:inline">Night Sky</span>
+        </button>
+
+        <button id="btn-toggle-voice" type="button" class="chunky-btn btn-indigo px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="Toggle Voice">
+          <span id="voice-icon">🗣️</span>
+          <span id="voice-label">Voice: On</span>
+        </button>
+
+        <button id="btn-toggle-sound" type="button" class="chunky-btn btn-cyan px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">Sound: On</span>
+        </button>
+
+        <button id="btn-fullscreen" type="button" class="chunky-btn btn-slate px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="Full Screen / iPad Guide">
+          <span>⛶</span>
+          <span class="hidden lg:inline">Full Screen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 5 Big Navigation Tabs -->
+    <nav class="grid grid-cols-5 gap-1.5 sm:gap-2 no-select" aria-label="Spelling Modes">
+      <button id="tab-missing" data-tab="missing" type="button" class="nav-tab nav-tab-active py-2 sm:py-2.5 px-1.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="text-lg sm:text-xl leading-none">🧩</span>
+        <span>Missing Letter</span>
+      </button>
+      <button id="tab-tiles" data-tab="tiles" type="button" class="nav-tab nav-tab-idle py-2 sm:py-2.5 px-1.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="text-lg sm:text-xl leading-none">🔤</span>
+        <span>Letter Tiles</span>
+      </button>
+      <button id="tab-keyboard" data-tab="keyboard" type="button" class="nav-tab nav-tab-idle py-2 sm:py-2.5 px-1.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="text-lg sm:text-xl leading-none">⌨️</span>
+        <span>Starlight Keys</span>
+      </button>
+      <button id="tab-trace" data-tab="trace" type="button" class="nav-tab nav-tab-idle py-2 sm:py-2.5 px-1.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="text-lg sm:text-xl leading-none">✍️</span>
+        <span>Trace</span>
+      </button>
+      <button id="tab-wordbook" data-tab="wordbook" type="button" class="nav-tab nav-tab-idle py-2 sm:py-2.5 px-1.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="text-lg sm:text-xl leading-none">⭐</span>
+        <span>Word Book</span>
+      </button>
+    </nav>
+
+    <!-- Tier Selector + Constellation Streak Bar -->
+    <section class="kid-subcard px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 no-select">
+      <div id="tier-selector-bar" class="flex items-center gap-1.5 overflow-x-auto" aria-label="Spelling Tiers">
+        <!-- Rendered dynamically -->
+      </div>
+      <div id="constellation-streak" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-950/70 border border-indigo-400/30" title="Spell 5 words in a row for a +3 Star Supernova Bonus!">
+        <span class="text-[11px] font-display font-bold text-indigo-200 hidden sm:inline">Streak</span>
+        <div id="constellation-stars" class="flex items-center gap-1 text-sm">
+          <!-- 5 constellation stars -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Pip Companion Strip with Wardrobe -->
+    <section id="pip-strip" class="kid-subcard px-3 py-2 flex items-center gap-3 no-select">
+      <button id="btn-pip" type="button" class="shrink-0 relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-950/75 border border-purple-400/40 flex items-center justify-center cursor-pointer transition-transform active:scale-95 focus:outline-none" title="Tap Pip for a phonics clue!">
+        <svg id="pip-svg" viewBox="0 0 140 132" class="w-full h-full overflow-visible" aria-label="Pip the Starlight Kitty">
+          <defs>
+            <linearGradient id="pipBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d8b4fe" />
+              <stop offset="55%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+            <linearGradient id="pipBellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#faf5ff" />
+              <stop offset="100%" stop-color="#ddd6fe" />
+            </linearGradient>
+            <linearGradient id="wandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+          </defs>
+          <!-- Unlockable Fairy Wings (50 stars) -->
+          <g id="pip-acc-wings" style="display:none;">
+            <ellipse cx="32" cy="88" rx="22" ry="13" transform="rotate(-24 32 88)" fill="rgba(56,189,248,0.45)" stroke="#bae6fd" stroke-width="1.6" />
+            <ellipse cx="100" cy="88" rx="22" ry="13" transform="rotate(24 100 88)" fill="rgba(244,114,182,0.45)" stroke="#fbcfe8" stroke-width="1.6" />
+          </g>
+          <!-- Swishing Tail -->
+          <path id="pip-tail" d="M 94 102 C 118 100, 126 78, 114 70 C 106 66, 102 76, 108 82" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-linecap="round" />
+          <!-- Body -->
+          <ellipse cx="66" cy="98" rx="30" ry="24" fill="url(#pipBodyGrad)" />
+          <ellipse cx="66" cy="102" rx="17" ry="15" fill="url(#pipBellyGrad)" opacity="0.92" />
+          <!-- Ears -->
+          <polygon points="36,52 28,20 56,36" fill="#9f7aea" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="39,46 34,27 51,38" fill="#f9a8d4" />
+          <polygon points="96,52 104,20 76,36" fill="#9f7aea" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="93,46 98,27 81,38" fill="#f9a8d4" />
+          <!-- Head -->
+          <ellipse cx="66" cy="58" rx="34" ry="28" fill="url(#pipBodyGrad)" />
+          <!-- Star Forehead Mark -->
+          <polygon points="66,34 68.5,40 75,40.5 70,44.5 71.5,51 66,47.5 60.5,51 62,44.5 57,40.5 63.5,40" fill="#fde047" />
+          <!-- Unlockable Starlight Crown (5 stars) -->
+          <g id="pip-acc-crown" style="display:none;">
+            <polygon points="48,31 54,14 66,24 78,14 84,31" fill="#fbbf24" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round" />
+            <circle cx="66" cy="24" r="2.6" fill="#f472b6" />
+          </g>
+          <!-- Unlockable Cosmic Wizard Hat (30 stars) -->
+          <g id="pip-acc-wizard" style="display:none;">
+            <ellipse cx="66" cy="30" rx="28" ry="6" fill="#4338ca" stroke="#a5b4fc" stroke-width="1.5" />
+            <polygon points="46,29 66,-2 86,29" fill="#4f46e5" stroke="#c7d2fe" stroke-width="1.5" stroke-linejoin="round" />
+            <polygon points="66,9 68,14 73,14 69,17 70,22 66,19 62,22 63,17 59,14 64,14" fill="#fde047" />
+          </g>
+          <!-- Rosy Cheeks -->
+          <ellipse cx="43" cy="66" rx="6" ry="3.5" fill="#f472b6" opacity="0.58" />
+          <ellipse cx="89" cy="66" rx="6" ry="3.5" fill="#f472b6" opacity="0.58" />
+          <!-- Normal Tracking Eyes -->
+          <g id="pip-eyes-open">
+            <circle cx="52" cy="58" r="7.5" fill="#ffffff" />
+            <circle cx="80" cy="58" r="7.5" fill="#ffffff" />
+            <circle id="pip-pupil-l" cx="52" cy="58" r="4.2" fill="#1e1b4b" />
+            <circle id="pip-pupil-r" cx="80" cy="58" r="4.2" fill="#1e1b4b" />
+            <circle cx="54" cy="56" r="1.6" fill="#ffffff" />
+            <circle cx="82" cy="56" r="1.6" fill="#ffffff" />
+          </g>
+          <!-- Happy Squinting Eyes -->
+          <g id="pip-eyes-happy" style="display:none;">
+            <path d="M 45 59 Q 52 51 59 59" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M 73 59 Q 80 51 87 59" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+          <!-- Unlockable Rainbow Star Shades (15 stars) -->
+          <g id="pip-acc-shades" style="display:none;">
+            <rect x="40" y="51" width="23" height="14" rx="5" fill="rgba(56,189,248,0.75)" stroke="#fef08a" stroke-width="2" />
+            <rect x="69" y="51" width="23" height="14" rx="5" fill="rgba(244,114,182,0.75)" stroke="#fef08a" stroke-width="2" />
+            <line x1="63" y1="57" x2="69" y2="57" stroke="#fef08a" stroke-width="2.4" />
+          </g>
+          <!-- Nose & Smile -->
+          <polygon points="63,65 69,65 66,69" fill="#f472b6" />
+          <path d="M 59 71 Q 63 75 66 71 Q 69 75 73 71" fill="none" stroke="#312e81" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Whiskers -->
+          <line x1="28" y1="62" x2="40" y2="63" stroke="#ede9fe" stroke-width="1.8" stroke-linecap="round" opacity="0.72" />
+          <line x1="27" y1="68" x2="39" y2="67" stroke="#ede9fe" stroke-width="1.8" stroke-linecap="round" opacity="0.72" />
+          <line x1="92" y1="63" x2="104" y2="62" stroke="#ede9fe" stroke-width="1.8" stroke-linecap="round" opacity="0.72" />
+          <line x1="93" y1="67" x2="105" y2="68" stroke="#ede9fe" stroke-width="1.8" stroke-linecap="round" opacity="0.72" />
+          <!-- Starlight Pencil / Wand in Paw -->
+          <g>
+            <line x1="92" y1="96" x2="120" y2="64" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="92" y1="96" x2="120" y2="64" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+            <g id="pip-wand-star">
+              <polygon points="122,50 125.5,58 134,59 127.5,64.5 129.5,73 122,68.5 114.5,73 116.5,64.5 110,59 118.5,58" fill="url(#wandGrad)" stroke="#fef9c3" stroke-width="1.2" />
+            </g>
+            <ellipse cx="48" cy="100" rx="8" ry="6" fill="#c4b5fd" />
+            <ellipse cx="90" cy="96" rx="8" ry="6" fill="#c4b5fd" />
+          </g>
+        </svg>
+      </button>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+          <span class="font-display text-xs sm:text-sm font-bold text-purple-300">Pip the Starlight Kitty</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 font-bold">Tap Pip for a clue!</span>
+          <button id="btn-pip-wardrobe" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 font-bold hover:bg-amber-500/30 cursor-pointer">
+            👑 Wardrobe (<span id="wardrobe-count">0/4</span>)
+          </button>
+        </div>
+        <p id="pip-speech" class="text-sm sm:text-base font-bold text-white leading-snug">
+          Welcome to v2.0! Tap any rainbow letter, sound chunk, or trace words in stardust! ✨
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Studio Stage -->
+    <main id="studio-main" class="kid-card p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+      <!-- PLAY STAGE (Missing Letter, Letter Tiles, Starlight Keys, Starlight Trace) -->
+      <div id="play-stage" class="flex flex-col gap-3.5">
+        <!-- Word Header Row -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <button id="btn-emoji-card" type="button" class="no-select medallion-ring w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl cursor-pointer transition-transform active:scale-95" title="Tap to hear word">
+              <span id="word-emoji" role="img" aria-label="Word picture">🐱</span>
+            </button>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="word-tier-badge" class="px-2.5 py-0.5 rounded-full text-xs font-display font-bold bg-indigo-500/30 border border-indigo-300/45 text-indigo-100">
+                  Tier 1 · Starter CVC
+                </span>
+                <span id="word-progress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 border border-slate-600/50 text-slate-300">
+                  Word 1 / 24
+                </span>
+                <span id="word-mastered-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-300/45 text-emerald-200">
+                  ⭐ Mastered
+                </span>
+              </div>
+              <!-- Audio Action Row -->
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button id="btn-hear-word" type="button" class="chunky-btn btn-cyan px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>🔊</span><span>Hear Word</span>
+                </button>
+                <button id="btn-sound-out" type="button" class="chunky-btn btn-emerald px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>🐢</span><span>Sound It Out</span>
+                </button>
+                <button id="btn-sentence" type="button" class="chunky-btn btn-indigo px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>📖</span><span>Sentence</span>
+                </button>
+                <button id="btn-hint" type="button" class="chunky-btn btn-amber px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>💡</span><span>Hint</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Mode Controls -->
+          <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5 sm:gap-2">
+            <button id="btn-toggle-decoys" type="button" class="hidden chunky-btn btn-slate px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1">
+              <span id="decoys-label">✨ Exact Letters</span>
+            </button>
+            <button id="btn-toggle-kblayout" type="button" class="hidden chunky-btn btn-slate px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1">
+              <span id="kblayout-label">⌨️ QWERTY</span>
+            </button>
+            <button id="btn-toggle-autonext" type="button" class="chunky-btn btn-slate px-2.5 py-1.5 text-xs sm:text-sm">
+              <span id="autonext-label">Auto-Next: Off</span>
+            </button>
+            <button id="btn-surprise-word" type="button" class="chunky-btn btn-purple px-3 py-1.5 text-xs sm:text-sm" title="Jump to a surprise word">
+              🎲 Surprise
+            </button>
+            <button id="btn-next-word" type="button" class="chunky-btn btn-pink px-3.5 py-1.5 text-xs sm:text-sm">
+              <span id="next-word-label">Next Word →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Display Ribbon -->
+        <div id="sentence-banner" class="hidden px-4 py-2 rounded-2xl bg-indigo-950/75 border border-indigo-400/35 text-center text-sm sm:text-base font-bold text-indigo-100">
+        </div>
+
+        <!-- Letter Slots Row + Interactive Tap-to-Hear Phonics Chunks -->
+        <div id="slots-wrapper" class="py-1.5 flex flex-col items-center gap-2">
+          <div id="letter-slots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[76px]" aria-label="Word letter slots">
+            <!-- Rendered dynamically -->
+          </div>
+          <div id="chunks-ribbon" class="min-h-[28px] flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm font-display font-bold text-cyan-200/95">
+            <!-- Interactive tappable phonics chunks -->
+          </div>
+        </div>
+
+        <!-- MODE 1: Missing Letter -->
+        <div id="panel-missing" class="flex flex-col items-center gap-3">
+          <p class="text-xs sm:text-sm text-indigo-200/85 font-bold">
+            Tap the glowing star letter that finishes the word!
+          </p>
+          <div id="missing-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
+            <!-- 4 chunky rainbow letter buttons -->
+          </div>
+        </div>
+
+        <!-- MODE 2: Letter Tiles -->
+        <div id="panel-tiles" class="hidden flex flex-col items-center gap-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btn-tiles-undo" type="button" class="chunky-btn btn-slate px-3.5 py-1.5 text-xs sm:text-sm">
+              ⌫ Undo
+            </button>
+            <button id="btn-tiles-shuffle" type="button" class="chunky-btn btn-slate px-3.5 py-1.5 text-xs sm:text-sm">
+              🔄 Shuffle
+            </button>
+          </div>
+          <div id="tiles-tray" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 min-h-[78px] p-3 w-full rounded-2xl bg-slate-950/45 border border-indigo-400/20">
+            <!-- Scrambled rainbow tiles -->
+          </div>
+        </div>
+
+        <!-- MODE 3: Starlight Keyboard -->
+        <div id="panel-keyboard" class="hidden flex flex-col items-center gap-2.5 w-full">
+          <div id="starlight-keyboard" class="w-full max-w-2xl flex flex-col gap-1.5 sm:gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+          <div class="flex items-center justify-center gap-2.5 mt-1">
+            <button id="btn-kb-backspace" type="button" class="chunky-btn btn-slate px-4 py-2 text-sm sm:text-base">
+              ⌫ Backspace
+            </button>
+            <button id="btn-kb-check" type="button" class="chunky-btn btn-emerald px-5 py-2 text-sm sm:text-base">
+              ✅ Check Word
+            </button>
+          </div>
+          <p class="text-[11px] sm:text-xs text-indigo-300/80 font-bold text-center">
+            Pink-gold keys are Vowels (A E I O U) · Physical keyboard: A–Z, Backspace, Enter, Space to hear word
+          </p>
+        </div>
+
+        <!-- MODE 4: Starlight Trace Studio -->
+        <div id="panel-trace" class="hidden flex flex-col items-center gap-3 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 w-full max-w-2xl">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-indigo-200 mr-1">Stardust Ink:</span>
+              <button type="button" data-ink="rainbow" class="trace-ink-btn chunky-btn btn-pink px-2.5 py-1 text-xs ring-2 ring-white">🌈 Rainbow</button>
+              <button type="button" data-ink="gold" class="trace-ink-btn chunky-btn btn-amber px-2.5 py-1 text-xs">✨ Gold</button>
+              <button type="button" data-ink="cyan" class="trace-ink-btn chunky-btn btn-cyan px-2.5 py-1 text-xs">❄️ Cyan</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-trace-clear" type="button" class="chunky-btn btn-slate px-3 py-1.5 text-xs sm:text-sm">
+                🧹 Clear
+              </button>
+              <button id="btn-trace-done" type="button" class="chunky-btn btn-emerald px-4 py-1.5 text-xs sm:text-sm">
+                ✨ I Traced It! (+1 ⭐)
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full max-w-2xl rounded-3xl overflow-hidden border-2 border-indigo-400/40 shadow-2xl">
+            <canvas id="trace-canvas" width="680" height="220" class="w-full h-52 sm:h-56 block"></canvas>
+            <div class="absolute bottom-2 right-3 text-[11px] font-bold text-indigo-300/70 pointer-events-none">
+              Trace with finger, Apple Pencil, or mouse ✨
+            </div>
+          </div>
+        </div>
+
+        <!-- Win Celebration Banner -->
+        <div id="win-banner" class="hidden kid-subcard p-3.5 border-emerald-400/55 bg-emerald-950/50 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl sm:text-4xl">🌟</span>
+            <div>
+              <p id="win-title" class="font-display text-lg sm:text-xl font-bold text-emerald-200 leading-tight">
+                Starlight Speller! +1 ⭐
+              </p>
+              <p id="win-subtitle" class="text-xs sm:text-sm text-emerald-100/85 font-bold">
+                You spelled it!
+              </p>
+            </div>
+          </div>
+          <button id="btn-win-next" type="button" class="chunky-btn btn-emerald px-5 py-2.5 text-base sm:text-lg w-full sm:w-auto">
+            Next Word →
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 5: Word Book, Custom Parent List & Starlight Certificate -->
+      <div id="wordbook-stage" class="hidden flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-200 flex items-center gap-2">
+              <span>⭐</span><span>Starlight Word Book</span>
+            </h2>
+            <p id="wordbook-stats" class="text-xs sm:text-sm text-indigo-200/85 font-bold">
+              0 of 100 starlight words unlocked! Tap any unlocked sticker to hear it.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-certificate" type="button" class="chunky-btn btn-amber px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🏆</span><span>My Certificate</span>
+            </button>
+            <button id="btn-toggle-custom-panel" type="button" class="chunky-btn btn-pink px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+              <span>✏️</span><span>Add My Words</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Unlocked Word Phonics Banner -->
+        <div id="wordbook-detail" class="hidden kid-subcard p-3 border-cyan-400/45 flex flex-wrap items-center justify-between gap-2 animate-pop">
+          <div class="flex items-center gap-3">
+            <span id="wb-detail-emoji" class="text-3xl">🐸</span>
+            <div>
+              <p id="wb-detail-word" class="font-display text-lg font-bold text-white leading-tight">frog</p>
+              <p id="wb-detail-chunks" class="text-xs sm:text-sm text-cyan-300 font-bold">f · r · o · g</p>
+              <p id="wb-detail-sentence" class="text-xs sm:text-sm text-indigo-100/90 font-semibold"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-wb-trace" type="button" class="chunky-btn btn-purple px-3 py-1.5 text-xs sm:text-sm">
+              ✍️ Trace
+            </button>
+            <button id="btn-wb-practice" type="button" class="chunky-btn btn-indigo px-3 py-1.5 text-xs sm:text-sm">
+              Practice Word →
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Parent / Teacher Custom Spelling List Panel -->
+        <div id="custom-words-panel" class="hidden kid-subcard p-3.5 sm:p-4 border-pink-400/45 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-pink-200">
+              ✏️ Parent / Teacher Custom Spelling List
+            </h3>
+            <button id="btn-close-custom-panel" type="button" class="text-xs font-bold text-slate-300 hover:text-white px-2 py-1 rounded-lg bg-slate-800/70">
+              Close ✕
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-indigo-200/85 font-semibold">
+            Type or paste weekly school spelling words separated by commas or new lines (2–10 letters, A–Z only). Once saved, <strong>✏️ My List</strong> appears in the tier bar for all games!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <textarea id="custom-words-input" rows="2" placeholder="e.g. sparkle, comet, bunny, peach" class="flex-1 rounded-xl bg-slate-950/80 border border-indigo-400/35 px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400"></textarea>
+            <div class="flex sm:flex-col gap-2 items-center justify-between sm:justify-start">
+              <label class="text-xs font-bold text-indigo-200 flex items-center gap-1.5">
+                <span>Sticker:</span>
+                <select id="custom-emoji-select" class="rounded-xl bg-slate-900 border border-indigo-400/40 px-2 py-1.5 text-base text-white">
+                  <option value="⭐">⭐</option>
+                  <option value="🌈">🌈</option>
+                  <option value="🦄">🦄</option>
+                  <option value="🚀">🚀</option>
+                  <option value="🐱">🐱</option>
+                  <option value="🌸">🌸</option>
+                  <option value="🦋">🦋</option>
+                  <option value="🎨">🎨</option>
+                  <option value="📚">📚</option>
+                  <option value="💎">💎</option>
+                </select>
+              </label>
+              <button id="btn-save-custom-words" type="button" class="chunky-btn btn-emerald px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
+                💾 Save Words
+              </button>
+            </div>
+          </div>
+          <div id="custom-words-feedback" class="text-xs font-bold text-cyan-200 min-h-[16px]"></div>
+          <div id="custom-words-chips" class="flex flex-wrap gap-1.5">
+            <!-- Custom word chips -->
+          </div>
+        </div>
+
+        <!-- Word Book Filter Bar -->
+        <div id="wordbook-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-select">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Collectible Sticker Grid -->
+        <div id="wordbook-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pip Wardrobe Modal -->
+  <div id="wardrobe-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="kid-card max-w-md w-full p-5 flex flex-col gap-3.5 border-purple-300/45">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-amber-200 flex items-center gap-2">
+          <span>👑</span><span>Pip's Starlight Wardrobe</span>
+        </h3>
+        <button id="btn-close-wardrobe" type="button" class="chunky-btn btn-slate px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-indigo-100/90 font-semibold">
+        Earn stars by spelling and tracing words to unlock magical cosmic accessories for Pip!
+      </p>
+      <div id="wardrobe-list" class="grid grid-cols-2 gap-2.5">
+        <!-- Rendered dynamically -->
+      </div>
+      <button id="btn-wardrobe-ok" type="button" class="chunky-btn btn-indigo py-2 text-base w-full">
+        Done ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Starlight Speller Certificate Modal -->
+  <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="kid-card max-w-2xl w-full p-4 sm:p-5 flex flex-col gap-3 border-amber-300/50">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-amber-200 flex items-center gap-2">
+          <span>🏆</span><span>Starlight Speller Certificate</span>
+        </h3>
+        <button id="btn-close-cert" type="button" class="chunky-btn btn-slate px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border-2 border-amber-300/50 bg-slate-950">
+        <canvas id="certificate-canvas" width="840" height="520" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input id="cert-name-input" type="text" maxlength="24" placeholder="Type speller's name (optional)..." class="flex-1 min-w-[180px] rounded-xl bg-slate-900 border border-indigo-400/40 px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300" />
+        <div class="flex items-center gap-2">
+          <button id="btn-cert-download" type="button" class="chunky-btn btn-emerald px-4 py-2 text-sm">
+            💾 Save PNG
+          </button>
+          <button id="btn-cert-close-ok" type="button" class="chunky-btn btn-slate px-4 py-2 text-sm">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPad Full Screen Guide Modal -->
+  <div id="ipad-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="kid-card max-w-md w-full p-5 flex flex-col gap-3.5 border-indigo-300/40">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-cyan-200 flex items-center gap-2">
+          <span>📱</span><span>iPad Full-Screen Guide</span>
+        </h3>
+        <button id="btn-close-ipad-modal" type="button" class="chunky-btn btn-slate px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <p class="text-sm text-indigo-100/90 font-semibold leading-relaxed">
+        On iPad Safari, browser full-screen is unlocked by adding Rainbow Word Lab to your Home Screen:
+      </p>
+      <ol class="text-sm text-indigo-100/90 space-y-2 list-decimal list-inside font-semibold">
+        <li>Tap the <strong>Share</strong> button (square with up-arrow) in Safari's toolbar.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong>, then open <strong>Rainbow Word Lab</strong> from your Home Screen for edge-to-edge starlight spelling!</li>
+      </ol>
+      <button id="btn-ipad-modal-ok" type="button" class="chunky-btn btn-indigo py-2.5 text-base w-full">
+        Got It! ✨
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. SKY WORLDS, WARDROBE & 100-WORD CURRICULUM
+    // =========================================================================
+    const SKY_THEMES = {
+      night: {
+        id: 'night', icon: '🌌', label: 'Night Sky', bg: '#090b1a',
+        aurora1: 'rgba(139, 92, 246, 0.20)', aurora2: 'rgba(56, 189, 248, 0.16)',
+        glowA: 'rgba(139,92,246,0.30)', glowB: 'rgba(56,189,248,0.26)', glowC: 'rgba(244,114,182,0.24)',
+        starHues: [210, 260, 320, 48]
+      },
+      dawn: {
+        id: 'dawn', icon: '🌅', label: 'Candy Dawn', bg: '#160b24',
+        aurora1: 'rgba(244, 114, 182, 0.22)', aurora2: 'rgba(251, 146, 60, 0.18)',
+        glowA: 'rgba(244,114,182,0.34)', glowB: 'rgba(251,146,60,0.26)', glowC: 'rgba(168,85,247,0.26)',
+        starHues: [330, 25, 48, 280]
+      },
+      forest: {
+        id: 'forest', icon: '🧚', label: 'Fairy Forest', bg: '#06161a',
+        aurora1: 'rgba(52, 211, 153, 0.20)', aurora2: 'rgba(56, 189, 248, 0.18)',
+        glowA: 'rgba(16,185,129,0.30)', glowB: 'rgba(34,211,238,0.24)', glowC: 'rgba(250,204,21,0.20)',
+        starHues: [155, 185, 52, 270]
+      }
+    };
+    const SKY_ORDER = ['night', 'dawn', 'forest'];
+
+    const PIP_ACCESSORIES = [
+      { id: 'crown', name: 'Starlight Crown', icon: '👑', starsRequired: 5, svgId: 'pip-acc-crown' },
+      { id: 'shades', name: 'Rainbow Shades', icon: '🕶️', starsRequired: 15, svgId: 'pip-acc-shades' },
+      { id: 'wizard', name: 'Wizard Hat', icon: '🧙‍♀️', starsRequired: 30, svgId: 'pip-acc-wizard' },
+      { id: 'wings', name: 'Fairy Wings', icon: '🦋', starsRequired: 50, svgId: 'pip-acc-wings' }
+    ];
+
+    const TIER_META = {
+      1: { id: 1, label: '1 ⭐ CVC', fullName: 'Tier 1 · Starter CVC' },
+      2: { id: 2, label: '2 🌈 Blends', fullName: 'Tier 2 · Blends & Families' },
+      3: { id: 3, label: '3 ✨ Magic-E', fullName: 'Tier 3 · Magic Silent-E & Teams' },
+      4: { id: 4, label: '4 🦄 Digraphs', fullName: 'Tier 4 · Digraphs & Bossy-R' },
+      5: { id: 5, label: '5 🚀 Challenge', fullName: 'Tier 5 · 1st Grade Challenge' },
+      custom: { id: 'custom', label: '✏️ My List', fullName: 'My Custom Spelling List' }
+    };
+
+    const WORD_BANK = [
+      // Tier 1 — Starter CVC (24 words)
+      { id: 't1_cat', word: 'cat', tier: 1, emoji: '🐱', chunks: ['c', 'a', 't'], phoneticChunks: ['kuh', 'aa', 'tuh'], sentence: 'The soft cat sat on the mat.' },
+      { id: 't1_dog', word: 'dog', tier: 1, emoji: '🐶', chunks: ['d', 'o', 'g'], phoneticChunks: ['duh', 'ah', 'guh'], sentence: 'My happy dog loves to wag.' },
+      { id: 't1_sun', word: 'sun', tier: 1, emoji: '☀️', chunks: ['s', 'u', 'n'], phoneticChunks: ['sss', 'uh', 'nnn'], sentence: 'The warm sun shines in the sky.' },
+      { id: 't1_hat', word: 'hat', tier: 1, emoji: '🎩', chunks: ['h', 'a', 't'], phoneticChunks: ['huh', 'aa', 'tuh'], sentence: 'She wore a tall red hat.' },
+      { id: 't1_pig', word: 'pig', tier: 1, emoji: '🐷', chunks: ['p', 'i', 'g'], phoneticChunks: ['puh', 'ih', 'guh'], sentence: 'The pink pig played in mud.' },
+      { id: 't1_bug', word: 'bug', tier: 1, emoji: '🐞', chunks: ['b', 'u', 'g'], phoneticChunks: ['buh', 'uh', 'guh'], sentence: 'A tiny red bug sat on a leaf.' },
+      { id: 't1_cup', word: 'cup', tier: 1, emoji: '🥤', chunks: ['c', 'u', 'p'], phoneticChunks: ['kuh', 'uh', 'puh'], sentence: 'Fill the blue cup with milk.' },
+      { id: 't1_bed', word: 'bed', tier: 1, emoji: '🛏️', chunks: ['b', 'e', 'd'], phoneticChunks: ['buh', 'eh', 'duh'], sentence: 'Jump into your cozy bed now.' },
+      { id: 't1_fox', word: 'fox', tier: 1, emoji: '🦊', chunks: ['f', 'o', 'x'], phoneticChunks: ['fff', 'ah', 'ks'], sentence: 'The red fox ran past the log.' },
+      { id: 't1_map', word: 'map', tier: 1, emoji: '🗺️', chunks: ['m', 'a', 'p'], phoneticChunks: ['mmm', 'aa', 'puh'], sentence: 'Our treasure map shows the island.' },
+      { id: 't1_bus', word: 'bus', tier: 1, emoji: '🚌', chunks: ['b', 'u', 's'], phoneticChunks: ['buh', 'uh', 'sss'], sentence: 'The yellow bus goes to school.' },
+      { id: 't1_net', word: 'net', tier: 1, emoji: '🥅', chunks: ['n', 'e', 't'], phoneticChunks: ['nnn', 'eh', 'tuh'], sentence: 'Catch the ball in the net.' },
+      { id: 't1_jam', word: 'jam', tier: 1, emoji: '🍓', chunks: ['j', 'a', 'm'], phoneticChunks: ['juh', 'aa', 'mmm'], sentence: 'Sweet berry jam tastes so good.' },
+      { id: 't1_tub', word: 'tub', tier: 1, emoji: '🛁', chunks: ['t', 'u', 'b'], phoneticChunks: ['tuh', 'uh', 'buh'], sentence: 'Bubbles float in the warm tub.' },
+      { id: 't1_hen', word: 'hen', tier: 1, emoji: '🐔', chunks: ['h', 'e', 'n'], phoneticChunks: ['huh', 'eh', 'nnn'], sentence: 'The brown hen laid an egg.' },
+      { id: 't1_mop', word: 'mop', tier: 1, emoji: '🧹', chunks: ['m', 'o', 'p'], phoneticChunks: ['mmm', 'ah', 'puh'], sentence: 'We use a mop to clean up.' },
+      { id: 't1_box', word: 'box', tier: 1, emoji: '📦', chunks: ['b', 'o', 'x'], phoneticChunks: ['buh', 'ah', 'ks'], sentence: 'A surprise toy is in the box.' },
+      { id: 't1_web', word: 'web', tier: 1, emoji: '🕸️', chunks: ['w', 'e', 'b'], phoneticChunks: ['wuh', 'eh', 'buh'], sentence: 'The spider spun a shiny web.' },
+      { id: 't1_fin', word: 'fin', tier: 1, emoji: '🦈', chunks: ['f', 'i', 'n'], phoneticChunks: ['fff', 'ih', 'nnn'], sentence: 'The fish waved its little fin.' },
+      { id: 't1_pot', word: 'pot', tier: 1, emoji: '🍲', chunks: ['p', 'o', 't'], phoneticChunks: ['puh', 'ah', 'tuh'], sentence: 'Warm soup cooks in the pot.' },
+      { id: 't1_rug', word: 'rug', tier: 1, emoji: '🧶', chunks: ['r', 'u', 'g'], phoneticChunks: ['rrr', 'uh', 'guh'], sentence: 'Sit on the soft rainbow rug.' },
+      { id: 't1_jet', word: 'jet', tier: 1, emoji: '✈️', chunks: ['j', 'e', 't'], phoneticChunks: ['juh', 'eh', 'tuh'], sentence: 'The fast jet zooms above clouds.' },
+      { id: 't1_van', word: 'van', tier: 1, emoji: '🚐', chunks: ['v', 'a', 'n'], phoneticChunks: ['vvv', 'aa', 'nnn'], sentence: 'Our big van carries the bikes.' },
+      { id: 't1_log', word: 'log', tier: 1, emoji: '🪵', chunks: ['l', 'o', 'g'], phoneticChunks: ['lll', 'ah', 'guh'], sentence: 'A green frog hopped on a log.' },
+
+      // Tier 2 — Blends & Word Families (20 words)
+      { id: 't2_frog', word: 'frog', tier: 2, emoji: '🐸', chunks: ['f', 'r', 'o', 'g'], phoneticChunks: ['fff', 'rrr', 'ah', 'guh'], sentence: 'The green frog jumped in the pond.' },
+      { id: 't2_star', word: 'star', tier: 2, emoji: '⭐', chunks: ['s', 't', 'ar'], phoneticChunks: ['sss', 'tuh', 'ar'], sentence: 'A bright star twinkles at night.' },
+      { id: 't2_drum', word: 'drum', tier: 2, emoji: '🥁', chunks: ['d', 'r', 'u', 'm'], phoneticChunks: ['duh', 'rrr', 'uh', 'mmm'], sentence: 'Tap the drum to make a beat.' },
+      { id: 't2_crab', word: 'crab', tier: 2, emoji: '🦀', chunks: ['c', 'r', 'a', 'b'], phoneticChunks: ['kuh', 'rrr', 'aa', 'buh'], sentence: 'The little crab walked on sand.' },
+      { id: 't2_milk', word: 'milk', tier: 2, emoji: '🥛', chunks: ['m', 'i', 'l', 'k'], phoneticChunks: ['mmm', 'ih', 'lll', 'kuh'], sentence: 'Cold milk goes great with cookies.' },
+      { id: 't2_lamp', word: 'lamp', tier: 2, emoji: '💡', chunks: ['l', 'a', 'm', 'p'], phoneticChunks: ['lll', 'aa', 'mmm', 'puh'], sentence: 'Turn on the bright reading lamp.' },
+      { id: 't2_hand', word: 'hand', tier: 2, emoji: '✋', chunks: ['h', 'a', 'n', 'd'], phoneticChunks: ['huh', 'aa', 'nnn', 'duh'], sentence: 'Wave your hand to say hello.' },
+      { id: 't2_tent', word: 'tent', tier: 2, emoji: '⛺', chunks: ['t', 'e', 'n', 't'], phoneticChunks: ['tuh', 'eh', 'nnn', 'tuh'], sentence: 'We slept inside a cozy tent.' },
+      { id: 't2_duck', word: 'duck', tier: 2, emoji: '🦆', chunks: ['d', 'u', 'ck'], phoneticChunks: ['duh', 'uh', 'kuh'], sentence: 'The yellow duck went quack quack.' },
+      { id: 't2_fish', word: 'fish', tier: 2, emoji: '🐠', chunks: ['f', 'i', 'sh'], phoneticChunks: ['fff', 'ih', 'shhh'], sentence: 'A bright fish swims in water.' },
+      { id: 't2_nest', word: 'nest', tier: 2, emoji: '🪺', chunks: ['n', 'e', 's', 't'], phoneticChunks: ['nnn', 'eh', 'sss', 'tuh'], sentence: 'Three blue eggs rest in a nest.' },
+      { id: 't2_bell', word: 'bell', tier: 2, emoji: '🔔', chunks: ['b', 'e', 'll'], phoneticChunks: ['buh', 'eh', 'lll'], sentence: 'Ring the shiny golden bell!' },
+      { id: 't2_ring', word: 'ring', tier: 2, emoji: '💍', chunks: ['r', 'i', 'ng'], phoneticChunks: ['rrr', 'ih', 'ng'], sentence: 'The sparkly ring shines like stars.' },
+      { id: 't2_sled', word: 'sled', tier: 2, emoji: '🛷', chunks: ['s', 'l', 'e', 'd'], phoneticChunks: ['sss', 'lll', 'eh', 'duh'], sentence: 'Zoom down the hill on a sled.' },
+      { id: 't2_swim', word: 'swim', tier: 2, emoji: '🏊', chunks: ['s', 'w', 'i', 'm'], phoneticChunks: ['sss', 'wuh', 'ih', 'mmm'], sentence: 'Dolphins love to swim and splash.' },
+      { id: 't2_plum', word: 'plum', tier: 2, emoji: '🫐', chunks: ['p', 'l', 'u', 'm'], phoneticChunks: ['puh', 'lll', 'uh', 'mmm'], sentence: 'I ate a juicy purple plum.' },
+      { id: 't2_gift', word: 'gift', tier: 2, emoji: '🎁', chunks: ['g', 'i', 'f', 't'], phoneticChunks: ['guh', 'ih', 'fff', 'tuh'], sentence: 'A shiny ribbon wraps the gift.' },
+      { id: 't2_sand', word: 'sand', tier: 2, emoji: '🏖️', chunks: ['s', 'a', 'n', 'd'], phoneticChunks: ['sss', 'aa', 'nnn', 'duh'], sentence: 'Build a castle in warm sand.' },
+      { id: 't2_desk', word: 'desk', tier: 2, emoji: '🪑', chunks: ['d', 'e', 's', 'k'], phoneticChunks: ['duh', 'eh', 'sss', 'kuh'], sentence: 'Put your crayons on the desk.' },
+      { id: 't2_jump', word: 'jump', tier: 2, emoji: '🦘', chunks: ['j', 'u', 'm', 'p'], phoneticChunks: ['juh', 'uh', 'mmm', 'puh'], sentence: 'Can you jump up really high?' },
+
+      // Tier 3 — Magic Silent-E & Vowel Teams (20 words)
+      { id: 't3_cake', word: 'cake', tier: 3, emoji: '🎂', chunks: ['c', 'a', 'k', 'e'], phoneticChunks: ['kuh', 'ay', 'kuh', 'magic e'], sentence: 'We sang songs around the birthday cake.' },
+      { id: 't3_bike', word: 'bike', tier: 3, emoji: '🚲', chunks: ['b', 'i', 'k', 'e'], phoneticChunks: ['buh', 'eye', 'kuh', 'magic e'], sentence: 'Ride your purple bike in the park.' },
+      { id: 't3_kite', word: 'kite', tier: 3, emoji: '🪁', chunks: ['k', 'i', 't', 'e'], phoneticChunks: ['kuh', 'eye', 'tuh', 'magic e'], sentence: 'The rainbow kite flew high today.' },
+      { id: 't3_bone', word: 'bone', tier: 3, emoji: '🦴', chunks: ['b', 'o', 'n', 'e'], phoneticChunks: ['buh', 'oh', 'nnn', 'magic e'], sentence: 'The puppy hid a crunchy bone.' },
+      { id: 't3_rose', word: 'rose', tier: 3, emoji: '🌹', chunks: ['r', 'o', 's', 'e'], phoneticChunks: ['rrr', 'oh', 'zzz', 'magic e'], sentence: 'A sweet pink rose bloomed outside.' },
+      { id: 't3_cube', word: 'cube', tier: 3, emoji: '🧊', chunks: ['c', 'u', 'b', 'e'], phoneticChunks: ['kuh', 'yoo', 'buh', 'magic e'], sentence: 'Drop an ice cube in your cup.' },
+      { id: 't3_rope', word: 'rope', tier: 3, emoji: '🪢', chunks: ['r', 'o', 'p', 'e'], phoneticChunks: ['rrr', 'oh', 'puh', 'magic e'], sentence: 'Skip and hop over the jump rope.' },
+      { id: 't3_tape', word: 'tape', tier: 3, emoji: '🩹', chunks: ['t', 'a', 'p', 'e'], phoneticChunks: ['tuh', 'ay', 'puh', 'magic e'], sentence: 'Use shiny tape to hang your art.' },
+      { id: 't3_wave', word: 'wave', tier: 3, emoji: '🌊', chunks: ['w', 'a', 'v', 'e'], phoneticChunks: ['wuh', 'ay', 'vvv', 'magic e'], sentence: 'A gentle ocean wave splashed our toes.' },
+      { id: 't3_nose', word: 'nose', tier: 3, emoji: '👃', chunks: ['n', 'o', 's', 'e'], phoneticChunks: ['nnn', 'oh', 'zzz', 'magic e'], sentence: 'Pip has a cute little pink nose.' },
+      { id: 't3_five', word: 'five', tier: 3, emoji: '5️⃣', chunks: ['f', 'i', 'v', 'e'], phoneticChunks: ['fff', 'eye', 'vvv', 'magic e'], sentence: 'Give your best friend a high five!' },
+      { id: 't3_pine', word: 'pine', tier: 3, emoji: '🌲', chunks: ['p', 'i', 'n', 'e'], phoneticChunks: ['puh', 'eye', 'nnn', 'magic e'], sentence: 'The tall pine tree stays green.' },
+      { id: 't3_gate', word: 'gate', tier: 3, emoji: '⛩️', chunks: ['g', 'a', 't', 'e'], phoneticChunks: ['guh', 'ay', 'tuh', 'magic e'], sentence: 'Open the garden gate to explore.' },
+      { id: 't3_cone', word: 'cone', tier: 3, emoji: '🍦', chunks: ['c', 'o', 'n', 'e'], phoneticChunks: ['kuh', 'oh', 'nnn', 'magic e'], sentence: 'Lick the sweet ice cream cone.' },
+      { id: 't3_lake', word: 'lake', tier: 3, emoji: '🏞️', chunks: ['l', 'a', 'k', 'e'], phoneticChunks: ['lll', 'ay', 'kuh', 'magic e'], sentence: 'Ducks glide across the calm lake.' },
+      { id: 't3_hive', word: 'hive', tier: 3, emoji: '🐝', chunks: ['h', 'i', 'v', 'e'], phoneticChunks: ['huh', 'eye', 'vvv', 'magic e'], sentence: 'Busy bees make honey in a hive.' },
+      { id: 't3_moon', word: 'moon', tier: 3, emoji: '🌙', chunks: ['m', 'oo', 'n'], phoneticChunks: ['mmm', 'ooo', 'nnn'], sentence: 'The glowing moon smiles at night.' },
+      { id: 't3_boat', word: 'boat', tier: 3, emoji: '⛵', chunks: ['b', 'oa', 't'], phoneticChunks: ['buh', 'oh', 'tuh'], sentence: 'Our white boat sails on the bay.' },
+      { id: 't3_rain', word: 'rain', tier: 3, emoji: '🌧️', chunks: ['r', 'ai', 'n'], phoneticChunks: ['rrr', 'ay', 'nnn'], sentence: 'Soft rain helps the flowers grow.' },
+      { id: 't3_tree', word: 'tree', tier: 3, emoji: '🌳', chunks: ['t', 'r', 'ee'], phoneticChunks: ['tuh', 'rrr', 'eee'], sentence: 'Birds sing in the leafy tree.' },
+
+      // Tier 4 — Digraphs & Bossy-R (18 words)
+      { id: 't4_ship', word: 'ship', tier: 4, emoji: '🚢', chunks: ['sh', 'i', 'p'], phoneticChunks: ['shhh', 'ih', 'puh'], sentence: 'The big ship crossed the blue sea.' },
+      { id: 't4_shop', word: 'shop', tier: 4, emoji: '🛍️', chunks: ['sh', 'o', 'p'], phoneticChunks: ['shhh', 'ah', 'puh'], sentence: 'We visited the fun toy shop.' },
+      { id: 't4_chin', word: 'chin', tier: 4, emoji: '😊', chunks: ['ch', 'i', 'n'], phoneticChunks: ['chuh', 'ih', 'nnn'], sentence: 'Tickle the kitten under her chin.' },
+      { id: 't4_chip', word: 'chip', tier: 4, emoji: '🍪', chunks: ['ch', 'i', 'p'], phoneticChunks: ['chuh', 'ih', 'puh'], sentence: 'I love a chocolate chip cookie.' },
+      { id: 't4_bath', word: 'bath', tier: 4, emoji: '🫧', chunks: ['b', 'a', 'th'], phoneticChunks: ['buh', 'aa', 'thhh'], sentence: 'Rubber ducks love a bubble bath.' },
+      { id: 't4_moth', word: 'moth', tier: 4, emoji: '🦋', chunks: ['m', 'o', 'th'], phoneticChunks: ['mmm', 'ah', 'thhh'], sentence: 'A fluffy moth flew near the light.' },
+      { id: 't4_whale', word: 'whale', tier: 4, emoji: '🐳', chunks: ['wh', 'a', 'l', 'e'], phoneticChunks: ['wuh', 'ay', 'lll', 'magic e'], sentence: 'The gentle whale sang in the ocean.' },
+      { id: 't4_wheel', word: 'wheel', tier: 4, emoji: '🎡', chunks: ['wh', 'ee', 'l'], phoneticChunks: ['wuh', 'eee', 'lll'], sentence: 'The Ferris wheel spins up high.' },
+      { id: 't4_barn', word: 'barn', tier: 4, emoji: '🏚️', chunks: ['b', 'ar', 'n'], phoneticChunks: ['buh', 'ar', 'nnn'], sentence: 'Horses sleep inside the red barn.' },
+      { id: 't4_fork', word: 'fork', tier: 4, emoji: '🍴', chunks: ['f', 'or', 'k'], phoneticChunks: ['fff', 'or', 'kuh'], sentence: 'Use your fork to eat pasta.' },
+      { id: 't4_corn', word: 'corn', tier: 4, emoji: '🌽', chunks: ['c', 'or', 'n'], phoneticChunks: ['kuh', 'or', 'nnn'], sentence: 'Sweet yellow corn pops into popcorn.' },
+      { id: 't4_bird', word: 'bird', tier: 4, emoji: '🐦', chunks: ['b', 'ir', 'd'], phoneticChunks: ['buh', 'er', 'duh'], sentence: 'A little blue bird sang a tune.' },
+      { id: 't4_shell', word: 'shell', tier: 4, emoji: '🐚', chunks: ['sh', 'e', 'll'], phoneticChunks: ['shhh', 'eh', 'lll'], sentence: 'We found a pink shell by the sea.' },
+      { id: 't4_chick', word: 'chick', tier: 4, emoji: '🐥', chunks: ['ch', 'i', 'ck'], phoneticChunks: ['chuh', 'ih', 'kuh'], sentence: 'The fluffy yellow chick went peep.' },
+      { id: 't4_shark', word: 'shark', tier: 4, emoji: '🦈', chunks: ['sh', 'ar', 'k'], phoneticChunks: ['shhh', 'ar', 'kuh'], sentence: 'A friendly baby shark swam by.' },
+      { id: 't4_chair', word: 'chair', tier: 4, emoji: '🪑', chunks: ['ch', 'air'], phoneticChunks: ['chuh', 'air'], sentence: 'Pull up a comfy chair to read.' },
+      { id: 't4_beach', word: 'beach', tier: 4, emoji: '🏖️', chunks: ['b', 'ea', 'ch'], phoneticChunks: ['buh', 'eee', 'chuh'], sentence: 'Sunny days are fun at the beach.' },
+      { id: 't4_thorn', word: 'thorn', tier: 4, emoji: '🌹', chunks: ['th', 'or', 'n'], phoneticChunks: ['thhh', 'or', 'nnn'], sentence: 'Watch out for the tiny rose thorn.' },
+
+      // Tier 5 — 1st Grade Challenge & Sight Words (18 words)
+      { id: 't5_happy', word: 'happy', tier: 5, emoji: '😄', chunks: ['h', 'a', 'pp', 'y'], phoneticChunks: ['huh', 'aa', 'puh', 'eee'], sentence: 'Spelling new words makes me happy!' },
+      { id: 't5_apple', word: 'apple', tier: 5, emoji: '🍎', chunks: ['a', 'pp', 'le'], phoneticChunks: ['aa', 'puh', 'ull'], sentence: 'Take a crunchy bite of apple.' },
+      { id: 't5_magic', word: 'magic', tier: 5, emoji: '🪄', chunks: ['m', 'a', 'g', 'i', 'c'], phoneticChunks: ['mmm', 'aa', 'juh', 'ih', 'kuh'], sentence: 'Pip waves a glowing magic wand.' },
+      { id: 't5_tiger', word: 'tiger', tier: 5, emoji: '🐯', chunks: ['t', 'i', 'g', 'er'], phoneticChunks: ['tuh', 'eye', 'guh', 'er'], sentence: 'The striped tiger prowled softly.' },
+      { id: 't5_cloud', word: 'cloud', tier: 5, emoji: '☁️', chunks: ['c', 'l', 'ou', 'd'], phoneticChunks: ['kuh', 'lll', 'ow', 'duh'], sentence: 'A fluffy cloud drifted like a bunny.' },
+      { id: 't5_smile', word: 'smile', tier: 5, emoji: '😊', chunks: ['s', 'm', 'i', 'l', 'e'], phoneticChunks: ['sss', 'mmm', 'eye', 'lll', 'magic e'], sentence: 'Your bright smile lights up the room.' },
+      { id: 't5_house', word: 'house', tier: 5, emoji: '🏠', chunks: ['h', 'ou', 's', 'e'], phoneticChunks: ['huh', 'ow', 'sss', 'magic e'], sentence: 'Our cozy house has a warm porch.' },
+      { id: 't5_train', word: 'train', tier: 5, emoji: '🚂', chunks: ['t', 'r', 'ai', 'n'], phoneticChunks: ['tuh', 'rrr', 'ay', 'nnn'], sentence: 'The shiny train goes choo choo!' },
+      { id: 't5_flower', word: 'flower', tier: 5, emoji: '🌸', chunks: ['f', 'l', 'ow', 'er'], phoneticChunks: ['fff', 'lll', 'ow', 'er'], sentence: 'A pink flower opened in the sun.' },
+      { id: 't5_rocket', word: 'rocket', tier: 5, emoji: '🚀', chunks: ['r', 'o', 'ck', 'e', 't'], phoneticChunks: ['rrr', 'ah', 'kuh', 'eh', 'tuh'], sentence: 'The silver rocket blasted to the stars.' },
+      { id: 't5_purple', word: 'purple', tier: 5, emoji: '💜', chunks: ['p', 'ur', 'p', 'le'], phoneticChunks: ['puh', 'er', 'puh', 'ull'], sentence: 'Pip is a sparkly purple kitty.' },
+      { id: 't5_turtle', word: 'turtle', tier: 5, emoji: '🐢', chunks: ['t', 'ur', 't', 'le'], phoneticChunks: ['tuh', 'er', 'tuh', 'ull'], sentence: 'The little turtle carries its shell.' },
+      { id: 't5_castle', word: 'castle', tier: 5, emoji: '🏰', chunks: ['c', 'a', 'st', 'le'], phoneticChunks: ['kuh', 'aa', 'sss', 'ull'], sentence: 'A fairy lives in the starlight castle.' },
+      { id: 't5_friend', word: 'friend', tier: 5, emoji: '🤝', chunks: ['f', 'r', 'ie', 'n', 'd'], phoneticChunks: ['fff', 'rrr', 'eh', 'nnn', 'duh'], sentence: 'Playing with a good friend is fun.' },
+      { id: 't5_garden', word: 'garden', tier: 5, emoji: '🌻', chunks: ['g', 'ar', 'd', 'e', 'n'], phoneticChunks: ['guh', 'ar', 'duh', 'eh', 'nnn'], sentence: 'Butterflies dance in the sunny garden.' },
+      { id: 't5_planet', word: 'planet', tier: 5, emoji: '🪐', chunks: ['p', 'l', 'a', 'n', 'e', 't'], phoneticChunks: ['puh', 'lll', 'aa', 'nnn', 'eh', 'tuh'], sentence: 'Saturn is a planet with bright rings.' },
+      { id: 't5_kitten', word: 'kitten', tier: 5, emoji: '🐈', chunks: ['k', 'i', 'tt', 'e', 'n'], phoneticChunks: ['kuh', 'ih', 'tuh', 'eh', 'nnn'], sentence: 'The playful kitten chased a yarn ball.' },
+      { id: 't5_rainbow', word: 'rainbow', tier: 5, emoji: '🌈', chunks: ['r', 'ai', 'n', 'b', 'ow'], phoneticChunks: ['rrr', 'ay', 'nnn', 'buh', 'oh'], sentence: 'A bright rainbow arched across the sky.' }
+    ];
+
+    const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+    const LETTER_PHONICS = {
+      a: 'aa', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'fff', g: 'guh',
+      h: 'huh', i: 'ih', j: 'juh', k: 'kuh', l: 'lll', m: 'mmm', n: 'nnn',
+      o: 'ah', p: 'puh', q: 'kwuh', r: 'rrr', s: 'sss', t: 'tuh', u: 'uh',
+      v: 'vvv', w: 'wuh', x: 'ks', y: 'yuh', z: 'zzz'
+    };
+
+    const STORAGE_KEY_V1 = 'rainbow_word_lab_v1_state';
+    const STORAGE_KEY = 'rainbow_word_lab_v2_state';
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (WITH AUTOMATIC V1 MIGRATION)
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        stars: 0,
+        streak: 0,
+        mastered: {},
+        activeTier: 1,
+        activeTab: 'missing',
+        keyboardLayout: 'QWERTY',
+        skyTheme: 'night',
+        pipEquipped: [],
+        voiceEnabled: true,
+        soundEnabled: true,
+        autoNext: false,
+        decoysOverride: null,
+        customWords: [],
+        wordBookFilter: 'all',
+        spellerName: ''
+      };
+    }
+
+    let state = createDefaultState();
+
+    let session = {
+      wordObj: WORD_BANK[0],
+      wordIndex: 0,
+      solved: false,
+      missingIndex: 0,
+      missingChoices: [],
+      missingDisabled: new Set(),
+      tileSlots: [],
+      tileTray: [],
+      hintTileId: null,
+      kbInput: [],
+      kbStatuses: [],
+      hintKeyChar: null,
+      // Trace canvas state
+      traceInk: 'rainbow',
+      traceDrawing: false,
+      traceStrokeCount: 0,
+      traceHue: 320,
+      // Timers
+      autoPromptTimer: null,
+      soundOutTimers: [],
+      autoNextTimer: null
+    };
+
+    function saveState() {
+      try {
+        const json = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, json);
+        localStorage.setItem(STORAGE_KEY_V1, json);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY_V1);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return false;
+        state = Object.assign(createDefaultState(), {
+          stars: Number.isFinite(parsed.stars) ? Math.max(0, parsed.stars) : 0,
+          streak: Number.isFinite(parsed.streak) ? Math.max(0, parsed.streak % 5) : 0,
+          mastered: parsed.mastered && typeof parsed.mastered === 'object' ? parsed.mastered : {},
+          activeTier: (parsed.activeTier === 'custom' || [1, 2, 3, 4, 5].includes(parsed.activeTier)) ? parsed.activeTier : 1,
+          activeTab: ['missing', 'tiles', 'keyboard', 'trace', 'wordbook'].includes(parsed.activeTab) ? parsed.activeTab : 'missing',
+          keyboardLayout: parsed.keyboardLayout === 'ABC' ? 'ABC' : 'QWERTY',
+          skyTheme: SKY_THEMES[parsed.skyTheme] ? parsed.skyTheme : 'night',
+          pipEquipped: Array.isArray(parsed.pipEquipped) ? parsed.pipEquipped : [],
+          voiceEnabled: typeof parsed.voiceEnabled === 'boolean' ? parsed.voiceEnabled : true,
+          soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+          autoNext: typeof parsed.autoNext === 'boolean' ? parsed.autoNext : false,
+          decoysOverride: typeof parsed.decoysOverride === 'boolean' ? parsed.decoysOverride : null,
+          customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
+          wordBookFilter: parsed.wordBookFilter || 'all',
+          spellerName: typeof parsed.spellerName === 'string' ? parsed.spellerName : ''
+        });
+        if (state.activeTier === 'custom' && state.customWords.length === 0) state.activeTier = 1;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 3. PURE WEB AUDIO ENGINE (MONOPHONIC SINGLE-NOTE + STARRY SHIMMER)
+    // =========================================================================
+    const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+
+    const AudioEngine = {
+      ctx: null,
+      masterGain: null,
+      compressor: null,
+      shimmerSend: null,
+      activeVoice: null,
+
+      ensureContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+            this.compressor = this.ctx.createDynamicsCompressor();
+            this.compressor.threshold.value = -16;
+            this.compressor.knee.value = 18;
+            this.compressor.ratio.value = 6;
+            this.compressor.attack.value = 0.004;
+            this.compressor.release.value = 0.14;
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.72;
+
+            const delay = this.ctx.createDelay(0.4);
+            delay.delayTime.value = 0.14;
+            const feedback = this.ctx.createGain();
+            feedback.gain.value = 0.18;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 1400;
+            const wet = this.ctx.createGain();
+            wet.gain.value = 0.16;
+
+            this.shimmerSend = this.ctx.createGain();
+            this.shimmerSend.gain.value = 0.35;
+            this.shimmerSend.connect(delay);
+            delay.connect(filter);
+            filter.connect(feedback);
+            feedback.connect(delay);
+            filter.connect(wet);
+            wet.connect(this.compressor);
+
+            this.compressor.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      stopActiveVoice(now) {
+        if (this.activeVoice) {
+          try {
+            const { osc, gain } = this.activeVoice;
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setTargetAtTime(0.0001, now, 0.012);
+            osc.stop(now + 0.045);
+          } catch (e) { /* already stopped */ }
+          this.activeVoice = null;
+        }
+      },
+
+      playSingleNote(freq, startOffset = 0, duration = 0.22, type = 'triangle', peakGain = 0.34, useShimmer = true) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const t0 = now + Math.max(0, startOffset);
+          if (startOffset === 0) this.stopActiveVoice(now);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          if (useShimmer && this.shimmerSend) gain.connect(this.shimmerSend);
+
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.03);
+          if (startOffset === 0) this.activeVoice = { osc, gain };
+        } catch (e) { /* safe fallback */ }
+      },
+
+      playTilePop(index = 0) {
+        const hz = PENTATONIC_HZ[Math.abs(index) % PENTATONIC_HZ.length];
+        this.playSingleNote(hz, 0, 0.19, 'triangle', 0.32, true);
+      },
+
+      playUndoPluck() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          this.stopActiveVoice(now);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(410, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.11);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+          osc.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(now);
+          osc.stop(now + 0.15);
+          this.activeVoice = { osc, gain };
+        } catch (e) { /* safe */ }
+      },
+
+      playGentleNudge() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          this.stopActiveVoice(now);
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(155, now + 0.12);
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.compressor);
+          osc.start(now);
+          osc.stop(now + 0.16);
+          this.activeVoice = { osc, gain };
+        } catch (e) { /* safe */ }
+      },
+
+      playPipPurr() {
+        this.playSingleNote(659.25, 0, 0.12, 'sine', 0.22, true);
+        this.playSingleNote(880.00, 0.11, 0.16, 'sine', 0.24, true);
+      },
+
+      playWinArpeggio(letterCount = 4) {
+        const steps = Math.max(4, Math.min(8, letterCount + 1));
+        const spacing = 0.092;
+        for (let i = 0; i < steps; i++) {
+          const hz = PENTATONIC_HZ[i % PENTATONIC_HZ.length];
+          this.playSingleNote(hz, i * spacing, 0.28, 'sine', 0.28, true);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 4. SMART SPEECH SYNTHESIS
+    // =========================================================================
+    const SpeechEngine = {
+      speakOnTap: false,
+
+      clearTimers() {
+        if (session.autoPromptTimer) {
+          clearTimeout(session.autoPromptTimer);
+          session.autoPromptTimer = null;
+        }
+        session.soundOutTimers.forEach(t => clearTimeout(t));
+        session.soundOutTimers = [];
+      },
+
+      cancel() {
+        this.clearTimers();
+        try {
+          if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) { /* ignore */ }
+      },
+
+      speak(text, opts = {}) {
+        if (!state.voiceEnabled && !opts.force) return false;
+        if (!text) return false;
+        try {
+          if (!window.speechSynthesis || typeof window.speechSynthesis.speak !== 'function') return false;
+          if (!opts.queue && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
+          }
+          const Utter = window.SpeechSynthesisUtterance;
+          const utter = Utter ? new Utter(String(text)) : { text: String(text) };
+          utter.lang = 'en-US';
+          utter.rate = opts.rate || 0.88;
+          utter.pitch = opts.pitch || 1.08;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      hearWord(wordObj, opts = {}) {
+        if (!wordObj) return;
+        this.clearTimers();
+        this.speak(wordObj.word, { rate: 0.88, pitch: 1.08, force: !!opts.force });
+      },
+
+      scheduleWordAutoPrompt(wordObj) {
+        this.clearTimers();
+        if (!state.voiceEnabled || !wordObj) return;
+        session.autoPromptTimer = setTimeout(() => {
+          session.autoPromptTimer = null;
+          this.speak(wordObj.word, { rate: 0.88, pitch: 1.08 });
+        }, 200);
+      },
+
+      soundItOut(wordObj) {
+        if (!wordObj) return;
+        this.cancel();
+        renderChunksRibbon(wordObj, -1);
+
+        const chunks = wordObj.chunks || wordObj.word.split('');
+        const phonetics = wordObj.phoneticChunks || chunks.map(c => LETTER_PHONICS[c] || c);
+
+        const ranges = getChunkRanges(wordObj);
+        const triggerChunk = (idx) => {
+          highlightSlotRange(ranges[idx][0], ranges[idx][1]);
+          renderChunksRibbon(wordObj, idx);
+          this.speak(phonetics[idx], { rate: 0.84, pitch: 1.1, queue: false, force: true });
+        };
+
+        if (chunks.length > 0) triggerChunk(0);
+        for (let i = 1; i < chunks.length; i++) {
+          session.soundOutTimers.push(setTimeout(() => triggerChunk(i), i * 480));
+        }
+        session.soundOutTimers.push(setTimeout(() => {
+          highlightSlotRange(-1, -1);
+          renderChunksRibbon(wordObj, -2);
+          this.speak(wordObj.word, { rate: 0.86, pitch: 1.08, queue: false, force: true });
+        }, chunks.length * 480 + 180));
+      },
+
+      speakSingleChunk(wordObj, chunkIdx) {
+        if (!wordObj) return;
+        this.cancel();
+        const ranges = getChunkRanges(wordObj);
+        const phonetics = wordObj.phoneticChunks || wordObj.chunks.map(c => LETTER_PHONICS[c] || c);
+        if (ranges[chunkIdx]) {
+          highlightSlotRange(ranges[chunkIdx][0], ranges[chunkIdx][1]);
+          renderChunksRibbon(wordObj, chunkIdx);
+          AudioEngine.playTilePop(chunkIdx);
+          this.speak(phonetics[chunkIdx], { rate: 0.84, pitch: 1.1, force: true });
+          session.soundOutTimers.push(setTimeout(() => {
+            highlightSlotRange(-1, -1);
+            renderChunksRibbon(wordObj, -1);
+          }, 600));
+        }
+      },
+
+      speakSentence(wordObj) {
+        if (!wordObj || !wordObj.sentence) return;
+        this.clearTimers();
+        const banner = document.getElementById('sentence-banner');
+        if (banner) {
+          banner.textContent = '📖 ' + wordObj.sentence;
+          banner.classList.remove('hidden');
+        }
+        this.speak(wordObj.sentence, { rate: 0.9, pitch: 1.06, force: true });
+      }
+    };
+
+    function getChunkRanges(wordObj) {
+      const chunks = wordObj.chunks || wordObj.word.split('');
+      const ranges = [];
+      let cursor = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        ranges.push([cursor, cursor + chunks[i].length - 1]);
+        cursor += chunks[i].length;
+      }
+      return ranges;
+    }
+
+    // =========================================================================
+    // 5. CUSTOM WORDS & CURRICULUM HELPERS
+    // =========================================================================
+    function buildPhonicsForCustomWord(cleanWord) {
+      const chunks = [];
+      const phoneticChunks = [];
+      const digraphMap = {
+        sh: 'shhh', ch: 'chuh', th: 'thhh', wh: 'wuh', ck: 'kuh',
+        ee: 'eee', oo: 'ooo', ai: 'ay', oa: 'oh', ea: 'eee',
+        ar: 'ar', or: 'or', er: 'er', ir: 'er', ur: 'er', ng: 'ng'
+      };
+      let i = 0;
+      while (i < cleanWord.length) {
+        const pair = cleanWord.slice(i, i + 2);
+        if (pair.length === 2 && digraphMap[pair]) {
+          chunks.push(pair);
+          phoneticChunks.push(digraphMap[pair]);
+          i += 2;
+        } else {
+          const ch = cleanWord[i];
+          chunks.push(ch);
+          phoneticChunks.push(i === cleanWord.length - 1 && ch === 'e' && cleanWord.length >= 4 ? 'magic e' : (LETTER_PHONICS[ch] || ch));
+          i += 1;
+        }
+      }
+      return { chunks, phoneticChunks };
+    }
+
+    function parseCustomWordsInput(rawText, emoji = '⭐') {
+      const tokens = String(rawText || '').split(/[\n,]+/);
+      const seen = new Set();
+      const valid = [];
+      const rejected = [];
+      for (const token of tokens) {
+        const trimmed = token.trim();
+        if (!trimmed) continue;
+        const cleaned = trimmed.toLowerCase().replace(/[^a-z]/g, '');
+        if (cleaned.length < 2 || cleaned.length > 10) {
+          rejected.push(trimmed);
+          continue;
+        }
+        if (seen.has(cleaned)) continue;
+        seen.add(cleaned);
+        const { chunks, phoneticChunks } = buildPhonicsForCustomWord(cleaned);
+        valid.push({
+          id: 'custom_' + cleaned,
+          word: cleaned,
+          tier: 'custom',
+          emoji: emoji || '⭐',
+          chunks,
+          phoneticChunks,
+          sentence: `I can spell the starlight word ${cleaned}!`
+        });
+      }
+      return { valid, rejected };
+    }
+
+    function addCustomWordsFromText(rawText, emoji = '⭐') {
+      const { valid, rejected } = parseCustomWordsInput(rawText, emoji);
+      const existingMap = new Map(state.customWords.map(w => [w.word, w]));
+      let addedCount = 0;
+      for (const item of valid) {
+        if (!existingMap.has(item.word)) {
+          state.customWords.push(item);
+          existingMap.set(item.word, item);
+          addedCount++;
+        }
+      }
+      saveState();
+      renderTierSelector();
+      renderWordBook();
+      renderCustomWordsChips();
+      return { valid, rejected, addedCount };
+    }
+
+    function deleteCustomWord(wordId) {
+      state.customWords = state.customWords.filter(w => w.id !== wordId);
+      if (state.activeTier === 'custom' && state.customWords.length === 0) state.activeTier = 1;
+      if (state.wordBookFilter === 'custom' && state.customWords.length === 0) state.wordBookFilter = 'all';
+      saveState();
+      renderTierSelector();
+      renderCustomWordsChips();
+      renderWordBook();
+      if (state.activeTab !== 'wordbook') loadTierWord(0, { silent: true });
+    }
+
+    function getWordsForTier(tier) {
+      return tier === 'custom' ? state.customWords.slice() : WORD_BANK.filter(w => w.tier === tier);
+    }
+
+    function getAllWords() {
+      return WORD_BANK.concat(state.customWords);
+    }
+
+    function isDecoysActive() {
+      if (typeof state.decoysOverride === 'boolean') return state.decoysOverride;
+      if (state.activeTier === 'custom') return false;
+      return Number(state.activeTier) >= 3;
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickSmartDistractors(targetChar, count, excludeSet = new Set()) {
+      const vowelsList = ['a', 'e', 'i', 'o', 'u'];
+      const consonantGroups = {
+        b: ['d', 'p', 'm', 'v'], d: ['b', 't', 'g', 'n'], p: ['b', 't', 'k', 'f'], t: ['d', 'p', 'k', 's'],
+        c: ['k', 's', 'g', 't'], k: ['c', 'g', 't', 'p'], g: ['c', 'k', 'd', 'j'], m: ['n', 'w', 'b', 'l'],
+        n: ['m', 'r', 'l', 'd'], f: ['v', 's', 'p', 'h'], v: ['f', 'w', 'b', 'z'], s: ['z', 'c', 'f', 't'],
+        l: ['r', 'n', 't', 'w'], r: ['l', 'n', 'w', 'd'], h: ['n', 'b', 'w', 'f'], w: ['v', 'm', 'r', 'l'],
+        j: ['g', 'y', 'c', 'd'], z: ['s', 'x', 'v', 'c'], x: ['s', 'z', 'k', 'c'], y: ['i', 'j', 'w', 'l'],
+        q: ['k', 'c', 'g', 'p']
+      };
+      const allConsonants = 'bcdfghjklmnpqrstvwxyz'.split('');
+      const result = [];
+      const blocked = new Set(excludeSet);
+      blocked.add(targetChar);
+
+      let pool = VOWELS.has(targetChar)
+        ? vowelsList.filter(c => !blocked.has(c))
+        : (consonantGroups[targetChar] || []).filter(c => !blocked.has(c));
+
+      for (const c of shuffleArray(pool)) {
+        if (result.length >= count) break;
+        result.push(c);
+        blocked.add(c);
+      }
+      const fallback = shuffleArray(VOWELS.has(targetChar) ? vowelsList.concat(allConsonants) : allConsonants);
+      for (const c of fallback) {
+        if (result.length >= count) break;
+        if (!blocked.has(c)) { result.push(c); blocked.add(c); }
+      }
+      return result;
+    }
+
+    function chooseMissingIndex(wordObj) {
+      const w = wordObj.word;
+      if (wordObj.tier === 1 || wordObj.tier === 2) {
+        const candidates = [0, w.length - 1];
+        for (let i = 1; i < w.length - 1; i++) if (VOWELS.has(w[i])) candidates.push(i);
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      const candidates = [];
+      if (w.endsWith('e') && w.length >= 4) candidates.push(w.length - 1);
+      for (let i = 0; i < w.length; i++) if (VOWELS.has(w[i])) candidates.push(i);
+      if (w.length >= 4) candidates.push(1);
+      const unique = Array.from(new Set(candidates));
+      return unique[Math.floor(Math.random() * unique.length)];
+    }
+
+    // =========================================================================
+    // 6. PIP MASCOT & WARDROBE
+    // =========================================================================
+    function getUnlockedAccessories() {
+      return PIP_ACCESSORIES.filter(acc => state.stars >= acc.starsRequired);
+    }
+
+    function syncPipAccessories() {
+      const unlockedIds = new Set(getUnlockedAccessories().map(a => a.id));
+      // Auto-equip newly unlocked accessories if never toggled off
+      for (const acc of PIP_ACCESSORIES) {
+        const el = document.getElementById(acc.svgId);
+        if (!el) continue;
+        const show = unlockedIds.has(acc.id) && state.pipEquipped.includes(acc.id);
+        el.style.display = show ? '' : 'none';
+      }
+      const countEl = document.getElementById('wardrobe-count');
+      if (countEl) countEl.textContent = `${unlockedIds.size}/${PIP_ACCESSORIES.length}`;
+    }
+
+    function checkAutoUnlockAccessories(prevStars) {
+      for (const acc of PIP_ACCESSORIES) {
+        if (prevStars < acc.starsRequired && state.stars >= acc.starsRequired) {
+          if (!state.pipEquipped.includes(acc.id)) {
+            state.pipEquipped.push(acc.id);
+          }
+          setPipSpeech(`WOW! You unlocked Pip's ${acc.icon} ${acc.name}! ✨`, { hop: true, happy: true });
+        }
+      }
+      syncPipAccessories();
+    }
+
+    function renderWardrobeModal() {
+      const list = document.getElementById('wardrobe-list');
+      if (!list) return;
+      list.innerHTML = PIP_ACCESSORIES.map(acc => {
+        const unlocked = state.stars >= acc.starsRequired;
+        const equipped = unlocked && state.pipEquipped.includes(acc.id);
+        return `<button type="button" data-acc-id="${acc.id}" ${unlocked ? '' : 'disabled'} class="chunky-btn ${equipped ? 'btn-emerald' : unlocked ? 'btn-indigo' : 'btn-slate'} p-3 flex flex-col items-center gap-1 text-center">
+          <span class="text-3xl">${acc.icon}</span>
+          <span class="text-sm font-bold">${acc.name}</span>
+          <span class="text-[11px] opacity-90">${unlocked ? (equipped ? '✅ Wearing' : 'Tap to Wear') : `🔒 ${acc.starsRequired} ⭐`}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function setPipSpeech(text, opts = {}) {
+      const el = document.getElementById('pip-speech');
+      if (el) el.textContent = text;
+      if (opts.hop) hopPip();
+      if (opts.happy) setPipHappyEyes(true);
+      else if (opts.happy === false) setPipHappyEyes(false);
+    }
+
+    function hopPip() {
+      const svg = document.getElementById('pip-svg');
+      if (!svg) return;
+      svg.classList.remove('pip-hopping');
+      void svg.offsetWidth;
+      svg.classList.add('pip-hopping');
+    }
+
+    function setPipHappyEyes(happy) {
+      const openEl = document.getElementById('pip-eyes-open');
+      const happyEl = document.getElementById('pip-eyes-happy');
+      if (openEl) openEl.style.display = happy ? 'none' : '';
+      if (happyEl) happyEl.style.display = happy ? '' : 'none';
+    }
+
+    function buildPipClue(wordObj) {
+      const w = wordObj.word;
+      const firstChunk = (wordObj.phoneticChunks && wordObj.phoneticChunks[0]) || LETTER_PHONICS[w[0]] || w[0];
+      if (state.activeTab === 'trace') {
+        return `Trace "${w}" slowly with your glowing stardust finger! Start with "${firstChunk}"!`;
+      }
+      if (w.endsWith('e') && wordObj.tier === 3) {
+        return `Psst! This word ends with a silent magic E! Listen to the first sound: ${firstChunk}!`;
+      }
+      if (wordObj.chunks && wordObj.chunks[0] && wordObj.chunks[0].length === 2) {
+        return `Two letters team up at the start! Listen: ${firstChunk}!`;
+      }
+      if (state.activeTab === 'missing') {
+        const missingChar = w[session.missingIndex];
+        return `Listen closely for the missing letter sound... ${LETTER_PHONICS[missingChar] || missingChar}!`;
+      }
+      return `Listen to the first sound of ${w}... ${firstChunk}! You've got this!`;
+    }
+
+    function onPipTap() {
+      hopPip();
+      AudioEngine.playPipPurr();
+      if (state.activeTab === 'wordbook') {
+        const msg = 'Tap any glowing sticker to hear its sounds, or print your Starlight Certificate!';
+        setPipSpeech(msg);
+        SpeechEngine.speak(msg, { rate: 0.92, pitch: 1.12, force: true });
+        return;
+      }
+      const clue = buildPipClue(session.wordObj);
+      setPipSpeech(clue);
+      SpeechEngine.speak(clue, { rate: 0.9, pitch: 1.12, force: true });
+    }
+
+    // =========================================================================
+    // 7. STARLIGHT TRACE CANVAS ENGINE (MODE 4)
+    // =========================================================================
+    function renderTraceGuide() {
+      const canvas = document.getElementById('trace-canvas');
+      if (!canvas || !session.wordObj) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Baseline & midline writing guides (primary school ruled lines)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(28, 48); ctx.lineTo(w - 28, 48);
+      ctx.moveTo(28, 174); ctx.lineTo(w - 28, 174);
+      ctx.stroke();
+
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(28, 111); ctx.lineTo(w - 28, 111);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dotted trace letters
+      const word = session.wordObj.word;
+      const fontSize = word.length >= 6 ? 112 : 134;
+      ctx.save();
+      ctx.font = `700 ${fontSize}px 'Fredoka', 'Nunito', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(165, 180, 252, 0.14)';
+      ctx.fillText(word, w / 2, 116);
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = 'rgba(199, 210, 254, 0.58)';
+      ctx.strokeText(word, w / 2, 116);
+      ctx.restore();
+
+      session.traceStrokeCount = 0;
+    }
+
+    function getTraceColor() {
+      if (session.traceInk === 'gold') return '#fde047';
+      if (session.traceInk === 'cyan') return '#38bdf8';
+      session.traceHue = (session.traceHue + 5) % 360;
+      return `hsl(${session.traceHue}, 95%, 68%)`;
+    }
+
+    function bindTraceCanvas() {
+      const canvas = document.getElementById('trace-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let lastPt = null;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / (rect.width || canvas.width);
+        const scaleY = canvas.height / (rect.height || canvas.height);
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        session.traceDrawing = true;
+        session.traceStrokeCount += 1;
+        lastPt = getPos(e);
+        ctx.save();
+        ctx.fillStyle = getTraceColor();
+        ctx.beginPath();
+        ctx.arc(lastPt.x, lastPt.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        AudioEngine.playTilePop(session.traceStrokeCount % 8);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!session.traceDrawing || !lastPt) return;
+        const pt = getPos(e);
+        const col = getTraceColor();
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        ctx.restore();
+        lastPt = pt;
+      });
+
+      const endDraw = () => { session.traceDrawing = false; lastPt = null; };
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+      canvas.addEventListener('pointerleave', endDraw);
+    }
+
+    // =========================================================================
+    // 8. CORE GAME ENGINE
+    // =========================================================================
+    function clearAllTimers() {
+      SpeechEngine.clearTimers();
+      if (session.autoNextTimer) {
+        clearTimeout(session.autoNextTimer);
+        session.autoNextTimer = null;
+      }
+    }
+
+    function loadTierWord(index, opts = {}) {
+      clearAllTimers();
+      const list = getWordsForTier(state.activeTier);
+      if (!list.length) {
+        state.activeTier = 1;
+        return loadTierWord(0, opts);
+      }
+      const safeIdx = ((index % list.length) + list.length) % list.length;
+      session.wordIndex = safeIdx;
+      session.wordObj = list[safeIdx];
+      setupRoundForCurrentWord(opts);
+    }
+
+    function loadSpecificWord(wordObj, opts = {}) {
+      clearAllTimers();
+      if (!wordObj) return;
+      state.activeTier = wordObj.tier;
+      const list = getWordsForTier(state.activeTier);
+      const idx = list.findIndex(w => w.id === wordObj.id);
+      session.wordIndex = idx >= 0 ? idx : 0;
+      session.wordObj = wordObj;
+      setupRoundForCurrentWord(opts);
+    }
+
+    function loadSurpriseWord() {
+      const list = getWordsForTier(state.activeTier);
+      if (list.length <= 1) return loadTierWord(0);
+      const unmastered = list.filter((w, i) => i !== session.wordIndex && !(state.mastered[w.id] > 0));
+      const pool = unmastered.length > 0 ? unmastered : list.filter((_, i) => i !== session.wordIndex);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const idx = list.findIndex(w => w.id === pick.id);
+      loadTierWord(idx);
+    }
+
+    function setupRoundForCurrentWord(opts = {}) {
+      const wObj = session.wordObj;
+      const w = wObj.word;
+      session.solved = false;
+      session.hintTileId = null;
+      session.hintKeyChar = null;
+      setPipHappyEyes(false);
+
+      // Missing Letter
+      session.missingIndex = chooseMissingIndex(wObj);
+      const targetChar = w[session.missingIndex];
+      session.missingChoices = shuffleArray([targetChar, ...pickSmartDistractors(targetChar, 3)]);
+      session.missingDisabled = new Set();
+
+      // Letter Tiles
+      session.tileSlots = new Array(w.length).fill(null);
+      const chars = w.split('');
+      if (isDecoysActive()) {
+        chars.push(...pickSmartDistractors(chars[Math.floor(chars.length / 2)], 2, new Set(chars)));
+      }
+      const trayItems = chars.map((ch, i) => ({ id: `tile_${i}_${ch}`, char: ch, colorIdx: i % 7, used: false }));
+      let scrambled = shuffleArray(trayItems);
+      if (scrambled.length > 2 && scrambled.map(t => t.char).join('') === w) {
+        [scrambled[0], scrambled[1]] = [scrambled[1], scrambled[0]];
+      }
+      session.tileTray = scrambled;
+
+      // Keyboard
+      session.kbInput = [];
+      session.kbStatuses = new Array(w.length).fill('');
+
+      document.getElementById('win-banner').classList.add('hidden');
+      document.getElementById('sentence-banner').classList.add('hidden');
+
+      renderAll();
+      if (state.activeTab === 'trace') renderTraceGuide();
+
+      if (!opts.silent) {
+        setPipSpeech(state.activeTab === 'trace'
+          ? `Trace "${w}" in glowing stardust, then tap ✨ I Traced It!`
+          : `Let's spell this word together! Tap 🔊 Hear Word anytime.`);
+        SpeechEngine.scheduleWordAutoPrompt(wObj);
+      }
+    }
+
+    function applySkyTheme() {
+      const theme = SKY_THEMES[state.skyTheme] || SKY_THEMES.night;
+      document.body.style.backgroundColor = theme.bg;
+      document.documentElement.style.setProperty('--glow-a', theme.glowA);
+      document.documentElement.style.setProperty('--glow-b', theme.glowB);
+      document.documentElement.style.setProperty('--glow-c', theme.glowC);
+      const iconEl = document.getElementById('sky-icon');
+      const labelEl = document.getElementById('sky-label');
+      if (iconEl) iconEl.textContent = theme.icon;
+      if (labelEl) labelEl.textContent = theme.label;
+    }
+
+    function renderConstellationStreak() {
+      const container = document.getElementById('constellation-stars');
+      if (!container) return;
+      let html = '';
+      for (let i = 0; i < 5; i++) {
+        const lit = i < state.streak;
+        html += `<span class="${lit ? 'text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] scale-110' : 'text-slate-600'} transition-all">★</span>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderHeader() {
+      document.getElementById('star-count').textContent = String(state.stars);
+      document.getElementById('voice-label').textContent = state.voiceEnabled ? 'Voice: On' : 'Voice: Off';
+      document.getElementById('voice-icon').textContent = state.voiceEnabled ? '🗣️' : '🤫';
+      document.getElementById('sound-label').textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('autonext-label').textContent = state.autoNext ? 'Auto-Next: On' : 'Auto-Next: Off';
+      document.getElementById('decoys-label').textContent = isDecoysActive() ? '🎯 + Extra Decoys' : '✨ Exact Letters';
+      document.getElementById('kblayout-label').textContent = state.keyboardLayout === 'ABC' ? '⌨️ A–Z ABC' : '⌨️ QWERTY';
+      renderConstellationStreak();
+      syncPipAccessories();
+    }
+
+    function renderTabs() {
+      ['missing', 'tiles', 'keyboard', 'trace', 'wordbook'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (!el) return;
+        const active = state.activeTab === t;
+        el.classList.toggle('nav-tab-active', active);
+        el.classList.toggle('nav-tab-idle', !active);
+      });
+
+      const isWB = state.activeTab === 'wordbook';
+      document.getElementById('play-stage').classList.toggle('hidden', isWB);
+      document.getElementById('wordbook-stage').classList.toggle('hidden', !isWB);
+
+      document.getElementById('panel-missing').classList.toggle('hidden', state.activeTab !== 'missing');
+      document.getElementById('panel-tiles').classList.toggle('hidden', state.activeTab !== 'tiles');
+      document.getElementById('panel-keyboard').classList.toggle('hidden', state.activeTab !== 'keyboard');
+      document.getElementById('panel-trace').classList.toggle('hidden', state.activeTab !== 'trace');
+      document.getElementById('slots-wrapper').classList.toggle('hidden', state.activeTab === 'trace');
+
+      document.getElementById('btn-toggle-decoys').classList.toggle('hidden', state.activeTab !== 'tiles');
+      document.getElementById('btn-toggle-kblayout').classList.toggle('hidden', state.activeTab !== 'keyboard');
+    }
+
+    function renderTierSelector() {
+      const bar = document.getElementById('tier-selector-bar');
+      if (!bar) return;
+      const tiers = [1, 2, 3, 4, 5];
+      if (state.customWords.length > 0) tiers.push('custom');
+      bar.innerHTML = tiers.map(t => {
+        const meta = TIER_META[t];
+        const active = state.activeTier === t;
+        const count = getWordsForTier(t).length;
+        return `<button type="button" data-tier="${t}" class="tier-pill ${active ? 'tier-pill-active' : 'tier-pill-idle'} px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>${meta.label}</span>
+          <span class="text-[10px] opacity-80">(${count})</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderWordHeader() {
+      const wObj = session.wordObj;
+      if (!wObj) return;
+      const list = getWordsForTier(state.activeTier);
+      const meta = TIER_META[state.activeTier] || TIER_META[1];
+      document.getElementById('word-emoji').textContent = wObj.emoji;
+      document.getElementById('word-tier-badge').textContent = meta.fullName;
+      document.getElementById('word-progress-badge').textContent = `Word ${session.wordIndex + 1} / ${list.length}`;
+      const masteredCount = state.mastered[wObj.id] || 0;
+      const mBadge = document.getElementById('word-mastered-badge');
+      if (masteredCount > 0) {
+        mBadge.textContent = `⭐ Spelled ×${masteredCount}`;
+        mBadge.classList.remove('hidden');
+      } else {
+        mBadge.classList.add('hidden');
+      }
+    }
+
+    function renderChunksRibbon(wordObj, activeChunkIdx = -1) {
+      const ribbon = document.getElementById('chunks-ribbon');
+      if (!ribbon || !wordObj) return;
+      // Show interactive chunks on win, sound-it-out, or missing/trace modes
+      const showAll = session.solved || activeChunkIdx !== -1;
+      if (!showAll) {
+        ribbon.innerHTML = '';
+        return;
+      }
+      const chunks = wordObj.chunks || wordObj.word.split('');
+      ribbon.innerHTML = chunks.map((ch, idx) => {
+        const lit = idx === activeChunkIdx || activeChunkIdx === -2;
+        return `<button type="button" data-chunk-idx="${idx}" class="px-2.5 py-0.5 rounded-lg border cursor-pointer ${lit ? 'bg-amber-400/35 border-amber-300 text-amber-100 scale-105' : 'bg-indigo-950/65 border-indigo-400/35 text-cyan-200 hover:border-cyan-300'} transition-all">${ch}</button>`;
+      }).join('<span class="text-indigo-400/60">·</span>');
+    }
+
+    function highlightSlotRange(startIdx, endIdx) {
+      const slots = document.querySelectorAll('#letter-slots .letter-slot');
+      slots.forEach((el, i) => {
+        const on = startIdx >= 0 && i >= startIdx && i <= endIdx;
+        el.classList.toggle('slot-chunk-glow', on);
+      });
+    }
+
+    function getSlotSizeClasses(wordLen) {
+      if (wordLen >= 7) return 'w-11 h-14 sm:w-14 sm:h-16 text-2xl sm:text-3xl';
+      if (wordLen >= 5) return 'w-12 h-14 sm:w-16 sm:h-16 text-3xl sm:text-4xl';
+      return 'w-14 h-16 sm:w-20 sm:h-20 text-3xl sm:text-4xl';
+    }
+
+    function renderLetterSlots() {
+      const container = document.getElementById('letter-slots');
+      const wObj = session.wordObj;
+      if (!container || !wObj) return;
+      const w = wObj.word;
+      const sizeCls = getSlotSizeClasses(w.length);
+      const showVowelHint = (state.activeTier === 1 || state.activeTier === 2) && state.activeTab === 'tiles';
+
+      let html = '';
+      for (let i = 0; i < w.length; i++) {
+        const expected = w[i];
+        const isVowel = VOWELS.has(expected);
+
+        if (state.activeTab === 'missing') {
+          const isMissing = i === session.missingIndex;
+          if (isMissing && !session.solved) {
+            html += `<div data-slot-idx="${i}" class="letter-slot slot-empty firefly-hint ${sizeCls}">?</div>`;
+          } else {
+            const tileCls = session.solved ? 'slot-correct' : `tile-c${i % 7}`;
+            html += `<div data-slot-idx="${i}" class="letter-slot ${tileCls} ${sizeCls}">${expected}</div>`;
+          }
+        } else if (state.activeTab === 'tiles') {
+          const placed = session.tileSlots[i];
+          if (placed) {
+            const statusCls = placed.status === 'correct' ? 'slot-correct' : placed.status === 'wrong' ? 'slot-wrong' : 'slot-filled';
+            html += `<button type="button" data-slot-idx="${i}" class="letter-slot ${statusCls} ${sizeCls} animate-pop" title="Tap to return letter">${placed.char}</button>`;
+          } else {
+            const nextEmpty = session.tileSlots.findIndex(s => s === null);
+            const activeCls = i === nextEmpty ? 'slot-active-cursor' : '';
+            const vowelCls = showVowelHint && isVowel ? 'slot-vowel-hint' : '';
+            html += `<div data-slot-idx="${i}" class="letter-slot slot-empty ${activeCls} ${vowelCls} ${sizeCls}"></div>`;
+          }
+        } else if (state.activeTab === 'keyboard') {
+          const ch = session.kbInput[i] || '';
+          const st = session.kbStatuses[i] || '';
+          if (ch) {
+            const statusCls = st === 'correct' ? 'slot-correct' : st === 'wrong' ? 'slot-wrong' : 'slot-filled';
+            html += `<div data-slot-idx="${i}" class="letter-slot ${statusCls} ${sizeCls}">${ch}</div>`;
+          } else {
+            const activeCls = i === session.kbInput.length ? 'slot-active-cursor' : '';
+            html += `<div data-slot-idx="${i}" class="letter-slot slot-empty ${activeCls} ${sizeCls}"></div>`;
+          }
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function renderMissingChoices() {
+      const box = document.getElementById('missing-choices');
+      if (!box) return;
+      box.innerHTML = session.missingChoices.map((ch, idx) => {
+        const disabled = session.missingDisabled.has(ch) || session.solved;
+        return `<button type="button" data-choice="${ch}" ${disabled ? 'disabled' : ''} class="rainbow-tile tile-c${(idx * 2) % 7} h-16 sm:h-20 text-3xl sm:text-4xl">
+          ${ch}
+        </button>`;
+      }).join('');
+    }
+
+    function renderTilesTray() {
+      const tray = document.getElementById('tiles-tray');
+      if (!tray) return;
+      tray.innerHTML = session.tileTray.map(tile => {
+        const hintCls = session.hintTileId === tile.id ? 'firefly-hint' : '';
+        const hiddenStyle = tile.used ? 'opacity-20 scale-90 pointer-events-none' : '';
+        return `<button type="button" data-tile-id="${tile.id}" ${tile.used || session.solved ? 'disabled' : ''} class="rainbow-tile tile-c${tile.colorIdx} ${hintCls} ${hiddenStyle} w-14 h-16 sm:w-16 sm:h-16 text-3xl sm:text-4xl">
+          ${tile.char}
+        </button>`;
+      }).join('');
+    }
+
+    function renderStarlightKeyboard() {
+      const kb = document.getElementById('starlight-keyboard');
+      if (!kb) return;
+      const rows = state.keyboardLayout === 'ABC'
+        ? [
+            ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'],
+            ['j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'],
+            ['s', 't', 'u', 'v', 'w', 'x', 'y', 'z']
+          ]
+        : [
+            ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+            ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+            ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+          ];
+
+      kb.innerHTML = rows.map(row => {
+        const keysHtml = row.map(ch => {
+          const isV = VOWELS.has(ch);
+          const hintCls = session.hintKeyChar === ch ? 'firefly-hint' : '';
+          return `<button type="button" data-key="${ch}" class="kb-key ${isV ? 'kb-vowel' : 'kb-consonant'} ${hintCls} flex-1 text-lg sm:text-xl uppercase">
+            ${ch}
+          </button>`;
+        }).join('');
+        return `<div class="flex items-center justify-center gap-1 sm:gap-1.5 w-full">${keysHtml}</div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. INTERACTION HANDLERS & CELEBRATION
+    // =========================================================================
+    function handleMissingChoice(ch, btnEl, evt) {
+      if (session.solved) return;
+      const expected = session.wordObj.word[session.missingIndex];
+      if (ch === expected) {
+        if (evt) spawnTapSparkles(evt.clientX, evt.clientY);
+        AudioEngine.playTilePop(session.missingIndex);
+        completeWord(1);
+      } else {
+        AudioEngine.playGentleNudge();
+        session.missingDisabled.add(ch);
+        if (btnEl) btnEl.classList.add('animate-wobble');
+        const sound = LETTER_PHONICS[expected] || expected;
+        setPipSpeech(`Almost! Listen for "${sound}" — try another glowing letter!`, { hop: true });
+        renderMissingChoices();
+      }
+    }
+
+    function handleTileTap(tileId, evt) {
+      if (session.solved) return;
+      const tile = session.tileTray.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+      const openIdx = session.tileSlots.findIndex(s => s === null);
+      if (openIdx === -1) return;
+
+      tile.used = true;
+      session.tileSlots[openIdx] = { tileId: tile.id, char: tile.char, status: 'filled' };
+      session.hintTileId = null;
+      if (evt) spawnTapSparkles(evt.clientX, evt.clientY);
+      AudioEngine.playTilePop(openIdx);
+
+      renderLetterSlots();
+      renderTilesTray();
+      if (session.tileSlots.every(s => s !== null)) evaluateTilesWord();
+    }
+
+    function handleSlotPopBack(slotIdx) {
+      if (session.solved || state.activeTab !== 'tiles') return;
+      const placed = session.tileSlots[slotIdx];
+      if (!placed) return;
+      const tile = session.tileTray.find(t => t.id === placed.tileId);
+      if (tile) tile.used = false;
+      session.tileSlots[slotIdx] = null;
+      session.tileSlots.forEach(s => { if (s && s.status === 'wrong') s.status = 'filled'; });
+      AudioEngine.playUndoPluck();
+      renderLetterSlots();
+      renderTilesTray();
+    }
+
+    function handleTilesUndo() {
+      if (session.solved) return;
+      for (let i = session.tileSlots.length - 1; i >= 0; i--) {
+        if (session.tileSlots[i]) { handleSlotPopBack(i); return; }
+      }
+    }
+
+    function handleTilesShuffle() {
+      if (session.solved) return;
+      session.tileTray = shuffleArray(session.tileTray);
+      AudioEngine.playTilePop(2);
+      renderTilesTray();
+    }
+
+    function evaluateTilesWord() {
+      const target = session.wordObj.word;
+      let allMatch = true;
+      for (let i = 0; i < target.length; i++) {
+        const placed = session.tileSlots[i];
+        if (placed && placed.char === target[i]) placed.status = 'correct';
+        else if (placed) { placed.status = 'wrong'; allMatch = false; }
+        else allMatch = false;
+      }
+      renderLetterSlots();
+      if (allMatch) completeWord(isDecoysActive() ? 2 : 1);
+      else {
+        AudioEngine.playGentleNudge();
+        setPipSpeech('Green letters are spot-on! Tap a golden letter to swap it! ✨', { hop: true });
+      }
+    }
+
+    function handleKeyboardChar(ch, evt) {
+      if (session.solved || state.activeTab !== 'keyboard') return;
+      const clean = String(ch || '').toLowerCase();
+      if (!/^[a-z]$/.test(clean)) return;
+      const target = session.wordObj.word;
+      if (session.kbInput.length >= target.length) return;
+
+      const idx = session.kbInput.length;
+      session.kbInput.push(clean);
+      session.kbStatuses[idx] = '';
+      session.hintKeyChar = null;
+      if (evt) spawnTapSparkles(evt.clientX, evt.clientY);
+      AudioEngine.playTilePop(idx);
+
+      renderLetterSlots();
+      renderStarlightKeyboard();
+
+      if (session.kbInput.join('') === target) {
+        for (let i = 0; i < target.length; i++) session.kbStatuses[i] = 'correct';
+        completeWord(2);
+      }
+    }
+
+    function handleKeyboardBackspace() {
+      if (session.solved || state.activeTab !== 'keyboard') return;
+      if (session.kbInput.length === 0) return;
+      session.kbInput.pop();
+      session.kbStatuses[session.kbInput.length] = '';
+      AudioEngine.playUndoPluck();
+      renderLetterSlots();
+    }
+
+    function handleKeyboardCheck() {
+      if (session.solved || state.activeTab !== 'keyboard') return;
+      const target = session.wordObj.word;
+      if (session.kbInput.join('') === target) {
+        for (let i = 0; i < target.length; i++) session.kbStatuses[i] = 'correct';
+        completeWord(2);
+        return;
+      }
+      for (let i = 0; i < session.kbInput.length; i++) {
+        session.kbStatuses[i] = session.kbInput[i] === target[i] ? 'correct' : 'wrong';
+      }
+      AudioEngine.playGentleNudge();
+      setPipSpeech('Keep going! Green letters match — try Backspace on any golden ones!', { hop: true });
+      renderLetterSlots();
+    }
+
+    function triggerHint() {
+      if (session.solved) return;
+      const target = session.wordObj.word;
+
+      if (state.activeTab === 'trace') {
+        SpeechEngine.soundItOut(session.wordObj);
+        setPipSpeech(`Trace each letter slowly as you hear "${target}"! ✨`, { hop: true });
+        return;
+      }
+
+      if (state.activeTab === 'missing') {
+        const expected = target[session.missingIndex];
+        const sound = LETTER_PHONICS[expected] || expected;
+        setPipSpeech(`Look for the letter "${expected.toUpperCase()}" (${sound})! ✨`, { hop: true });
+        SpeechEngine.speak(sound, { rate: 0.85, pitch: 1.1, force: true });
+        const btn = document.querySelector(`#missing-choices [data-choice="${expected}"]`);
+        if (btn) btn.classList.add('firefly-hint');
+        return;
+      }
+
+      if (state.activeTab === 'tiles') {
+        let nextIdx = -1;
+        for (let i = 0; i < target.length; i++) {
+          const placed = session.tileSlots[i];
+          if (!placed) { nextIdx = i; break; }
+          if (placed.char !== target[i]) {
+            const oldTile = session.tileTray.find(t => t.id === placed.tileId);
+            if (oldTile) oldTile.used = false;
+            session.tileSlots[i] = null;
+            nextIdx = i;
+            break;
+          }
+        }
+        if (nextIdx === -1) return;
+        const neededChar = target[nextIdx];
+        const candidateTile = session.tileTray.find(t => !t.used && t.char === neededChar);
+        if (candidateTile) {
+          session.hintTileId = candidateTile.id;
+          setPipSpeech(`Follow the golden firefly! Next sound: "${LETTER_PHONICS[neededChar] || neededChar}"!`, { hop: true });
+          AudioEngine.playTilePop(nextIdx);
+          renderLetterSlots();
+          renderTilesTray();
+        }
+        return;
+      }
+
+      if (state.activeTab === 'keyboard') {
+        let nextIdx = session.kbInput.length;
+        for (let i = 0; i < session.kbInput.length; i++) {
+          if (session.kbInput[i] !== target[i]) {
+            session.kbInput = session.kbInput.slice(0, i);
+            for (let j = i; j < target.length; j++) session.kbStatuses[j] = '';
+            nextIdx = i;
+            break;
+          }
+        }
+        if (nextIdx < target.length) {
+          const neededChar = target[nextIdx];
+          session.hintKeyChar = neededChar;
+          const sound = LETTER_PHONICS[neededChar] || neededChar;
+          setPipSpeech(`Tap the glowing "${neededChar.toUpperCase()}" key! Sound: "${sound}"!`, { hop: true });
+          SpeechEngine.speak(sound, { rate: 0.85, pitch: 1.1, force: true });
+          renderLetterSlots();
+          renderStarlightKeyboard();
+        }
+      }
+    }
+
+    function completeWord(starReward = 1) {
+      if (session.solved) return;
+      session.solved = true;
+      session.hintTileId = null;
+      session.hintKeyChar = null;
+
+      const wObj = session.wordObj;
+      const prevStars = state.stars;
+      let totalReward = starReward;
+      let supernova = false;
+
+      state.streak = (state.streak || 0) + 1;
+      if (state.streak >= 5) {
+        supernova = true;
+        totalReward += 3;
+        state.streak = 0;
+      }
+
+      state.stars += totalReward;
+      state.mastered[wObj.id] = (state.mastered[wObj.id] || 0) + 1;
+      saveState();
+
+      checkAutoUnlockAccessories(prevStars);
+      renderHeader();
+      renderWordHeader();
+      renderLetterSlots();
+      renderChunksRibbon(wObj, -2);
+      if (state.activeTab === 'missing') renderMissingChoices();
+      if (state.activeTab === 'tiles') renderTilesTray();
+      if (state.activeTab === 'keyboard') renderStarlightKeyboard();
+
+      const slots = document.querySelectorAll('#letter-slots .letter-slot');
+      slots.forEach((slot, i) => {
+        setTimeout(() => slot.classList.add('slot-win-wave', 'slot-correct'), i * 75);
+      });
+
+      AudioEngine.playWinArpeggio(wObj.word.length);
+      burstConfetti(supernova ? 105 : 64);
+      launchStarFlight();
+
+      const pill = document.getElementById('star-counter-pill');
+      if (pill) {
+        pill.classList.remove('star-pill-pulse');
+        void pill.offsetWidth;
+        pill.classList.add('star-pill-pulse');
+      }
+
+      if (supernova) {
+        setPipSpeech(`SUPERNOVA 5-WORD STREAK!! You spelled "${wObj.word}" +${totalReward} ⭐!! 🌟`, { hop: true, happy: true });
+      } else {
+        setPipSpeech(`Woohoo! You spelled "${wObj.word}"! +${totalReward} ⭐`, { hop: true, happy: true });
+      }
+
+      if (state.voiceEnabled) {
+        setTimeout(() => {
+          if (session.solved && session.wordObj.id === wObj.id) {
+            SpeechEngine.speak(wObj.word, { rate: 0.88, pitch: 1.1 });
+          }
+        }, 320);
+      }
+
+      const sentBanner = document.getElementById('sentence-banner');
+      if (sentBanner) {
+        sentBanner.textContent = '📖 ' + wObj.sentence;
+        sentBanner.classList.remove('hidden');
+      }
+      const winBanner = document.getElementById('win-banner');
+      if (winBanner) {
+        document.getElementById('win-title').textContent = supernova
+          ? `SUPERNOVA STREAK! +${totalReward} ⭐`
+          : `Starlight Speller! +${totalReward} ⭐`;
+        document.getElementById('win-subtitle').textContent = `"${wObj.word}" is stamped in your Word Book! Tap any phonics chunk to hear it again.`;
+        winBanner.classList.remove('hidden');
+      }
+
+      if (state.autoNext) {
+        session.autoNextTimer = setTimeout(() => loadTierWord(session.wordIndex + 1), 2100);
+      }
+    }
+
+    // =========================================================================
+    // 10. WORD BOOK & STARLIGHT CERTIFICATE RENDERING
+    // =========================================================================
+    function renderWordBook() {
+      const all = getAllWords();
+      const masteredTotal = all.filter(w => (state.mastered[w.id] || 0) > 0).length;
+      const statsEl = document.getElementById('wordbook-stats');
+      if (statsEl) {
+        statsEl.textContent = `${masteredTotal} of ${all.length} starlight words unlocked! Tap any unlocked sticker to hear it.`;
+      }
+
+      const filtersEl = document.getElementById('wordbook-filters');
+      if (filtersEl) {
+        const filterList = [
+          { id: 'all', label: `✨ All (${all.length})` },
+          { id: 1, label: '1 ⭐ CVC' },
+          { id: 2, label: '2 🌈 Blends' },
+          { id: 3, label: '3 ✨ Magic-E' },
+          { id: 4, label: '4 🦄 Digraphs' },
+          { id: 5, label: '5 🚀 Challenge' }
+        ];
+        if (state.customWords.length > 0) filterList.push({ id: 'custom', label: `✏️ My Words (${state.customWords.length})` });
+        filtersEl.innerHTML = filterList.map(f => {
+          const active = String(state.wordBookFilter) === String(f.id);
+          return `<button type="button" data-wb-filter="${f.id}" class="tier-pill ${active ? 'tier-pill-active' : 'tier-pill-idle'} px-3 py-1 text-xs font-bold">${f.label}</button>`;
+        }).join('');
+      }
+
+      const grid = document.getElementById('wordbook-grid');
+      if (!grid) return;
+      const filtered = state.wordBookFilter === 'all' ? all : all.filter(w => String(w.tier) === String(state.wordBookFilter));
+
+      grid.innerHTML = filtered.map(w => {
+        const count = state.mastered[w.id] || 0;
+        const unlocked = count > 0;
+        return `<button type="button" data-wb-word-id="${w.id}" data-unlocked="${unlocked ? '1' : '0'}" class="no-select rounded-2xl p-3 flex flex-col items-center justify-center gap-1 text-center transition-transform active:scale-95 cursor-pointer ${unlocked ? 'sticker-unlocked' : 'sticker-locked'}">
+          <span class="text-3xl sm:text-4xl ${unlocked ? '' : 'silhouette-emoji'}">${w.emoji}</span>
+          <span class="font-display text-base sm:text-lg font-bold ${unlocked ? 'text-white' : 'text-slate-400'}">
+            ${unlocked ? w.word : '• '.repeat(Math.min(w.word.length, 5)).trim()}
+          </span>
+          <span class="text-[11px] font-bold ${unlocked ? 'text-amber-300' : 'text-slate-500'}">
+            ${unlocked ? `⭐ ×${count}` : '🔒 Spell to unlock'}
+          </span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderCustomWordsChips() {
+      const chips = document.getElementById('custom-words-chips');
+      if (!chips) return;
+      if (state.customWords.length === 0) {
+        chips.innerHTML = '<span class="text-xs text-slate-400 font-semibold">No custom words added yet.</span>';
+        return;
+      }
+      chips.innerHTML = state.customWords.map(w => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-300/40 text-xs font-bold text-pink-100">
+          <span>${w.emoji} ${w.word}</span>
+          <button type="button" data-del-custom="${w.id}" class="text-pink-200 hover:text-white ml-0.5" title="Remove ${w.word}">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function openWordBookDetail(wordObj) {
+      const panel = document.getElementById('wordbook-detail');
+      if (!panel || !wordObj) return;
+      document.getElementById('wb-detail-emoji').textContent = wordObj.emoji;
+      document.getElementById('wb-detail-word').textContent = wordObj.word;
+      document.getElementById('wb-detail-chunks').textContent = wordObj.chunks.join(' · ');
+      document.getElementById('wb-detail-sentence').textContent = wordObj.sentence;
+      panel.dataset.wordId = wordObj.id;
+      panel.classList.remove('hidden');
+      AudioEngine.playTilePop(3);
+      SpeechEngine.speak(`${wordObj.word}. ${wordObj.sentence}`, { rate: 0.88, pitch: 1.08, force: true });
+    }
+
+    function drawCertificateCanvas() {
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      // Starlight backdrop
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0c102b');
+      bg.addColorStop(0.5, '#1e1b4b');
+      bg.addColorStop(1, '#311042');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative stars
+      for (let i = 0; i < 45; i++) {
+        ctx.fillStyle = `rgba(254, 240, 138, ${0.25 + (i % 5) * 0.14})`;
+        ctx.beginPath();
+        ctx.arc((i * 97) % W, (i * 59) % H, 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rainbow double border
+      const borderGrad = ctx.createLinearGradient(0, 0, W, H);
+      borderGrad.addColorStop(0, '#f472b6');
+      borderGrad.addColorStop(0.35, '#fbbf24');
+      borderGrad.addColorStop(0.7, '#34d399');
+      borderGrad.addColorStop(1, '#38bdf8');
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = "700 26px 'Fredoka', sans-serif";
+      ctx.fillText('🌈  RAINBOW WORD LAB · STARLIGHT SPELLING STUDIO  ✨', W / 2, 84);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = "700 44px 'Fredoka', sans-serif";
+      ctx.fillText('Starlight Speller Award', W / 2, 144);
+
+      const speller = (state.spellerName || '').trim() || 'Super Starlight Speller';
+      ctx.fillStyle = '#f9a8d4';
+      ctx.font = "700 36px 'Fredoka', sans-serif";
+      ctx.fillText(speller, W / 2, 206);
+
+      // Stats pills
+      const all = getAllWords();
+      const unlockedList = all.filter(w => (state.mastered[w.id] || 0) > 0);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(150, 238, W - 300, 74);
+      ctx.strokeStyle = 'rgba(199,210,254,0.4)';
+      ctx.strokeRect(150, 238, W - 300, 74);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = "700 28px 'Fredoka', sans-serif";
+      ctx.fillText(`⭐ ${state.stars} Stars Earned   ·   📚 ${unlockedList.length} Words Mastered`, W / 2, 284);
+
+      // Showcase top 8 unlocked stickers
+      const showcase = unlockedList.slice(0, 8);
+      if (showcase.length > 0) {
+        ctx.fillStyle = '#c7d2fe';
+        ctx.font = "700 18px 'Nunito', sans-serif";
+        ctx.fillText('Unlocked Starlight Stickers:', W / 2, 352);
+        const startX = W / 2 - ((showcase.length - 1) * 76) / 2;
+        showcase.forEach((w, i) => {
+          const x = startX + i * 76;
+          ctx.font = '32px sans-serif';
+          ctx.fillText(w.emoji, x, 400);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = "700 15px 'Fredoka', sans-serif";
+          ctx.fillText(w.word, x, 426);
+        });
+      } else {
+        ctx.fillStyle = '#c7d2fe';
+        ctx.font = "700 20px 'Nunito', sans-serif";
+        ctx.fillText('Spell words in Missing Letter, Tiles, Keys, or Trace to collect stickers! ✨', W / 2, 392);
+      }
+
+      ctx.fillStyle = '#a5b4fc';
+      ctx.font = "700 16px 'Nunito', sans-serif";
+      ctx.fillText('Signed with cosmic purrs by Pip the Starlight Kitty 🐱🪄', W / 2, 472);
+    }
+
+    function renderAll() {
+      applySkyTheme();
+      renderHeader();
+      renderTabs();
+      renderTierSelector();
+      if (state.activeTab === 'wordbook') {
+        renderWordBook();
+        renderCustomWordsChips();
+      } else {
+        renderWordHeader();
+        renderLetterSlots();
+        renderChunksRibbon(session.wordObj, session.solved ? -2 : -1);
+        if (state.activeTab === 'missing') renderMissingChoices();
+        if (state.activeTab === 'tiles') renderTilesTray();
+        if (state.activeTab === 'keyboard') renderStarlightKeyboard();
+        if (state.activeTab === 'trace') renderTraceGuide();
+      }
+    }
+
+    // =========================================================================
+    // 11. UPGRADED 60FPS AURORA STARFIELD + STAR-SHAPE CONFETTI + FLYING STARS
+    // =========================================================================
+    let starfieldStars = [];
+    let shootingStars = [];
+    let confettiParticles = [];
+    let flyingStars = [];
+    let animFrameId = null;
+    let auroraPhase = 0;
+
+    function drawFivePointStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function initStarfield() {
+      const canvas = document.getElementById('starfield-bg');
+      const conf = document.getElementById('confetti-canvas');
+      if (!canvas || !conf) return;
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        conf.width = window.innerWidth;
+        conf.height = window.innerHeight;
+        starfieldStars = [];
+        const count = Math.min(150, Math.floor((canvas.width * canvas.height) / 7800));
+        for (let i = 0; i < count; i++) {
+          starfieldStars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.8 + 0.45,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.025 + 0.008,
+            sparkle: i % 9 === 0,
+            idx: i
+          });
+        }
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const sCtx = canvas.getContext('2d');
+      const cCtx = conf.getContext('2d');
+
+      const loop = () => {
+        const theme = SKY_THEMES[state.skyTheme] || SKY_THEMES.night;
+        auroraPhase += 0.008;
+
+        sCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Live Flowing Aurora Wave Ribbon
+        sCtx.save();
+        for (let band = 0; band < 2; band++) {
+          sCtx.beginPath();
+          const baseY = canvas.height * (0.22 + band * 0.14);
+          sCtx.moveTo(0, baseY);
+          for (let x = 0; x <= canvas.width; x += 60) {
+            const y = baseY + Math.sin(x * 0.004 + auroraPhase + band * 2.1) * 34 + Math.cos(x * 0.002 - auroraPhase) * 18;
+            sCtx.lineTo(x, y);
+          }
+          sCtx.lineTo(canvas.width, baseY + 120);
+          sCtx.lineTo(0, baseY + 120);
+          sCtx.closePath();
+          const grad = sCtx.createLinearGradient(0, baseY - 40, 0, baseY + 120);
+          grad.addColorStop(0, band === 0 ? theme.aurora1 : theme.aurora2);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          sCtx.fillStyle = grad;
+          sCtx.fill();
+        }
+        sCtx.restore();
+
+        // Twinkling Stars
+        for (const s of starfieldStars) {
+          s.phase += s.speed;
+          const alpha = 0.25 + 0.72 * (0.5 + 0.5 * Math.sin(s.phase));
+          const hue = theme.starHues[s.idx % theme.starHues.length];
+          sCtx.fillStyle = `hsla(${hue}, 92%, 88%, ${alpha.toFixed(2)})`;
+          if (s.sparkle && alpha > 0.72) {
+            // 4-point star glint
+            sCtx.beginPath();
+            sCtx.arc(s.x, s.y, s.r * 1.1, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.strokeStyle = `hsla(${hue}, 95%, 92%, ${(alpha * 0.65).toFixed(2)})`;
+            sCtx.lineWidth = 1;
+            sCtx.beginPath();
+            sCtx.moveTo(s.x - s.r * 3.2, s.y); sCtx.lineTo(s.x + s.r * 3.2, s.y);
+            sCtx.moveTo(s.x, s.y - s.r * 3.2); sCtx.lineTo(s.x, s.y + s.r * 3.2);
+            sCtx.stroke();
+          } else {
+            sCtx.beginPath();
+            sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+        }
+
+        // Shooting Stars
+        if (Math.random() < 0.006 && shootingStars.length < 2) {
+          shootingStars.push({
+            x: Math.random() * canvas.width * 0.8,
+            y: Math.random() * canvas.height * 0.35,
+            vx: 7.5 + Math.random() * 4,
+            vy: 2.4 + Math.random() * 2,
+            life: 1
+          });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx; st.y += st.vy; st.life -= 0.022;
+          if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+          const grad = sCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 7, st.y - st.vy * 7);
+          grad.addColorStop(0, `rgba(255,255,255,${st.life.toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(165,180,252,0)');
+          sCtx.strokeStyle = grad;
+          sCtx.lineWidth = 2.2;
+          sCtx.beginPath();
+          sCtx.moveTo(st.x, st.y);
+          sCtx.lineTo(st.x - st.vx * 7, st.y - st.vy * 7);
+          sCtx.stroke();
+        }
+
+        // Confetti & Tap Sparkles
+        cCtx.clearRect(0, 0, conf.width, conf.height);
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+          p.rot += p.vrot; p.life -= p.decay;
+          if (p.life <= 0 || p.y > conf.height + 24) { confettiParticles.splice(i, 1); continue; }
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.fillStyle = p.color;
+          if (p.star) drawFivePointStar(cCtx, 0, 0, 5, p.size * 0.7, p.size * 0.32);
+          else cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cCtx.restore();
+        }
+
+        // Flying Reward Star Arc to Header Star Pill
+        for (let i = flyingStars.length - 1; i >= 0; i--) {
+          const fs = flyingStars[i];
+          fs.t += 0.045;
+          if (fs.t >= 1) { flyingStars.splice(i, 1); continue; }
+          const u = 1 - fs.t;
+          const x = u * u * fs.x0 + 2 * u * fs.t * fs.cx + fs.t * fs.t * fs.x1;
+          const y = u * u * fs.y0 + 2 * u * fs.t * fs.cy + fs.t * fs.t * fs.y1;
+          cCtx.save();
+          cCtx.fillStyle = '#fde047';
+          cCtx.shadowColor = '#fbbf24';
+          cCtx.shadowBlur = 14;
+          drawFivePointStar(cCtx, x, y, 5, 11 * (1 - fs.t * 0.35), 5 * (1 - fs.t * 0.35));
+          cCtx.restore();
+        }
+
+        animFrameId = requestAnimationFrame(loop);
+      };
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    function spawnTapSparkles(x, y) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const colors = ['#fef08a', '#38bdf8', '#f472b6', '#a78bfa'];
+      for (let i = 0; i < 10; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.4 + Math.random() * 3.2;
+        confettiParticles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8,
+          gravity: 0.08, size: 5 + Math.random() * 4, rot: Math.random() * Math.PI,
+          vrot: 0.18, color: colors[i % colors.length], life: 0.9, decay: 0.04, star: true
+        });
+      }
+    }
+
+    function burstConfetti(count = 64) {
+      const colors = ['#fb7185', '#fbbf24', '#34d399', '#38bdf8', '#a78bfa', '#f472b6', '#fef08a'];
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.38;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 7.8;
+        confettiParticles.push({
+          x: cx + (Math.random() - 0.5) * 60, y: cy + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.8,
+          gravity: 0.16, size: 7 + Math.random() * 6, rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25, color: colors[i % colors.length],
+          life: 1, decay: 0.014, star: i % 3 === 0
+        });
+      }
+    }
+
+    function launchStarFlight() {
+      const pill = document.getElementById('star-counter-pill');
+      const rect = pill ? pill.getBoundingClientRect() : { left: window.innerWidth * 0.7, top: 24, width: 60, height: 30 };
+      const x0 = window.innerWidth * 0.5;
+      const y0 = window.innerHeight * 0.45;
+      const x1 = rect.left + rect.width / 2;
+      const y1 = rect.top + rect.height / 2;
+      flyingStars.push({ x0, y0, cx: (x0 + x1) / 2 - 60, cy: Math.min(y0, y1) - 80, x1, y1, t: 0 });
+    }
+
+    // =========================================================================
+    // 12. FULL-SCREEN, NAVIGATION & EVENT WIRING
+    // =========================================================================
+    function toggleFullScreen() {
+      try {
+        const doc = document;
+        const el = doc.documentElement;
+        if (doc.fullscreenElement) {
+          if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+          return 'exited';
+        }
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => openIpadModal());
+          return 'requested';
+        }
+        openIpadModal();
+        return 'modal';
+      } catch (e) {
+        openIpadModal();
+        return 'modal';
+      }
+    }
+
+    function openIpadModal() { document.getElementById('ipad-modal').classList.remove('hidden'); }
+    function closeIpadModal() { document.getElementById('ipad-modal').classList.add('hidden'); }
+
+    function switchTab(tabName, opts = {}) {
+      if (!['missing', 'tiles', 'keyboard', 'trace', 'wordbook'].includes(tabName)) return;
+      SpeechEngine.cancel();
+      state.activeTab = tabName;
+      saveState();
+      if (tabName === 'wordbook') {
+        renderAll();
+        if (!opts.silent) setPipSpeech('Welcome to your Starlight Word Book! Tap any unlocked sticker or print your Certificate! ⭐');
+      } else {
+        setupRoundForCurrentWord({ silent: !!opts.silent });
+      }
+    }
+
+    function cycleSkyTheme() {
+      const idx = SKY_ORDER.indexOf(state.skyTheme);
+      state.skyTheme = SKY_ORDER[(idx + 1) % SKY_ORDER.length];
+      saveState();
+      applySkyTheme();
+      AudioEngine.playTilePop(idx + 3);
+      const t = SKY_THEMES[state.skyTheme];
+      setPipSpeech(`Welcome to ${t.icon} ${t.label}! Let's spell under these glowing stars!`, { hop: true });
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-sky-theme').addEventListener('click', cycleSkyTheme);
+      document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        if (!state.voiceEnabled) SpeechEngine.cancel();
+        saveState(); renderHeader(); AudioEngine.playTilePop(0);
+      });
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState(); renderHeader();
+        if (state.soundEnabled) AudioEngine.playTilePop(4);
+      });
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullScreen);
+      document.getElementById('btn-close-ipad-modal').addEventListener('click', closeIpadModal);
+      document.getElementById('btn-ipad-modal-ok').addEventListener('click', closeIpadModal);
+
+      // 5 Navigation Tabs
+      ['missing', 'tiles', 'keyboard', 'trace', 'wordbook'].forEach(t => {
+        document.getElementById('tab-' + t).addEventListener('click', () => {
+          AudioEngine.playTilePop(1);
+          switchTab(t);
+        });
+      });
+
+      // Tier Selector
+      document.getElementById('tier-selector-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tier]');
+        if (!btn) return;
+        state.activeTier = btn.dataset.tier === 'custom' ? 'custom' : Number(btn.dataset.tier);
+        saveState(); AudioEngine.playTilePop(2);
+        if (state.activeTab === 'wordbook') {
+          state.wordBookFilter = state.activeTier;
+          renderAll();
+        } else {
+          loadTierWord(0);
+        }
+      });
+
+      // Pip & Wardrobe
+      document.getElementById('btn-pip').addEventListener('click', onPipTap);
+      document.getElementById('btn-pip-wardrobe').addEventListener('click', () => {
+        renderWardrobeModal();
+        document.getElementById('wardrobe-modal').classList.remove('hidden');
+        AudioEngine.playTilePop(5);
+      });
+      document.getElementById('btn-close-wardrobe').addEventListener('click', () => document.getElementById('wardrobe-modal').classList.add('hidden'));
+      document.getElementById('btn-wardrobe-ok').addEventListener('click', () => document.getElementById('wardrobe-modal').classList.add('hidden'));
+      document.getElementById('wardrobe-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-acc-id]');
+        if (!btn || btn.disabled) return;
+        const id = btn.dataset.accId;
+        if (state.pipEquipped.includes(id)) state.pipEquipped = state.pipEquipped.filter(x => x !== id);
+        else state.pipEquipped.push(id);
+        saveState(); syncPipAccessories(); renderWardrobeModal();
+        AudioEngine.playPipPurr();
+        hopPip();
+      });
+
+      // Eye tracking
+      window.addEventListener('pointermove', (e) => {
+        const svg = document.getElementById('pip-svg');
+        const pl = document.getElementById('pip-pupil-l');
+        const pr = document.getElementById('pip-pupil-r');
+        if (!svg || !pl || !pr) return;
+        const rect = svg.getBoundingClientRect();
+        const dx = Math.max(-2.6, Math.min(2.6, (e.clientX - (rect.left + rect.width / 2)) / 90));
+        const dy = Math.max(-2.2, Math.min(2.2, (e.clientY - (rect.top + rect.height / 2)) / 90));
+        pl.setAttribute('cx', (52 + dx).toFixed(1)); pl.setAttribute('cy', (58 + dy).toFixed(1));
+        pr.setAttribute('cx', (80 + dx).toFixed(1)); pr.setAttribute('cy', (58 + dy).toFixed(1));
+      });
+
+      // Audio buttons
+      document.getElementById('btn-emoji-card').addEventListener('click', () => {
+        AudioEngine.playTilePop(0); SpeechEngine.hearWord(session.wordObj, { force: true });
+      });
+      document.getElementById('btn-hear-word').addEventListener('click', () => SpeechEngine.hearWord(session.wordObj, { force: true }));
+      document.getElementById('btn-sound-out').addEventListener('click', () => SpeechEngine.soundItOut(session.wordObj));
+      document.getElementById('btn-sentence').addEventListener('click', () => SpeechEngine.speakSentence(session.wordObj));
+      document.getElementById('btn-hint').addEventListener('click', triggerHint);
+
+      // Interactive Tap-to-Hear Chunks
+      document.getElementById('chunks-ribbon').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-chunk-idx]');
+        if (!btn) return;
+        SpeechEngine.speakSingleChunk(session.wordObj, Number(btn.dataset.chunkIdx));
+      });
+
+      // Right controls
+      document.getElementById('btn-toggle-decoys').addEventListener('click', () => {
+        state.decoysOverride = !isDecoysActive(); saveState(); AudioEngine.playTilePop(3);
+        setupRoundForCurrentWord({ silent: true });
+      });
+      document.getElementById('btn-toggle-kblayout').addEventListener('click', () => {
+        state.keyboardLayout = state.keyboardLayout === 'QWERTY' ? 'ABC' : 'QWERTY';
+        saveState(); AudioEngine.playTilePop(4); renderHeader(); renderStarlightKeyboard();
+      });
+      document.getElementById('btn-toggle-autonext').addEventListener('click', () => {
+        state.autoNext = !state.autoNext; saveState(); renderHeader(); AudioEngine.playTilePop(5);
+      });
+      document.getElementById('btn-surprise-word').addEventListener('click', () => {
+        AudioEngine.playTilePop(4); loadSurpriseWord();
+      });
+      document.getElementById('btn-next-word').addEventListener('click', () => {
+        AudioEngine.playTilePop(6); loadTierWord(session.wordIndex + 1);
+      });
+      document.getElementById('btn-win-next').addEventListener('click', () => {
+        AudioEngine.playTilePop(6); loadTierWord(session.wordIndex + 1);
+      });
+
+      // Missing Letter
+      document.getElementById('missing-choices').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-choice]');
+        if (!btn || btn.disabled) return;
+        handleMissingChoice(btn.dataset.choice, btn, e);
+      });
+
+      // Tiles
+      document.getElementById('letter-slots').addEventListener('click', (e) => {
+        const slot = e.target.closest('[data-slot-idx]');
+        if (slot && state.activeTab === 'tiles') handleSlotPopBack(Number(slot.dataset.slotIdx));
+      });
+      document.getElementById('tiles-tray').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tile-id]');
+        if (!btn || btn.disabled) return;
+        handleTileTap(btn.dataset.tileId, e);
+      });
+      document.getElementById('btn-tiles-undo').addEventListener('click', handleTilesUndo);
+      document.getElementById('btn-tiles-shuffle').addEventListener('click', handleTilesShuffle);
+
+      // Keyboard
+      document.getElementById('starlight-keyboard').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-key]');
+        if (btn) handleKeyboardChar(btn.dataset.key, e);
+      });
+      document.getElementById('btn-kb-backspace').addEventListener('click', handleKeyboardBackspace);
+      document.getElementById('btn-kb-check').addEventListener('click', handleKeyboardCheck);
+
+      // Trace Studio controls
+      bindTraceCanvas();
+      document.querySelectorAll('.trace-ink-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          session.traceInk = btn.dataset.ink;
+          document.querySelectorAll('.trace-ink-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+          btn.classList.add('ring-2', 'ring-white');
+          AudioEngine.playTilePop(2);
+        });
+      });
+      document.getElementById('btn-trace-clear').addEventListener('click', () => {
+        AudioEngine.playUndoPluck();
+        renderTraceGuide();
+      });
+      document.getElementById('btn-trace-done').addEventListener('click', () => {
+        if (session.traceStrokeCount === 0) {
+          AudioEngine.playGentleNudge();
+          setPipSpeech('Trace over the glowing dotted letters first with your finger or mouse! ✨', { hop: true });
+          return;
+        }
+        completeWord(1);
+      });
+
+      // Physical Keyboard
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+        if (state.activeTab !== 'keyboard') return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); handleKeyboardChar(e.key.toLowerCase()); }
+        else if (e.key === 'Backspace') { e.preventDefault(); handleKeyboardBackspace(); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (session.solved) loadTierWord(session.wordIndex + 1);
+          else handleKeyboardCheck();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          SpeechEngine.hearWord(session.wordObj, { force: true });
+        }
+      });
+
+      // Word Book, Custom Words & Certificate
+      document.getElementById('btn-toggle-custom-panel').addEventListener('click', () => {
+        document.getElementById('custom-words-panel').classList.toggle('hidden');
+        AudioEngine.playTilePop(2);
+      });
+      document.getElementById('btn-close-custom-panel').addEventListener('click', () => document.getElementById('custom-words-panel').classList.add('hidden'));
+      document.getElementById('btn-save-custom-words').addEventListener('click', () => {
+        const inputEl = document.getElementById('custom-words-input');
+        const emojiEl = document.getElementById('custom-emoji-select');
+        const fbEl = document.getElementById('custom-words-feedback');
+        const res = addCustomWordsFromText(inputEl.value, emojiEl.value);
+        inputEl.value = '';
+        if (res.valid.length > 0) {
+          fbEl.textContent = `Saved ${res.addedCount} new word(s)! Look for ✏️ My List in the tier bar!`;
+          AudioEngine.playWinArpeggio(4);
+        } else {
+          fbEl.textContent = 'Please enter words with 2–10 letters (A–Z only).';
+          AudioEngine.playGentleNudge();
+        }
+      });
+      document.getElementById('custom-words-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-custom]');
+        if (!btn) return;
+        AudioEngine.playUndoPluck();
+        deleteCustomWord(btn.dataset.delCustom);
+      });
+      document.getElementById('wordbook-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-wb-filter]');
+        if (!btn) return;
+        const val = btn.dataset.wbFilter;
+        state.wordBookFilter = (val === 'all' || val === 'custom') ? val : Number(val);
+        saveState(); AudioEngine.playTilePop(1); renderWordBook();
+      });
+      document.getElementById('wordbook-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-wb-word-id]');
+        if (!card) return;
+        const wObj = getAllWords().find(w => w.id === card.dataset.wbWordId);
+        if (!wObj) return;
+        if (card.dataset.unlocked === '1') openWordBookDetail(wObj);
+        else {
+          AudioEngine.playGentleNudge();
+          setPipSpeech('Spell or trace this word to unlock its glowing sticker! ✨', { hop: true });
+        }
+      });
+      document.getElementById('btn-wb-practice').addEventListener('click', () => {
+        const wObj = getAllWords().find(w => w.id === document.getElementById('wordbook-detail').dataset.wordId);
+        if (wObj) { state.activeTab = 'tiles'; loadSpecificWord(wObj); }
+      });
+      document.getElementById('btn-wb-trace').addEventListener('click', () => {
+        const wObj = getAllWords().find(w => w.id === document.getElementById('wordbook-detail').dataset.wordId);
+        if (wObj) { state.activeTab = 'trace'; loadSpecificWord(wObj); }
+      });
+
+      // Certificate Modal
+      document.getElementById('btn-open-certificate').addEventListener('click', () => {
+        document.getElementById('cert-name-input').value = state.spellerName || '';
+        drawCertificateCanvas();
+        document.getElementById('certificate-modal').classList.remove('hidden');
+        AudioEngine.playWinArpeggio(4);
+      });
+      document.getElementById('cert-name-input').addEventListener('input', (e) => {
+        state.spellerName = e.target.value;
+        saveState();
+        drawCertificateCanvas();
+      });
+      document.getElementById('btn-cert-download').addEventListener('click', () => {
+        const canvas = document.getElementById('certificate-canvas');
+        const link = document.createElement('a');
+        link.download = 'rainbow_word_lab_certificate.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        AudioEngine.playTilePop(5);
+      });
+      document.getElementById('btn-close-cert').addEventListener('click', () => document.getElementById('certificate-modal').classList.add('hidden'));
+      document.getElementById('btn-cert-close-ok').addEventListener('click', () => document.getElementById('certificate-modal').classList.add('hidden'));
+    }
+
+    // =========================================================================
+    // 13. AUTOMATED 16-GATE VERIFICATION SUITE (v2.0 + v1.0 PARITY)
+    // =========================================================================
+    function runVerificationSuite() {
+      const results = [];
+      const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+      const runGate = (num, name, fn) => {
+        try { fn(); results.push({ gate: num, name, pass: true }); }
+        catch (err) { results.push({ gate: num, name, pass: false, error: err && err.message ? err.message : String(err) }); }
+      };
+
+      const prevV1Raw = (() => { try { return localStorage.getItem(STORAGE_KEY_V1); } catch (e) { return null; } })();
+      const prevV2Raw = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })();
+      const prevState = JSON.parse(JSON.stringify(state));
+      const prevWordId = session.wordObj ? session.wordObj.id : null;
+      const prevSpeechSynth = window.speechSynthesis;
+
+      let speakLog = [];
+      const mockSynth = {
+        speak(u) { speakLog.push(u && u.text ? String(u.text) : String(u)); },
+        cancel() {}
+      };
+      let patchedSynth = false;
+      try {
+        Object.defineProperty(window, 'speechSynthesis', { value: mockSynth, configurable: true, writable: true });
+        patchedSynth = true;
+      } catch (e) {
+        if (window.speechSynthesis && typeof window.speechSynthesis.speak === 'function') {
+          mockSynth._origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+          window.speechSynthesis.speak = (u) => { speakLog.push(u && u.text ? String(u.text) : String(u)); };
+        }
+      }
+
+      try {
+        // Gate 1: Curriculum Integrity
+        runGate(1, 'Curriculum Integrity (100+ Unique Words Across 5 Tiers)', () => {
+          const uniqueWords = new Set(WORD_BANK.map(w => w.word));
+          assert(uniqueWords.size >= 100, `Expected >=100 unique words, got ${uniqueWords.size}`);
+          for (let t = 1; t <= 5; t++) assert(WORD_BANK.filter(w => w.tier === t).length >= 18, `Tier ${t} < 18`);
+          for (const w of WORD_BANK) {
+            assert(w.word && w.emoji && w.chunks.length === w.phoneticChunks.length && w.chunks.join('') === w.word && w.sentence, `Bad word ${w.id}`);
+          }
+        });
+
+        // Gate 2: Pure-Tone Default Tap Gate
+        runGate(2, 'Pure-Tone Default Tap Gate (Zero Speech Chatter)', () => {
+          assert(SpeechEngine.speakOnTap === false, 'speakOnTap must default to false');
+          state.voiceEnabled = true; state.activeTier = 1;
+          switchTab('tiles', { silent: true }); loadTierWord(0, { silent: true });
+          speakLog = [];
+          document.querySelector('#tiles-tray [data-tile-id]').click();
+          switchTab('keyboard', { silent: true }); loadTierWord(0, { silent: true });
+          document.querySelector('#starlight-keyboard [data-key]').click();
+          assert(speakLog.length === 0, `Expected 0 speech calls, got ${speakLog.length}`);
+        });
+
+        // Gate 3: On-Demand Speech & Sound-It-Out Gate
+        runGate(3, 'On-Demand Speech & Sound-It-Out Gate', () => {
+          state.voiceEnabled = true;
+          switchTab('tiles', { silent: true }); loadTierWord(0, { silent: true });
+          speakLog = [];
+          document.getElementById('btn-hear-word').click();
+          assert(speakLog.includes(session.wordObj.word), 'Hear Word failed');
+          speakLog = [];
+          document.getElementById('btn-sound-out').click();
+          assert(speakLog.includes(session.wordObj.phoneticChunks[0]), 'Sound It Out failed');
+          SpeechEngine.cancel();
+        });
+
+        // Gate 4: Missing Letter Engine
+        runGate(4, 'Missing Letter Engine (Wrong Nudge + Win Advance)', () => {
+          state.activeTier = 1; state.streak = 0;
+          switchTab('missing', { silent: true }); loadTierWord(0, { silent: true });
+          const startStars = state.stars;
+          const expected = session.wordObj.word[session.missingIndex];
+          const wrongChoice = session.missingChoices.find(c => c !== expected);
+          document.querySelector(`#missing-choices [data-choice="${wrongChoice}"]`).click();
+          assert(session.solved === false && state.stars === startStars, 'Wrong choice mutated win/stars');
+          document.querySelector(`#missing-choices [data-choice="${expected}"]`).click();
+          assert(session.solved === true && state.stars === startStars + 1, 'Right choice did not award +1 star');
+        });
+
+        // Gate 5: Letter Tiles Place, Pop-Back & Smart Wrong-Slot Check
+        runGate(5, 'Letter Tiles Place, Pop-Back & Smart Wrong-Slot Check', () => {
+          state.activeTier = 1; state.decoysOverride = false; state.streak = 0;
+          switchTab('tiles', { silent: true }); loadTierWord(0, { silent: true });
+          const w = session.wordObj.word;
+          handleTileTap(session.tileTray[0].id);
+          assert(session.tileSlots[0] !== null, 'Slot 0 not filled');
+          document.querySelector('#letter-slots [data-slot-idx="0"]').click();
+          assert(session.tileSlots[0] === null, 'Slot 0 not popped back');
+          const rev = w.split('').reverse();
+          for (const ch of rev) handleTileTap(session.tileTray.find(x => !x.used && x.char === ch).id);
+          if (rev.join('') !== w) {
+            assert(session.solved === false && session.tileSlots.some(s => s.status === 'wrong') && session.tileSlots.some(s => s.status === 'correct'), 'Smart wrong-slot check failed');
+          }
+          loadTierWord(0, { silent: true });
+          for (const ch of w) handleTileTap(session.tileTray.find(x => !x.used && x.char === ch).id);
+          assert(session.solved === true && (state.mastered[session.wordObj.id] || 0) >= 1, 'Exact word win failed');
+        });
+
+        // Gate 6: Letter Tiles Decoy Mode & Hint Firefly
+        runGate(6, 'Letter Tiles Decoy Mode & Hint Firefly', () => {
+          state.activeTier = 1; state.decoysOverride = true;
+          switchTab('tiles', { silent: true }); loadTierWord(0, { silent: true });
+          assert(session.tileTray.length === session.wordObj.word.length + 2, 'Decoy tile count mismatch');
+          triggerHint();
+          const hi = document.querySelector('#tiles-tray .firefly-hint');
+          assert(hi && session.tileTray.find(t => t.id === hi.dataset.tileId).char === session.wordObj.word[0], 'Hint firefly mismatch');
+        });
+
+        // Gate 7: Starlight Keyboard QWERTY/ABC Toggle & Physical Typing
+        runGate(7, 'Starlight Keyboard QWERTY/ABC Toggle & Physical Typing', () => {
+          state.activeTier = 1; state.keyboardLayout = 'QWERTY'; state.streak = 0;
+          switchTab('keyboard', { silent: true }); loadTierWord(1, { silent: true });
+          assert(document.querySelector('#starlight-keyboard [data-key]').dataset.key === 'q', 'QWERTY failed');
+          document.getElementById('btn-toggle-kblayout').click();
+          assert(document.querySelector('#starlight-keyboard [data-key]').dataset.key === 'a', 'ABC failed');
+          const startStars = state.stars;
+          for (const ch of session.wordObj.word) window.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+          assert(session.solved === true && state.stars === startStars + 2, 'Physical typing +2 star failed');
+        });
+
+        // Gate 8: Word Book Mastery Tracking
+        runGate(8, 'Word Book Mastery Tracking', () => {
+          const id = WORD_BANK[0].id;
+          state.mastered[id] = (state.mastered[id] || 0) + 1;
+          state.wordBookFilter = 'all';
+          switchTab('wordbook', { silent: true });
+          const card = document.querySelector(`#wordbook-grid [data-wb-word-id="${id}"]`);
+          assert(card && card.dataset.unlocked === '1', 'Mastered card not unlocked');
+        });
+
+        // Gate 9: Custom Parent Word List Sanitization & Playability
+        runGate(9, 'Custom Parent Word List Sanitization & Playability', () => {
+          state.customWords = [];
+          const res = addCustomWordsFromText('  Rocket!, 123, starlight, a, cat  ', '🚀');
+          assert(JSON.stringify(res.valid.map(w => w.word)) === JSON.stringify(['rocket', 'starlight', 'cat']), 'Sanitization failed');
+          assert(document.querySelector('#tier-selector-bar [data-tier="custom"]') !== null, 'My List pill missing');
+          state.activeTier = 'custom'; switchTab('tiles', { silent: true }); loadTierWord(0, { silent: true });
+          assert(session.wordObj.word === 'rocket', 'Custom word failed to load');
+          deleteCustomWord('custom_rocket');
+          assert(!state.customWords.some(w => w.word === 'rocket'), 'Custom delete failed');
+        });
+
+        // Gate 10: Strict Single-Note Audio Safety
+        runGate(10, 'Strict Single-Note Audio Safety', () => {
+          state.soundEnabled = true;
+          AudioEngine.playTilePop(0); AudioEngine.playUndoPluck();
+          AudioEngine.playGentleNudge(); AudioEngine.playWinArpeggio(5);
+        });
+
+        // Gate 11: Persistence Round-Trip
+        runGate(11, 'Persistence Round-Trip (v2 + v1 state keys)', () => {
+          state.stars = 42; state.keyboardLayout = 'ABC'; state.skyTheme = 'forest'; state.mastered['t1_sun'] = 3;
+          saveState();
+          assert(localStorage.getItem(STORAGE_KEY_V1).includes('"stars":42'), 'v1 key not synced');
+          state = createDefaultState();
+          assert(loadState() === true && state.stars === 42 && state.skyTheme === 'forest' && state.mastered['t1_sun'] === 3, 'Reload mismatch');
+        });
+
+        // Gate 12: Clean 5-Tab Navigation & Full-Screen Toggle
+        runGate(12, 'Clean Navigation & Full-Screen Toggle', () => {
+          ['missing', 'tiles', 'keyboard', 'trace', 'wordbook'].forEach(tab => {
+            switchTab(tab, { silent: true });
+            assert(state.activeTab === tab, `Tab switch failed: ${tab}`);
+          });
+          const fsRes = toggleFullScreen();
+          assert(['requested', 'exited', 'modal'].includes(fsRes), 'Fullscreen failed');
+          closeIpadModal();
+        });
+
+        // Gate 13 (v2.0): Sky Theme Switcher
+        runGate(13, 'v2.0 Sky World Theme Cycling (Night -> Dawn -> Forest)', () => {
+          state.skyTheme = 'night'; applySkyTheme();
+          cycleSkyTheme(); assert(state.skyTheme === 'dawn', 'Expected dawn');
+          cycleSkyTheme(); assert(state.skyTheme === 'forest', 'Expected forest');
+          cycleSkyTheme(); assert(state.skyTheme === 'night', 'Expected night');
+        });
+
+        // Gate 14 (v2.0): Starlight Trace Canvas Mode
+        runGate(14, 'v2.0 Starlight Trace Studio Stroke & Stamp', () => {
+          state.activeTier = 1; state.streak = 0;
+          switchTab('trace', { silent: true }); loadTierWord(0, { silent: true });
+          const startStars = state.stars;
+          const canvas = document.getElementById('trace-canvas');
+          canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 120, clientY: 110, bubbles: true }));
+          canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: 160, clientY: 110, bubbles: true }));
+          canvas.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+          assert(session.traceStrokeCount >= 1, 'Trace stroke not recorded');
+          document.getElementById('btn-trace-done').click();
+          assert(session.solved === true && state.stars === startStars + 1, 'Trace completion failed');
+        });
+
+        // Gate 15 (v2.0): Constellation 5-Word Supernova Streak & Pip Wardrobe
+        runGate(15, 'v2.0 Constellation 5-Word Streak Bonus & Pip Wardrobe Unlock', () => {
+          state.stars = 3; state.streak = 4; state.pipEquipped = [];
+          switchTab('missing', { silent: true }); loadTierWord(0, { silent: true });
+          const expected = session.wordObj.word[session.missingIndex];
+          document.querySelector(`#missing-choices [data-choice="${expected}"]`).click();
+          // 1 base + 3 supernova bonus = +4 stars -> 7 stars (unlocks Crown at 5 stars!)
+          assert(state.stars === 7 && state.streak === 0, `Expected 7 stars & streak reset, got ${state.stars}/${state.streak}`);
+          assert(state.pipEquipped.includes('crown'), 'Crown should auto-unlock and equip at >=5 stars');
+        });
+
+        // Gate 16 (v2.0): Starlight Certificate Modal & Render
+        runGate(16, 'v2.0 Starlight Speller Certificate Render', () => {
+          switchTab('wordbook', { silent: true });
+          document.getElementById('btn-open-certificate').click();
+          assert(!document.getElementById('certificate-modal').classList.contains('hidden'), 'Certificate modal did not open');
+          document.getElementById('btn-close-cert').click();
+          assert(document.getElementById('certificate-modal').classList.contains('hidden'), 'Certificate modal did not close');
+        });
+      } finally {
+        if (patchedSynth) {
+          try { Object.defineProperty(window, 'speechSynthesis', { value: prevSpeechSynth, configurable: true, writable: true }); } catch (e) {}
+        } else if (mockSynth._origSpeak && window.speechSynthesis) {
+          window.speechSynthesis.speak = mockSynth._origSpeak;
+        }
+        clearAllTimers();
+        state = prevState;
+        try {
+          if (prevV1Raw === null) localStorage.removeItem(STORAGE_KEY_V1); else localStorage.setItem(STORAGE_KEY_V1, prevV1Raw);
+          if (prevV2Raw === null) localStorage.removeItem(STORAGE_KEY); else localStorage.setItem(STORAGE_KEY, prevV2Raw);
+        } catch (e) {}
+        const restoredWord = getAllWords().find(w => w.id === prevWordId) || WORD_BANK[0];
+        loadSpecificWord(restoredWord, { silent: true });
+        renderAll();
+      }
+
+      const passed = results.filter(r => r.pass).length;
+      const summary = { passed, total: results.length, allPassed: passed === results.length, results };
+      console.log(`[Rainbow Word Lab v2.0 Self-Test] ${passed}/${results.length} gates passed`, summary);
+      return summary;
+    }
+
+    window.__wordLabV2Tests = runVerificationSuite;
+    window.__wordLabV1Tests = runVerificationSuite;
+
+    // =========================================================================
+    // 14. INITIALIZATION GUARD
+    // =========================================================================
+    window.addEventListener('load', () => {
+      loadState();
+      initStarfield();
+      bindEvents();
+      loadTierWord(0, { silent: true });
+      renderAll();
+
+      if (window.location.search && window.location.search.includes('selftest=1')) {
+        window.__wordLabV2Tests();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

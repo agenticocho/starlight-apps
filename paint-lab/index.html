@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Paint Lab" />
+  <meta name="theme-color" content="#0c0e1e" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <title>Rainbow Paint Lab v7 — Starlight Color Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg-night: #0c0e1e;
+      --card-bg: rgba(22, 26, 52, 0.88);
+      --card-soft: rgba(15, 18, 38, 0.78);
+      --card-border: rgba(139, 146, 220, 0.24);
+      --text-main: #f6f4ff;
+      --text-muted: #a6acd4;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-night);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      position: relative;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Dynamic Ambient Chromatic Aura (Gentle on Eyes) */
+    #ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.26;
+      filter: blur(85px);
+      transition: background 0.9s ease;
+      background:
+        radial-gradient(circle at 18% 15%, #f472b6 0%, transparent 42%),
+        radial-gradient(circle at 82% 20%, #38bdf8 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, #a855f7 0%, transparent 48%);
+    }
+
+    #starfield-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      transition: max-width 0.3s ease, padding 0.3s ease;
+    }
+    body.is-fullscreen .app-shell {
+      max-width: 1320px !important;
+      padding-top: 16px;
+      padding-bottom: 24px;
+    }
+    body.is-fullscreen #mixing-bowl {
+      width: 280px;
+      height: 280px;
+    }
+    button, .chunky-btn, .paint-blob, .nav-tab {
+      touch-action: manipulation;
+    }
+    #mixing-bowl, #mystery-canvas, #pip-mascot-wrap {
+      touch-action: none;
+    }
+    #pip-mascot-wrap {
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    #pip-mascot-wrap:hover {
+      transform: scale(1.06);
+    }
+
+    /* Cozy Starlight Glass Cards */
+    .kid-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid var(--card-border);
+      box-shadow:
+        0 16px 40px -12px rgba(0, 0, 0, 0.65),
+        0 4px 0 rgba(7, 9, 22, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    .kid-subcard {
+      background: var(--card-soft);
+      border: 2px solid rgba(139, 146, 220, 0.18);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Squishy 3D Luminous Paint Blob Button */
+    .paint-btn {
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.42),
+        0 10px 22px -6px var(--glow-col, rgba(255,255,255,0.25)),
+        inset 0 4px 10px rgba(255, 255, 255, 0.45);
+    }
+    .paint-btn:hover {
+      transform: translateY(-4px) scale(1.04);
+      filter: brightness(1.06);
+      box-shadow:
+        0 10px 0 rgba(0, 0, 0, 0.38),
+        0 14px 28px -4px var(--glow-col, rgba(255,255,255,0.35)),
+        inset 0 5px 12px rgba(255, 255, 255, 0.55);
+    }
+    .paint-btn:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    }
+    .paint-btn::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 15%;
+      width: 34%;
+      height: 18%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.46);
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
+    /* Tactile Pill Button */
+    .chunky-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 rgba(5, 7, 18, 0.65);
+    }
+    .chunky-btn:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 6px 0 rgba(5, 7, 18, 0.65); }
+    .chunky-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(5, 7, 18, 0.75); }
+
+    /* Crystal Starlight Mixing Cauldron */
+    .mixing-bowl-shell {
+      position: relative;
+      border-radius: 999px;
+      border: 6px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 0 46px -8px var(--bowl-glow, rgba(168, 85, 247, 0.45)),
+        0 20px 45px -10px rgba(0, 0, 0, 0.75),
+        inset 0 10px 26px rgba(0, 0, 0, 0.35),
+        0 0 0 3px rgba(139, 146, 220, 0.25);
+      overflow: hidden;
+      transition: box-shadow 0.5s ease, transform 0.2s ease;
+      touch-action: none;
+    }
+    .mixing-bowl-gloss {
+      position: absolute;
+      top: 9%;
+      left: 13%;
+      width: 38%;
+      height: 20%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.03) 100%);
+      transform: rotate(-22deg);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.4s ease-in-out infinite; }
+
+    @keyframes pipBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95.5% { transform: scaleY(0.08); }
+    }
+    .pip-eye-lid { transform-box: fill-box; transform-origin: center; animation: pipBlink 4.4s infinite; }
+
+    @keyframes pipTailSwish {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(10deg); }
+    }
+    .pip-tail { transform-box: fill-box; transform-origin: 18% 85%; animation: pipTailSwish 3.2s ease-in-out infinite; }
+
+    @keyframes pipEarTwitchL {
+      0%, 84%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(-10deg); }
+      92% { transform: rotate(3deg); }
+    }
+    .pip-ear-l { transform-box: fill-box; transform-origin: 70% 85%; animation: pipEarTwitchL 5.8s ease-in-out infinite; }
+
+    @keyframes pipEarTwitchR {
+      0%, 72%, 100% { transform: rotate(0deg); }
+      76% { transform: rotate(10deg); }
+      80% { transform: rotate(-3deg); }
+    }
+    .pip-ear-r { transform-box: fill-box; transform-origin: 30% 85%; animation: pipEarTwitchR 7.1s ease-in-out infinite; }
+
+    @keyframes pipBreathe {
+      0%, 100% { transform: scaleY(1) translateY(0px); }
+      50% { transform: scaleY(1.028) translateY(-1.2px); }
+    }
+    .pip-body-group { transform-box: fill-box; transform-origin: center bottom; animation: pipBreathe 3.4s ease-in-out infinite; }
+
+    @keyframes pipBrushWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+    .pip-paw-brush { transform-box: fill-box; transform-origin: 35% 75%; animation: pipBrushWave 2.8s ease-in-out infinite; }
+    .pip-paw-brush.brush-excited { animation: pipBrushWave 0.35s ease-in-out 3; }
+
+    @keyframes heartFloat {
+      0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(1.15); opacity: 0; }
+    }
+    .pip-heart-pop {
+      position: absolute;
+      pointer-events: none;
+      font-size: 16px;
+      animation: heartFloat 0.9s ease-out forwards;
+      z-index: 30;
+    }
+
+    /* Interactive SVG Coloring Paths (Dark Stained-Glass Glow) */
+    .colorable {
+      cursor: pointer;
+      transition: fill 0.2s ease, filter 0.16s ease;
+    }
+    .colorable:hover { filter: brightness(1.18); }
+
+    /* Flying Paint Droplet Arc */
+    .flying-drop {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 60;
+      box-shadow: 0 0 18px currentColor, inset 0 4px 6px rgba(255,255,255,0.65);
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes starPop {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+      60% { transform: translate(-50%, -50%) scale(1.25) rotate(65deg); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.7) rotate(120deg); opacity: 0; }
+    }
+    .tap-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 20px;
+      animation: starPop 0.55s ease-out forwards;
+    }
+
+    @keyframes pipCelebrate {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-10px) rotate(-6deg) scale(1.08); }
+      65% { transform: translateY(-6px) rotate(6deg) scale(1.06); }
+    }
+    .pip-happy { animation: pipCelebrate 0.65s ease-in-out 2; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500/30">
+
+  <!-- Animated Starfield & Dynamic Chromatic Glow -->
+  <canvas id="starfield-bg"></canvas>
+  <div id="ambient-glow"></div>
+
+  <!-- Confetti Celebration Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <div class="app-shell max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- HEADER BAR                                                          -->
+    <!-- =================================================================== -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-pink-500 via-violet-500 to-cyan-400 p-0.5 shadow-lg shadow-violet-500/30 flex items-center justify-center shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-[#141730] flex items-center justify-center text-3xl">🎨</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-none">
+              Rainbow Paint Lab
+            </h1>
+            <span class="px-2 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-display font-bold">
+              🌙 Starlight v7
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-[#a6acd4] mt-0.5">
+            Swirl glowing paints, learn color names &amp; collect rainbow stickers!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Star Counter -->
+        <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-500/20 border-2 border-amber-400/40 text-amber-200 font-display font-bold text-sm">
+          <span class="text-lg">⭐</span>
+          <span id="header-stars">0</span>
+        </div>
+
+        <!-- Sticker Progress Pill -->
+        <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pink-500/20 border-2 border-pink-400/40 text-pink-200 font-display font-bold text-sm">
+          <span class="text-lg">🌈</span>
+          <span id="header-stickers">0/30</span>
+        </div>
+
+        <!-- Voice Read-Aloud Toggle -->
+        <button id="btn-voice-toggle" title="Toggle Voice Read-Aloud" class="chunky-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-display font-bold text-sm border border-violet-400/40">
+          <span id="voice-icon">🗣️</span>
+          <span id="voice-label" class="hidden sm:inline">Voice: On</span>
+        </button>
+
+        <!-- Sound Effects Toggle -->
+        <button id="btn-sfx-toggle" title="Toggle Fun Pop Sounds" class="chunky-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-display font-bold text-sm border border-sky-400/40">
+          <span id="sfx-icon">🔊</span>
+          <span id="sfx-label" class="hidden sm:inline">Sounds: On</span>
+        </button>
+
+        <!-- Dedicated-App Full-Screen Toggle -->
+        <button id="btn-app-fullscreen" title="Full-Screen Dedicated App Mode (F)" class="chunky-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm border border-emerald-300/40">
+          <svg id="fs-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+          <span id="fs-label" class="hidden sm:inline">Full Screen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- BIG KID-FRIENDLY NAVIGATION TABS                                    -->
+    <!-- =================================================================== -->
+    <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <button data-tab="lab" class="kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base bg-gradient-to-b from-pink-500 to-rose-600 text-white border-2 border-pink-300/35">
+        <span class="text-lg">🧪</span> Paint Lab
+      </button>
+      <button data-tab="quest" class="kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base bg-[#191d3a] text-[#c7ccef] border-2 border-[#303664]">
+        <span class="text-lg">🎯</span> Color Quest
+      </button>
+      <button data-tab="stickers" class="kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base bg-[#191d3a] text-[#c7ccef] border-2 border-[#303664]">
+        <span class="text-lg">⭐</span> Sticker Book
+      </button>
+      <button data-tab="coloring" class="kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base bg-[#191d3a] text-[#c7ccef] border-2 border-[#303664]">
+        <span class="text-lg">🖌️</span> Coloring Fun
+      </button>
+      <button id="tab-mystery-btn" data-tab="mystery" class="col-span-2 sm:col-span-1 kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base bg-[#191d3a] text-amber-200 border-2 border-amber-400/35">
+        <span id="tab-mystery-icon" class="text-lg">🔒</span>
+        <span id="tab-mystery-label">Mystery</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: PAINT LAB (LIVE LIQUID SWIRL BOWL + PIP MASCOT)             -->
+    <!-- =================================================================== -->
+    <section id="view-lab" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left / Center: Magic Starlight Mixing Bowl -->
+        <div class="lg:col-span-7 kid-card rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between gap-4">
+
+          <!-- Live Visual Recipe Equation -->
+          <div id="recipe-bar" class="w-full min-h-[48px] rounded-2xl kid-subcard px-3 py-2 flex items-center justify-center flex-wrap gap-2 text-sm font-display font-bold text-[#c7ccef]">
+            <span>Tap a glowing paint blob to splash it in the bowl! ✨</span>
+          </div>
+
+          <!-- Interactive Liquid Bowl + Pip the Starlight Cat Companion -->
+          <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-5 my-1">
+
+            <!-- Crystal Mixing Bowl with 60fps Liquid Canvas -->
+            <div class="relative flex items-center justify-center">
+              <div id="mixing-bowl" class="mixing-bowl-shell w-56 h-56 sm:w-64 sm:h-64 flex flex-col items-center justify-center cursor-pointer select-none" title="Drag inside to stir the magic paint!">
+                <canvas id="bowl-liquid-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+                <div class="mixing-bowl-gloss"></div>
+                <div id="bowl-emoji" class="relative z-10 text-5xl sm:text-6xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)] pointer-events-none">🫧</div>
+                <div id="bowl-prompt" class="relative z-10 mt-1.5 px-3.5 py-1 rounded-full bg-[#0e1024]/75 backdrop-blur-md text-white text-xs font-display font-bold border border-white/20 pointer-events-none">
+                  Empty Bowl
+                </div>
+              </div>
+              <!-- Subtle Swirl Hint -->
+              <span class="absolute -bottom-2 px-2.5 py-0.5 rounded-full bg-[#1e2348] border border-violet-400/35 text-[10px] font-display font-bold text-violet-200 shadow pointer-events-none">
+                🌀 Drag to Stir!
+              </span>
+            </div>
+
+            <!-- Pip the Starlight Paint Cat + Rainbow Ring -->
+            <div class="flex sm:flex-col items-center gap-3">
+              <!-- Pip the Lifelike Starlight Kitty Companion (v6) -->
+              <div id="pip-mascot-wrap" class="relative flex flex-col items-center" title="Pet Pip for a purr &amp; color secret!">
+                <svg id="pip-svg" width="152" height="148" viewBox="0 0 170 162" class="drop-shadow-[0_10px_20px_rgba(0,0,0,0.55)] overflow-visible">
+                  <defs>
+                    <radialGradient id="pip-fur-grad" cx="42%" cy="32%" r="68%">
+                      <stop offset="0%" stop-color="#f7f3ff"/>
+                      <stop offset="62%" stop-color="#dfd6fe"/>
+                      <stop offset="100%" stop-color="#c4b5fd"/>
+                    </radialGradient>
+                    <radialGradient id="pip-body-grad" cx="45%" cy="35%" r="68%">
+                      <stop offset="0%" stop-color="#f2ecff"/>
+                      <stop offset="100%" stop-color="#c8b8fc"/>
+                    </radialGradient>
+                    <radialGradient id="pip-iris-grad" cx="38%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#4c3f91"/>
+                      <stop offset="55%" stop-color="#1d183b"/>
+                      <stop offset="100%" stop-color="#0d0a1f"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Gently Swishing Fluffy Tail (Behind Body) -->
+                  <g class="pip-tail">
+                    <path d="M 42 128 C 12 124 8 88 26 76 C 35 70 42 78 36 88 C 28 100 32 114 48 116 Z" fill="url(#pip-body-grad)" stroke="#1a1636" stroke-width="3.6" stroke-linejoin="round"/>
+                    <circle cx="28" cy="79" r="5" fill="#f7f3ff" opacity="0.75"/>
+                  </g>
+
+                  <!-- Sitting Kitty Body -->
+                  <g class="pip-body-group">
+                    <path d="M 42 138 C 38 110 50 92 78 92 C 106 92 118 110 114 138 C 112 146 98 148 78 148 C 58 148 44 146 42 138 Z" fill="url(#pip-body-grad)" stroke="#1a1636" stroke-width="3.8"/>
+                    <!-- Soft Belly Patch -->
+                    <ellipse cx="78" cy="126" rx="22" ry="18" fill="#ffffff" opacity="0.58"/>
+                    <!-- Cozy Starlight Collar & Golden Bell -->
+                    <path d="M 52 96 Q 78 108 104 96" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+                    <circle cx="78" cy="105" r="5.5" fill="#fde047" stroke="#1a1636" stroke-width="2.2"/>
+                    <circle cx="76.5" cy="103.5" r="1.5" fill="#ffffff"/>
+                    <!-- Left Resting Paw -->
+                    <ellipse cx="61" cy="143" rx="11" ry="7.5" fill="#f3eeff" stroke="#1a1636" stroke-width="3.2"/>
+                    <path d="M 57 143 L 57 147 M 61 143 L 61 148 M 65 143 L 65 147" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Head Group (Subtle Tilt) -->
+                  <g id="pip-head-group" style="transform-origin: 78px 68px; transition: transform 0.25s ease;">
+                    <!-- Left Ear -->
+                    <g class="pip-ear-l">
+                      <path d="M 38 52 C 34 30 42 14 48 16 C 56 18 64 32 66 42 Z" fill="url(#pip-fur-grad)" stroke="#1a1636" stroke-width="3.8" stroke-linejoin="round"/>
+                      <path d="M 44 46 C 42 32 47 23 50 24 C 55 26 60 35 61 42 Z" fill="#f9a8d4"/>
+                    </g>
+                    <!-- Right Ear -->
+                    <g class="pip-ear-r">
+                      <path d="M 118 52 C 122 30 114 14 108 16 C 100 18 92 32 90 42 Z" fill="url(#pip-fur-grad)" stroke="#1a1636" stroke-width="3.8" stroke-linejoin="round"/>
+                      <path d="M 112 46 C 114 32 109 23 106 24 C 101 26 96 35 95 42 Z" fill="#f9a8d4"/>
+                    </g>
+
+                    <!-- Soft Rounded Kitty Head with Cheek Fluff -->
+                    <path d="M 36 68 C 36 44 54 34 78 34 C 102 34 120 44 120 68 C 122 86 104 98 78 98 C 52 98 34 86 36 68 Z" fill="url(#pip-fur-grad)" stroke="#1a1636" stroke-width="3.8"/>
+
+                    <!-- Forehead Starlight Gem -->
+                    <polygon points="78,41 80.3,46.6 86.2,47.1 81.7,51 83.1,56.8 78,53.7 72.9,56.8 74.3,51 69.8,47.1 75.7,46.6" fill="#fde047" stroke="#d97706" stroke-width="1"/>
+
+                    <!-- Delicate Whiskers -->
+                    <g stroke="#8e82c4" stroke-width="2" stroke-linecap="round" opacity="0.85">
+                      <path d="M 37 70 L 21 67 M 37 76 L 20 77 M 39 82 L 24 86"/>
+                      <path d="M 119 70 L 135 67 M 119 76 L 136 77 M 117 82 L 132 86"/>
+                    </g>
+
+                    <!-- Rosy Cheeks -->
+                    <ellipse id="pip-cheek-l" cx="49" cy="77" rx="7" ry="4" fill="#f472b6" opacity="0.58"/>
+                    <ellipse id="pip-cheek-r" cx="107" cy="77" rx="7" ry="4" fill="#f472b6" opacity="0.58"/>
+
+                    <!-- Expressive Open Eyes (Cursor-Tracking Pupils!) -->
+                    <g id="pip-eyes-open" class="pip-eye-lid">
+                      <!-- Left Eye -->
+                      <ellipse cx="60" cy="67" rx="9" ry="9.5" fill="#ffffff" stroke="#1a1636" stroke-width="2.4"/>
+                      <g id="pip-pupil-l">
+                        <circle cx="60" cy="67.5" r="6.4" fill="url(#pip-iris-grad)"/>
+                        <circle cx="57.6" cy="64.6" r="2.4" fill="#ffffff"/>
+                        <circle cx="62.4" cy="70.2" r="1.2" fill="#ffffff" opacity="0.85"/>
+                      </g>
+                      <!-- Right Eye -->
+                      <ellipse cx="96" cy="67" rx="9" ry="9.5" fill="#ffffff" stroke="#1a1636" stroke-width="2.4"/>
+                      <g id="pip-pupil-r">
+                        <circle cx="96" cy="67.5" r="6.4" fill="url(#pip-iris-grad)"/>
+                        <circle cx="93.6" cy="64.6" r="2.4" fill="#ffffff"/>
+                        <circle cx="98.4" cy="70.2" r="1.2" fill="#ffffff" opacity="0.85"/>
+                      </g>
+                    </g>
+
+                    <!-- Happy Smiling Crescent Eyes (Shown when petted or celebrating!) -->
+                    <g id="pip-eyes-happy" class="hidden" fill="none" stroke="#1a1636" stroke-width="3.6" stroke-linecap="round">
+                      <path d="M 51 69 Q 60 58 69 69"/>
+                      <path d="M 87 69 Q 96 58 105 69"/>
+                    </g>
+
+                    <!-- Cute Pink Cat Nose & ":3" Kitty Smile -->
+                    <path d="M 74 75 Q 78 73 82 75 L 78 79 Z" fill="#f472b6"/>
+                    <path id="pip-mouth" d="M 70 82 Q 74 87 78 82 Q 82 87 86 82" fill="none" stroke="#1a1636" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- Right Paw Cleanly Holding Magic Paintbrush OUT TO THE SIDE (Zero Face Overlap!) -->
+                  <g id="pip-paw-brush-group" class="pip-paw-brush">
+                    <!-- Wooden Brush Handle -->
+                    <rect x="122" y="92" width="8.5" height="44" rx="4.2" transform="rotate(24 126 114)" fill="#fbbf24" stroke="#1a1636" stroke-width="2.8"/>
+                    <!-- Silver Ferrule -->
+                    <rect x="131" y="84" width="9" height="8" rx="2" transform="rotate(24 135 88)" fill="#e2e8f0" stroke="#1a1636" stroke-width="2.2"/>
+                    <!-- Glowing Paint-Dipped Bristle Tip -->
+                    <path id="pip-brush-tip" d="M 136 82 C 134 66 148 56 155 62 C 160 69 152 84 143 86 Z" fill="#f472b6" stroke="#1a1636" stroke-width="2.8"/>
+                    <ellipse cx="145" cy="70" rx="2.5" ry="4" transform="rotate(22 145 70)" fill="#ffffff" opacity="0.5"/>
+                    <!-- Cute Little Right Paw Holding Handle -->
+                    <ellipse cx="115" cy="126" rx="11.5" ry="8.5" transform="rotate(-18 115 126)" fill="#f5f0ff" stroke="#1a1636" stroke-width="3.2"/>
+                  </g>
+                </svg>
+                <div id="pip-speech" class="-mt-1 px-3 py-1 rounded-xl bg-[#252a54] border border-violet-400/35 text-[11px] font-display font-bold text-violet-100 text-center max-w-[165px]">
+                  Hi! Pet me or mix magic! ✨
+                </div>
+              </div>
+
+              <!-- Mini Rainbow Position Wheel -->
+              <div class="kid-subcard rounded-2xl p-2 flex flex-col items-center gap-1">
+                <canvas id="rainbow-ring-canvas" width="76" height="76" class="block"></canvas>
+                <span class="text-[10px] font-display font-bold text-[#a6acd4]">Rainbow Spot</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discovered Color Nameplate & Fun Fact -->
+          <div class="w-full rounded-2xl kid-subcard p-4 text-center space-y-1.5">
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <h2 id="mix-color-name" class="text-2xl sm:text-3xl font-display font-bold text-white">
+                Ready to Mix!
+              </h2>
+              <button id="btn-speak-color" class="chunky-btn px-3.5 py-1.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-xs font-display font-bold flex items-center gap-1 border border-violet-300/35">
+                <span>🔊</span> Say it!
+              </button>
+            </div>
+            <p id="mix-color-fact" class="text-sm font-bold text-[#b8bee6]">
+              Try mixing Red + Yellow, or Blue + Yellow to see magic happen!
+            </p>
+            <div id="new-discovery-badge" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400 via-pink-400 to-violet-400 text-[#121024] text-xs font-display font-bold pop-in">
+              ✨ New Sticker Unlocked! +1 ⭐
+            </div>
+          </div>
+
+          <!-- Bowl Action Buttons -->
+          <div class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button id="btn-undo-drop" class="chunky-btn py-2.5 px-2.5 rounded-2xl bg-[#232852] hover:bg-[#2c3368] text-indigo-100 border border-indigo-400/30 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+              <span>↩️</span> Undo
+            </button>
+            <button id="btn-rinse-bowl" class="chunky-btn py-2.5 px-2.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+              <span>🫧</span> Rinse
+            </button>
+            <button id="btn-glitter-toggle" class="chunky-btn py-2.5 px-2.5 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/40 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+              <span>✨</span> Glitter
+            </button>
+            <button id="btn-surprise-mix" class="chunky-btn py-2.5 px-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+              <span>🪄</span> Surprise!
+            </button>
+            <button id="btn-use-in-coloring" class="col-span-2 sm:col-span-1 chunky-btn py-2.5 px-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#092014] font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+              <span>🖌️</span> Paint!
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Luminous Paint Tubes & Magic Recipes -->
+        <div class="lg:col-span-5 kid-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-display font-bold text-white">Tap Paints to Add Drops!</h3>
+              <span id="drop-count-pill" class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-400/40 text-pink-200 text-xs font-display font-bold">0 drops</span>
+            </div>
+
+            <!-- Primary & Magic Paint Blobs -->
+            <div id="paint-palette-buttons" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Magic Wand Quick Nudges (Lighter / Darker / Turbo Swirl) -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-wand-lighter" class="chunky-btn py-2 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs font-display font-bold flex items-center justify-center gap-1">
+              <span>☀️</span> Lighter
+            </button>
+            <button id="btn-wand-darker" class="chunky-btn py-2 px-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-100 text-xs font-display font-bold flex items-center justify-center gap-1">
+              <span>🌙</span> Darker
+            </button>
+            <button id="btn-wand-swirl" class="chunky-btn py-2 px-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-100 text-xs font-display font-bold flex items-center justify-center gap-1">
+              <span>🌀</span> Swirl!
+            </button>
+          </div>
+
+          <!-- Quick Fun Magic Recipes -->
+          <div class="rounded-2xl kid-subcard p-3.5 space-y-2.5">
+            <div class="text-xs font-display font-bold uppercase tracking-wider text-amber-300">✨ Try These Magic Recipes!</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-demo="red,yellow" class="demo-mix-btn chunky-btn py-2 px-2.5 rounded-xl bg-[#1d2246] hover:bg-[#262d5c] border border-orange-400/35 text-xs font-bold text-orange-100 flex items-center justify-center gap-1">
+                <span>🔴</span>+<span>🟡</span> = 🍊
+              </button>
+              <button data-demo="blue,yellow" class="demo-mix-btn chunky-btn py-2 px-2.5 rounded-xl bg-[#1d2246] hover:bg-[#262d5c] border border-emerald-400/35 text-xs font-bold text-emerald-100 flex items-center justify-center gap-1">
+                <span>🔵</span>+<span>🟡</span> = 🐸
+              </button>
+              <button data-demo="red,blue" class="demo-mix-btn chunky-btn py-2 px-2.5 rounded-xl bg-[#1d2246] hover:bg-[#262d5c] border border-purple-400/35 text-xs font-bold text-purple-100 flex items-center justify-center gap-1">
+                <span>🔴</span>+<span>🔵</span> = 🍇
+              </button>
+              <button data-demo="red,white" class="demo-mix-btn chunky-btn py-2 px-2.5 rounded-xl bg-[#1d2246] hover:bg-[#262d5c] border border-pink-400/35 text-xs font-bold text-pink-100 flex items-center justify-center gap-1">
+                <span>🔴</span>+<span>⚪</span> = 🦩
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: COLOR QUEST (MIX CHALLENGE GAME!)                           -->
+    <!-- =================================================================== -->
+    <section id="view-quest" class="hidden space-y-5">
+      <div class="kid-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/35 to-pink-500/35 border-2 border-violet-400/45 flex items-center justify-center text-3xl float-slow shrink-0">
+              🦋
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="quest-level-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-display font-bold">Quest #1</span>
+                <span id="quest-streak-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-display font-bold">🔥 Streak: 0</span>
+              </div>
+              <h2 id="quest-prompt" class="text-xl sm:text-2xl font-display font-bold text-white">
+                Can you mix Tangerine Orange?
+              </h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-quest-hint" class="chunky-btn px-4 py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-display font-bold text-sm">
+              💡 Hint
+            </button>
+            <button id="btn-quest-skip" class="chunky-btn px-4 py-2 rounded-2xl bg-[#22274e] hover:bg-[#2b3162] text-indigo-100 border border-indigo-400/30 font-display font-bold text-sm">
+              Next Quest &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="quest-hint-box" class="hidden rounded-2xl bg-amber-500/15 border-2 border-amber-400/40 px-4 py-2.5 text-sm font-bold text-amber-200 text-center"></div>
+
+        <!-- Side-by-Side Target vs Your Bowl -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div class="rounded-3xl kid-subcard p-5 flex flex-col items-center gap-3">
+            <span class="text-xs font-display font-bold uppercase tracking-wider text-amber-300">🎯 Goal Color</span>
+            <div id="quest-target-circle" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-6 border-white/25 shadow-2xl flex flex-col items-center justify-center text-center transition-colors">
+              <span id="quest-target-emoji" class="text-5xl drop-shadow">🍊</span>
+            </div>
+            <div id="quest-target-name" class="text-xl font-display font-bold text-white">Tangerine Orange</div>
+          </div>
+
+          <div class="rounded-3xl kid-subcard p-5 flex flex-col items-center gap-3">
+            <span class="text-xs font-display font-bold uppercase tracking-wider text-pink-300">🧪 Your Paint Mix</span>
+            <div id="quest-user-circle" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-6 border-white/25 shadow-2xl flex flex-col items-center justify-center text-center transition-colors" style="background:#181c3a;">
+              <span id="quest-user-emoji" class="text-5xl drop-shadow">🫧</span>
+            </div>
+            <div id="quest-user-name" class="text-xl font-display font-bold text-white">Tap paints below!</div>
+          </div>
+        </div>
+
+        <!-- Rainbow Match Meter -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-display font-bold text-[#c7ccef]">
+            <span>🌈 Rainbow Match Meter</span>
+            <span id="quest-match-pct" class="text-amber-300">0%</span>
+          </div>
+          <div class="h-5 rounded-full bg-[#11142c] border-2 border-[#303664] overflow-hidden p-0.5">
+            <div id="quest-match-bar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Quest Paint Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div id="quest-paint-buttons" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+          <button id="btn-quest-clear" class="chunky-btn px-4 py-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 font-display font-bold text-sm">
+            🫧 Rinse
+          </button>
+        </div>
+
+        <!-- Celebration Banner -->
+        <div id="quest-win-banner" class="hidden rounded-2xl bg-gradient-to-r from-emerald-500/25 via-amber-500/20 to-pink-500/25 border-2 border-emerald-400/50 p-4 text-center space-y-2.5 pop-in">
+          <div class="text-2xl font-display font-bold text-emerald-200">🎉 Hooray! You mixed it! +1 Star ⭐</div>
+          <button id="btn-quest-next-win" class="chunky-btn px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#092014] font-display font-bold text-base">
+            Play Next Quest! &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: COLOR STICKER BOOK (24 COLLECTIBLE COLORS)                  -->
+    <!-- =================================================================== -->
+    <section id="view-stickers" class="hidden space-y-5">
+      <div class="kid-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-display font-bold text-white">My Rainbow Sticker Book ⭐</h2>
+            <p class="text-sm font-bold text-[#a6acd4]">Mix colors in the Paint Lab to unlock all 30 glowing stickers and open the Secret Mystery Activity!</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1 bg-[#141732] p-1 rounded-xl border border-[#2f3563]">
+              <button data-sfilter="all" class="sfilter-btn px-3 py-1 rounded-lg text-xs font-display font-bold bg-pink-500 text-white">All 30</button>
+              <button data-sfilter="unlocked" class="sfilter-btn px-3 py-1 rounded-lg text-xs font-display font-bold text-[#a6acd4]">Unlocked ⭐</button>
+              <button data-sfilter="locked" class="sfilter-btn px-3 py-1 rounded-lg text-xs font-display font-bold text-[#a6acd4]">Mystery 🔒</button>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl bg-pink-500/20 border border-pink-400/40 font-display font-bold text-pink-200 text-xs">
+              Unlocked: <span id="sticker-progress-text">0 / 30</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sticker-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: MAGIC COLORING STUDIO (4 ADORABLE SCENES)                   -->
+    <!-- =================================================================== -->
+    <section id="view-coloring" class="hidden space-y-5">
+      <div class="kid-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-display font-bold text-white">Magic Coloring Studio 🖌️</h2>
+            <p class="text-sm font-bold text-[#a6acd4]">Dip your brush into your custom mixed colors and tap any shape to paint!</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button data-scene="unicorn" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-pink-500 text-white">🦄 Unicorn</button>
+            <button data-scene="butterfly" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🦋 Butterfly</button>
+            <button data-scene="rainbow" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🌈 Castle</button>
+            <button data-scene="ocean" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🐠 Reef</button>
+            <button data-scene="rocket" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🚀 Rocket</button>
+            <button data-scene="dino" class="scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🦕 Dino</button>
+            <button id="btn-color-undo" class="chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-[#232852] text-indigo-100 border border-indigo-400/35">↩️ Undo</button>
+            <button id="btn-color-clear" class="chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">🫧 Clear</button>
+            <button id="btn-color-save" class="chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold bg-emerald-500 text-[#092014]">📸 Save Art</button>
+          </div>
+        </div>
+
+        <!-- Brush Color Tray -->
+        <div class="rounded-2xl kid-subcard p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-display font-bold text-[#c7ccef]">🎨 Tap a glowing paint dot to dip your brush:</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btn-color-rainbow-fill" class="chunky-btn px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 text-[#121024] text-xs font-display font-bold">🌈 Rainbow Fill</button>
+              <button id="btn-color-sparkle" class="chunky-btn px-3 py-1 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 text-xs font-display font-bold">✨ Glow Brush: On</button>
+              <span id="active-brush-label" class="text-xs font-display font-bold px-3 py-1 rounded-full bg-[#242954] text-white border border-violet-400/35">Brush: Cherry Red</span>
+            </div>
+          </div>
+          <div id="coloring-tray" class="flex items-center gap-2.5 flex-wrap"></div>
+        </div>
+
+        <!-- Cozy Dark Starlight Coloring Canvas (Zero Eye Glare!) -->
+        <div id="coloring-canvas-wrap" class="rounded-3xl bg-[#0e1126] border-4 border-[#32386b] p-3 sm:p-5 flex items-center justify-center overflow-hidden shadow-[inset_0_0_50px_rgba(0,0,0,0.65)]">
+          <div id="coloring-svg-stage" class="w-full max-w-2xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: SECRET MYSTERY ACTIVITY (UNLOCKS AT FULL STICKER BOOK!)     -->
+    <!-- =================================================================== -->
+    <section id="view-mystery" class="hidden space-y-5">
+      <!-- LOCKED STATE: Secret Rainbow Vault -->
+      <div id="mystery-locked-card" class="kid-card rounded-3xl p-6 sm:p-10 text-center space-y-5">
+        <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-400/25 via-pink-500/25 to-violet-500/30 border-2 border-amber-300/45 flex items-center justify-center text-5xl float-slow shadow-xl">
+          🔒
+        </div>
+        <div class="space-y-1.5 max-w-md mx-auto">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-display font-bold">
+            ✨ Secret Grand Prize Activity
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">
+            The Rainbow Mystery Vault!
+          </h2>
+          <p class="text-sm font-bold text-[#b8bee6]">
+            Fill your Rainbow Sticker Book with all 30 colors to unlock a magical surprise studio!
+          </p>
+        </div>
+
+        <div class="max-w-md mx-auto space-y-2">
+          <div class="flex justify-between text-xs font-display font-bold text-[#c7ccef]">
+            <span>🌈 Sticker Book Progress</span>
+            <span id="mystery-lock-pct" class="text-amber-300">0 / 30</span>
+          </div>
+          <div class="h-5 rounded-full bg-[#11142c] border-2 border-[#32386b] overflow-hidden p-0.5">
+            <div id="mystery-lock-bar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-mystery-go-lab" class="chunky-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-display font-bold text-base">
+            🧪 Mix Colors to Unlock!
+          </button>
+        </div>
+      </div>
+
+      <!-- UNLOCKED STATE: Starlight Rainbow Kaleidoscope & Firework Sky! -->
+      <div id="mystery-unlocked-card" class="hidden kid-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-2xl font-display font-bold text-white">🎆 Rainbow Kaleidoscope &amp; Fireworks!</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-display font-bold">Unlocked!</span>
+            </div>
+            <p class="text-sm font-bold text-[#a6acd4]">Drag to draw glowing 8-way rainbow mandalas, or switch to Firework Party and tap the sky!</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button data-mmode="kaleidoscope" class="mmode-btn chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-pink-500 text-white">❄️ Kaleidoscope</button>
+            <button data-mmode="fireworks" class="mmode-btn chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-[#1d2246] text-[#c7ccef] border border-[#32386b]">🎆 Firework Party</button>
+            <button id="btn-mystery-autoshow" class="chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">✨ Auto Show</button>
+            <button id="btn-mystery-clear" class="chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">🫧 Clear</button>
+            <button id="btn-mystery-save" class="chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-emerald-500 text-[#092014]">📸 Save</button>
+          </div>
+        </div>
+
+        <!-- Mystery Color Brush Selector -->
+        <div class="flex items-center gap-2 flex-wrap rounded-2xl kid-subcard p-3">
+          <button id="btn-mystery-rainbow" class="chunky-btn px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 text-[#121024] text-xs font-display font-bold">🌈 Rainbow Magic</button>
+          <div id="mystery-color-dots" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+
+        <!-- Interactive Full-Width Starlight Kaleidoscope / Fireworks Canvas -->
+        <div class="relative rounded-3xl overflow-hidden border-4 border-[#32386b] bg-[#090b1a] shadow-2xl h-[380px] sm:h-[460px]">
+          <canvas id="mystery-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+          <div id="mystery-canvas-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#151836]/85 border border-violet-400/35 text-xs font-display font-bold text-violet-100 pointer-events-none">
+            ✨ Drag your finger or mouse to paint glowing rainbow symmetry!
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Fun Floating Toast -->
+  <div id="kid-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-[#242954] border-2 border-violet-400/50 text-white font-display font-bold text-sm shadow-2xl pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL PAINT PIGMENT MIXING ENGINE (RYB SUBTRACTIVE + TINT/SHADE)
+    // =========================================================================
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+    const RYB_CORNERS = {
+      c000: [255, 255, 255],
+      c100: [244, 52, 76],   // Cherry Red
+      c010: [255, 224, 28],  // Sunny Yellow
+      c001: [42, 114, 252],  // Ocean Blue
+      c110: [255, 134, 22],  // Tangerine Orange
+      c011: [32, 194, 96],   // Frog Green
+      c101: [152, 68, 250],  // Grape Purple
+      c111: [122, 78, 48],   // Teddy Bear Brown
+    };
+
+    function rybToRgb(r, y, b) {
+      const maxC = Math.max(r, y, b);
+      if (maxC <= 0.0001) return { r: 255, g: 255, b: 255 };
+      const rn = clamp(r / maxC, 0, 1);
+      const yn = clamp(y / maxC, 0, 1);
+      const bn = clamp(b / maxC, 0, 1);
+      const out = [0, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        const x00 = RYB_CORNERS.c000[i] * (1 - rn) + RYB_CORNERS.c100[i] * rn;
+        const x10 = RYB_CORNERS.c010[i] * (1 - rn) + RYB_CORNERS.c110[i] * rn;
+        const x01 = RYB_CORNERS.c001[i] * (1 - rn) + RYB_CORNERS.c101[i] * rn;
+        const x11 = RYB_CORNERS.c011[i] * (1 - rn) + RYB_CORNERS.c111[i] * rn;
+        const y0 = x00 * (1 - yn) + x10 * yn;
+        const y1 = x01 * (1 - yn) + x11 * yn;
+        out[i] = Math.round(clamp(y0 * (1 - bn) + y1 * bn, 0, 255));
+      }
+      return { r: out[0], g: out[1], b: out[2] };
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 255, g: 255, b: 255 };
+    }
+
+    function rgbToHueDeg(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      if (d < 0.02) return null;
+      let h = 0;
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    }
+
+    function colorDistance(a, b) {
+      const rMean = (a.r + b.r) / 2;
+      const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+      return Math.sqrt(((512 + rMean) * dr * dr) / 256 + 4 * dg * dg + ((767 - rMean) * db * db) / 256);
+    }
+
+    const PAINT_TUBES = [
+      { id: 'red',    name: 'Red',    emoji: '🔴', hex: '#f4344c', textDark: false, pig: { r: 1,    y: 0,    b: 0,    w: 0,    k: 0 } },
+      { id: 'orange', name: 'Orange', emoji: '🟠', hex: '#ff8616', textDark: true,  pig: { r: 0.5,  y: 0.5,  b: 0,    w: 0,    k: 0 } },
+      { id: 'yellow', name: 'Yellow', emoji: '🟡', hex: '#ffe01c', textDark: true,  pig: { r: 0,    y: 1,    b: 0,    w: 0,    k: 0 } },
+      { id: 'green',  name: 'Green',  emoji: '🟢', hex: '#20c260', textDark: true,  pig: { r: 0,    y: 0.5,  b: 0.5,  w: 0,    k: 0 } },
+      { id: 'teal',   name: 'Teal',   emoji: '🩵', hex: '#18c5d9', textDark: true,  pig: { r: 0,    y: 0.3,  b: 0.7,  w: 0.15, k: 0 } },
+      { id: 'blue',   name: 'Blue',   emoji: '🔵', hex: '#2a72fc', textDark: false, pig: { r: 0,    y: 0,    b: 1,    w: 0,    k: 0 } },
+      { id: 'purple', name: 'Purple', emoji: '🟣', hex: '#9844fa', textDark: false, pig: { r: 0.5,  y: 0,    b: 0.5,  w: 0,    k: 0 } },
+      { id: 'pink',   name: 'Pink',   emoji: '🩷', hex: '#ff78bc', textDark: true,  pig: { r: 0.65, y: 0,    b: 0,    w: 0.55, k: 0 } },
+      { id: 'white',  name: 'White',  emoji: '⚪', hex: '#f4f6ff', textDark: true,  pig: { r: 0,    y: 0,    b: 0,    w: 1,    k: 0 } },
+      { id: 'black',  name: 'Black',  emoji: '⚫', hex: '#2b2842', textDark: false, pig: { r: 0,    y: 0,    b: 0,    w: 0,    k: 1 } },
+    ];
+
+    function mixDrops(dropIds) {
+      if (!dropIds.length) return null;
+      let r = 0, y = 0, b = 0, w = 0, k = 0;
+      dropIds.forEach(id => {
+        const tube = PAINT_TUBES.find(t => t.id === id);
+        if (!tube) return;
+        r += tube.pig.r; y += tube.pig.y; b += tube.pig.b; w += tube.pig.w; k += tube.pig.k;
+      });
+      const chrom = r + y + b;
+      let rgb;
+      if (chrom < 0.001) {
+        const totalWK = w + k;
+        const t = totalWK > 0 ? w / totalWK : 1;
+        const v = Math.round(38 + t * 212);
+        rgb = { r: v, g: v, b: Math.min(255, v + 6) };
+      } else {
+        rgb = rybToRgb(r, y, b);
+        const total = chrom + w + k;
+        if (w > 0) {
+          const wRatio = clamp((w / total) * 1.15, 0, 0.88);
+          rgb = {
+            r: Math.round(rgb.r + (255 - rgb.r) * wRatio),
+            g: Math.round(rgb.g + (255 - rgb.g) * wRatio),
+            b: Math.round(rgb.b + (255 - rgb.b) * wRatio),
+          };
+        }
+        if (k > 0) {
+          const kRatio = clamp((k / total) * 1.15, 0, 0.85);
+          rgb = {
+            r: Math.round(rgb.r * (1 - kRatio) + 28 * kRatio),
+            g: Math.round(rgb.g * (1 - kRatio) + 24 * kRatio),
+            b: Math.round(rgb.b * (1 - kRatio) + 42 * kRatio),
+          };
+        }
+      }
+      return { rgb, hex: rgbToHex(rgb.r, rgb.g, rgb.b) };
+    }
+
+    // =========================================================================
+    // 2. 24-COLOR STORYBOOK DICTIONARY & STICKER COLLECTION
+    // =========================================================================
+    const COLOR_BOOK = [
+      { id: 'cherry-red',    name: 'Cherry Red',       emoji: '🍒', hex: '#f4344c', recipe: ['red'], fact: 'Bright and bold like juicy cherries and ladybugs!', hint: 'Tap Red!' },
+      { id: 'sunny-yellow',  name: 'Sunny Yellow',     emoji: '🌻', hex: '#ffe01c', recipe: ['yellow'], fact: 'Happy and warm like sunshine and sunflowers!', hint: 'Tap Yellow!' },
+      { id: 'ocean-blue',    name: 'Ocean Blue',       emoji: '🐳', hex: '#2a72fc', recipe: ['blue'], fact: 'Deep and cool like ocean waves and blue whales!', hint: 'Tap Blue!' },
+      { id: 'cloud-white',   name: 'Cloud White',      emoji: '☁️', hex: '#f4f6ff', recipe: ['white'], fact: 'Soft and fluffy like clouds, snow, and marshmallows!', hint: 'Tap White!' },
+      { id: 'night-black',   name: 'Starry Black',     emoji: '🐈‍⬛', hex: '#2b2842', recipe: ['black'], fact: 'Cozy like the starry night sky and a cute black kitty!', hint: 'Tap Black!' },
+      { id: 'tangerine',     name: 'Tangerine Orange', emoji: '🍊', hex: '#ff8616', recipe: ['red', 'yellow'], fact: 'Red + Yellow makes Orange — like pumpkins and tiger stripes!', hint: 'Try mixing Red and Yellow!' },
+      { id: 'frog-green',    name: 'Frog Green',       emoji: '🐸', hex: '#20c260', recipe: ['blue', 'yellow'], fact: 'Blue + Yellow makes Green — like spring leaves and happy frogs!', hint: 'Try mixing Blue and Yellow!' },
+      { id: 'grape-purple',  name: 'Grape Purple',     emoji: '🍇', hex: '#9844fa', recipe: ['red', 'blue'], fact: 'Red + Blue makes Purple — like sweet grapes and magic potions!', hint: 'Try mixing Red and Blue!' },
+      { id: 'bubblegum',     name: 'Bubblegum Pink',   emoji: '🦩', hex: '#fa89a0', recipe: ['red', 'white'], fact: 'Red + White makes Pink — like flamingos and cotton candy!', hint: 'Mix Red with White!' },
+      { id: 'sky-blue',      name: 'Sky Blue',         emoji: '🦋', hex: '#86b2fc', recipe: ['blue', 'white'], fact: 'Blue + White makes Sky Blue — like a bright butterfly wing!', hint: 'Mix Blue with White!' },
+      { id: 'lemon-cream',   name: 'Buttercup Yellow', emoji: '🐥', hex: '#ffee88', recipe: ['yellow', 'white'], fact: 'Yellow + White makes soft Buttercup — like baby ducklings!', hint: 'Mix Yellow with White!' },
+      { id: 'lavender',      name: 'Lavender',         emoji: '🪻', hex: '#c292fc', recipe: ['red', 'blue', 'white'], fact: 'Purple + White makes dreamy Lavender — like fairy flowers!', hint: 'Mix Red, Blue, and White!' },
+      { id: 'mint-green',    name: 'Mint Ice Cream',   emoji: '🍦', hex: '#82dda5', recipe: ['blue', 'yellow', 'white'], fact: 'Green + White makes Mint — like yummy mint ice cream!', hint: 'Mix Blue, Yellow, and White!' },
+      { id: 'peach',         name: 'Sweet Peach',      emoji: '🍑', hex: '#ffbc7c', recipe: ['red', 'yellow', 'white'], fact: 'Orange + White makes Peach — like fuzzy summer peaches!', hint: 'Mix Red, Yellow, and White!' },
+      { id: 'silver-gray',   name: 'Koala Gray',       emoji: '🐨', hex: '#95959c', recipe: ['white', 'black'], fact: 'White + Black makes Gray — like cute koalas and rain clouds!', hint: 'Mix White and Black!' },
+      { id: 'chocolate',     name: 'Teddy Brown',      emoji: '🧸', hex: '#7a4e30', recipe: ['red', 'yellow', 'blue'], fact: 'Red + Yellow + Blue makes Brown — like teddy bears and hot cocoa!', hint: 'Mix Red, Yellow, and Blue together!' },
+      { id: 'marigold',      name: 'Golden Marigold',  emoji: '🌼', hex: '#ffb418', recipe: ['yellow', 'yellow', 'red'], fact: 'Extra Yellow + a drop of Red makes glowing Golden Marigold!', hint: 'Try 2 Yellows and 1 Red!' },
+      { id: 'coral',         name: 'Coral Reef',       emoji: '🪸', hex: '#fa5c30', recipe: ['red', 'red', 'yellow'], fact: 'Extra Red + a drop of Yellow makes bright Coral!', hint: 'Try 2 Reds and 1 Yellow!' },
+      { id: 'lime',          name: 'Zesty Lime',       emoji: '🍏', hex: '#90d13c', recipe: ['yellow', 'yellow', 'blue'], fact: 'Extra Yellow + a drop of Blue makes Zesty Lime — like green apples!', hint: 'Try 2 Yellows and 1 Blue!' },
+      { id: 'turquoise',     name: 'Mermaid Teal',     emoji: '🧜‍♀️', hex: '#2498b0', recipe: ['blue', 'blue', 'yellow'], fact: 'Extra Blue + a drop of Yellow makes sparkling Mermaid Teal!', hint: 'Try 2 Blues and 1 Yellow!' },
+      { id: 'magenta',       name: 'Berry Magenta',    emoji: '🫐', hex: '#c83ca2', recipe: ['red', 'red', 'blue'], fact: 'Extra Red + a drop of Blue makes dazzling Berry Magenta!', hint: 'Try 2 Reds and 1 Blue!' },
+      { id: 'midnight',      name: 'Midnight Navy',    emoji: '🌙', hex: '#244494', recipe: ['blue', 'black'], fact: 'Blue + Black makes Midnight Navy — like twilight stars!', hint: 'Mix Blue with a drop of Black!' },
+      { id: 'forest',        name: 'Forest Pine',      emoji: '🌲', hex: '#206e44', recipe: ['blue', 'yellow', 'black'], fact: 'Green + Black makes Forest Pine — like tall evergreen trees!', hint: 'Mix Blue, Yellow, and a drop of Black!' },
+      { id: 'maroon',        name: 'Velvet Plum',      emoji: '🍓', hex: '#862840', recipe: ['red', 'black'], fact: 'Red + Black makes rich Velvet Plum!', hint: 'Mix Red with a drop of Black!' },
+      { id: 'cotton-cyan',   name: 'Aqua Sparkle',     emoji: '🧊', hex: '#7ee6f2', recipe: ['teal', 'white'], fact: 'Teal + White makes icy Aqua Sparkle — like sparkling pool water!', hint: 'Mix Teal with White!' },
+      { id: 'sunset-rose',   name: 'Sunset Rose',      emoji: '🌹', hex: '#ff7d6b', recipe: ['pink', 'orange'], fact: 'Pink + Orange makes glowing Sunset Rose!', hint: 'Mix Pink and Orange!' },
+      { id: 'royal-orchid',  name: 'Fairy Orchid',     emoji: '🌸', hex: '#e064e8', recipe: ['pink', 'purple'], fact: 'Pink + Purple makes magical Fairy Orchid!', hint: 'Mix Pink and Purple!' },
+      { id: 'seafoam',       name: 'Seafoam Dream',    emoji: '🐚', hex: '#54dfb0', recipe: ['green', 'teal'], fact: 'Green + Teal makes bubbly Seafoam Dream — like ocean shells!', hint: 'Mix Green and Teal!' },
+      { id: 'electric-ind',  name: 'Galaxy Indigo',    emoji: '🌌', hex: '#4f46e5', recipe: ['blue', 'purple'], fact: 'Blue + Purple makes deep Galaxy Indigo — like shooting stars!', hint: 'Mix Blue and Purple!' },
+      { id: 'honey-gold',    name: 'Honeybee Gold',    emoji: '🐝', hex: '#ffc845', recipe: ['orange', 'yellow'], fact: 'Orange + Yellow makes sweet Honeybee Gold!', hint: 'Mix Orange and Yellow!' },
+    ];
+
+    function findClosestNamedColor(rgb) {
+      let best = COLOR_BOOK[0], bestDist = Infinity;
+      for (const item of COLOR_BOOK) {
+        const d = colorDistance(rgb, hexToRgb(item.hex));
+        if (d < bestDist) { bestDist = d; best = item; }
+      }
+      return { color: best, dist: bestDist };
+    }
+
+    // =========================================================================
+    // 3. PLAYFUL SOUND EFFECTS (WEB AUDIO) & VOICE READ-ALOUD
+    // =========================================================================
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playPopSound(pitch = 440) {
+      if (!state.sfxOn) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.48, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function playSparkleChime() {
+      if (!state.sfxOn) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        setTimeout(() => {
+          try {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.13, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.26);
+          } catch (e) {}
+        }, i * 70);
+      });
+    }
+
+    function speakText(text) {
+      if (!state.voiceOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 0.96;
+          u.pitch = 1.15;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. STARFIELD BACKGROUND + 60FPS LIQUID SWIRL BOWL + CONFETTI
+    // =========================================================================
+    const bgStars = Array.from({ length: 65 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: 0.7 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.012 + Math.random() * 0.02,
+    }));
+
+    let shootingStar = null, cursorDust = [], starTick = 0;
+
+    function spawnCursorDust(x, y) {
+      const col = state.currentMix ? state.currentMix.hex : '#f472b6';
+      cursorDust.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: -0.4 - Math.random() * 0.9,
+        size: 1.8 + Math.random() * 2.4,
+        color: col,
+        life: 0.85,
+      });
+      if (cursorDust.length > 42) cursorDust.shift();
+    }
+
+    function drawStarfield() {
+      const c = document.getElementById('starfield-bg');
+      if (!c) return;
+      if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
+        c.width = window.innerWidth; c.height = window.innerHeight;
+      }
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      starTick++;
+
+      // Twinkling night sky stars
+      bgStars.forEach(s => {
+        s.phase += s.speed;
+        const alpha = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x * c.width, s.y * c.height, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(230, 232, 255, ${alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+
+      // Gentle occasional shooting star wish!
+      if (!shootingStar && starTick % 420 === 120) {
+        shootingStar = {
+          x: c.width * (0.15 + Math.random() * 0.65),
+          y: c.height * (0.06 + Math.random() * 0.22),
+          vx: 7 + Math.random() * 3,
+          vy: 2.5 + Math.random() * 1.5,
+          life: 1.0,
+        };
+      }
+      if (shootingStar) {
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.life -= 0.022;
+        const grad = ctx.createLinearGradient(
+          shootingStar.x, shootingStar.y,
+          shootingStar.x - shootingStar.vx * 8, shootingStar.y - shootingStar.vy * 8
+        );
+        grad.addColorStop(0, `rgba(255, 250, 220, ${clamp(shootingStar.life, 0, 1)})`);
+        grad.addColorStop(1, 'rgba(255, 250, 220, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(shootingStar.x, shootingStar.y);
+        ctx.lineTo(shootingStar.x - shootingStar.vx * 8, shootingStar.y - shootingStar.vy * 8);
+        ctx.stroke();
+        if (shootingStar.life <= 0) shootingStar = null;
+      }
+
+      // Soft Magic Stardust Cursor Trail
+      cursorDust = cursorDust.filter(d => d.life > 0.04);
+      cursorDust.forEach(d => {
+        d.x += d.vx; d.y += d.vy; d.life -= 0.03;
+        ctx.save();
+        ctx.globalAlpha = clamp(d.life, 0, 1) * 0.7;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // Liquid Bowl Simulation State
+    const liquidSim = {
+      curRgb: { r: 24, g: 28, b: 58 },
+      targetRgb: { r: 24, g: 28, b: 58 },
+      swirlAngle: 0,
+      swirlVel: 0.014,
+      ripples: [],
+      ribbons: [],
+      sparkles: Array.from({ length: 28 }, () => ({
+        a: Math.random() * Math.PI * 2,
+        rad: 0.1 + Math.random() * 0.82,
+        size: 1.2 + Math.random() * 2.4,
+        twinkle: Math.random() * Math.PI * 2,
+      })),
+    };
+
+    function triggerLiquidSplash(dropHex, targetRgb) {
+      liquidSim.targetRgb = { ...targetRgb };
+      liquidSim.swirlVel = 0.22;
+      liquidSim.ripples.push({ r: 8, maxR: 130, alpha: 0.9, color: dropHex });
+      liquidSim.ribbons.push({ color: dropHex, life: 1.0, offset: Math.random() * Math.PI * 2 });
+      if (liquidSim.ribbons.length > 4) liquidSim.ribbons.shift();
+    }
+
+    function drawLiquidBowl() {
+      const c = document.getElementById('bowl-liquid-canvas');
+      if (!c || state.activeTab !== 'lab') return;
+      const rect = c.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.floor(rect.width * dpr) || c.height !== Math.floor(rect.height * dpr)) {
+        c.width = Math.floor(rect.width * dpr); c.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = c.getContext('2d');
+      ctx.save(); ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height, cx = W / 2, cy = H / 2, R = W / 2;
+
+      // Smoothly lerp liquid color
+      liquidSim.curRgb.r += (liquidSim.targetRgb.r - liquidSim.curRgb.r) * 0.12;
+      liquidSim.curRgb.g += (liquidSim.targetRgb.g - liquidSim.curRgb.g) * 0.12;
+      liquidSim.curRgb.b += (liquidSim.targetRgb.b - liquidSim.curRgb.b) * 0.12;
+      liquidSim.swirlAngle += liquidSim.swirlVel;
+      liquidSim.swirlVel += (0.012 - liquidSim.swirlVel) * 0.04;
+
+      const baseHex = rgbToHex(liquidSim.curRgb.r, liquidSim.curRgb.g, liquidSim.curRgb.b);
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft inner spherical depth shading
+      const depthGrad = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.22, R * 0.1, cx, cy, R);
+      depthGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
+      depthGrad.addColorStop(0.65, 'rgba(255,255,255,0)');
+      depthGrad.addColorStop(1, 'rgba(10,12,28,0.42)');
+      ctx.fillStyle = depthGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Marbled swirling paint ribbons from recently added drops
+      liquidSim.ribbons = liquidSim.ribbons.filter(rb => rb.life > 0.03);
+      liquidSim.ribbons.forEach(rb => {
+        rb.life *= 0.985;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(liquidSim.swirlAngle + rb.offset);
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 3.5; t += 0.2) {
+          const rad = (t / (Math.PI * 3.5)) * R * 0.85;
+          const x = Math.cos(t) * rad, y = Math.sin(t) * rad;
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = rb.color;
+        ctx.globalAlpha = rb.life * 0.52;
+        ctx.lineWidth = 14 * rb.life;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Expanding splash ripples
+      liquidSim.ripples = liquidSim.ripples.filter(rp => rp.alpha > 0.03);
+      liquidSim.ripples.forEach(rp => {
+        rp.r += 3.2;
+        rp.alpha *= 0.94;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // Gently rising translucent potion bubbles inside the bowl
+      if (!liquidSim.bubbles) {
+        liquidSim.bubbles = Array.from({ length: 10 }, () => ({
+          x: (Math.random() - 0.5) * 1.3,
+          y: 0.9 - Math.random() * 1.8,
+          r: 3 + Math.random() * 5.5,
+          spd: 0.004 + Math.random() * 0.007,
+        }));
+      }
+      liquidSim.bubbles.forEach(b => {
+        b.y -= b.spd;
+        if (b.y < -1.05) { b.y = 1.05; b.x = (Math.random() - 0.5) * 1.3; }
+        const bx = cx + b.x * R * 0.75, by = cy + b.y * R * 0.75;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(bx - b.r * 0.3, by - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fill();
+      });
+
+      // Shimmering Starlight Glitter Particles (always subtle, dazzling when Glitter Mode is On!)
+      const glitterBoost = state.glitterOn ? 1.0 : (state.drops.length ? 0.22 : 0.12);
+      liquidSim.sparkles.forEach(sp => {
+        sp.twinkle += state.glitterOn ? 0.11 : 0.04;
+        const ang = sp.a + liquidSim.swirlAngle * 0.55;
+        const px = cx + Math.cos(ang) * sp.rad * R;
+        const py = cy + Math.sin(ang) * sp.rad * R;
+        const a = (0.3 + 0.7 * Math.abs(Math.sin(sp.twinkle))) * glitterBoost;
+        ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, sp.size * (state.glitterOn ? 1.25 : 0.85), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function drawRainbowRing() {
+      const c = document.getElementById('rainbow-ring-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R = 28;
+      ctx.clearRect(0, 0, W, H);
+      for (let d = 0; d < 360; d += 6) {
+        const a1 = ((d - 90) * Math.PI) / 180;
+        const a2 = ((d + 7 - 90) * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, a1, a2);
+        ctx.strokeStyle = `hsl(${d}, 92%, 62%)`;
+        ctx.lineWidth = 8;
+        ctx.stroke();
+      }
+      if (state.currentMix) {
+        const hue = rgbToHueDeg(state.currentMix.rgb.r, state.currentMix.rgb.g, state.currentMix.rgb.b);
+        const mx = hue === null ? cx : cx + Math.cos(((hue - 90) * Math.PI) / 180) * R;
+        const my = hue === null ? cy : cy + Math.sin(((hue - 90) * Math.PI) / 180) * R;
+        ctx.beginPath();
+        ctx.arc(mx, my, 7, 0, Math.PI * 2);
+        ctx.fillStyle = state.currentMix.hex;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+    }
+
+    let confettiParticles = [];
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#f4344c', '#ffe01c', '#2a72fc', '#20c260', '#9844fa', '#ff78bc', '#ff8616'];
+      for (let i = 0; i < 70; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.25 + Math.random() * 0.5),
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 12 - 4,
+          size: 7 + Math.random() * 7,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1,
+        });
+      }
+    }
+
+    function drawConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas || confettiParticles.length === 0) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.rot += p.vrot; p.life -= 0.015;
+        ctx.save();
+        ctx.globalAlpha = clamp(p.life, 0, 1);
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (confettiParticles.length === 0) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function mainAnimLoop() {
+      drawStarfield();
+      drawLiquidBowl();
+      drawConfetti();
+      tickMysteryCanvas();
+      requestAnimationFrame(mainAnimLoop);
+    }
+
+    // =========================================================================
+    // 5. PERSISTENT APP STATE
+    // =========================================================================
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem('rainbow_paint_lab_v1');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { stars: 0, unlocked: [] };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('rainbow_paint_lab_v1', JSON.stringify({
+          stars: state.stars,
+          unlocked: [...state.unlocked],
+        }));
+      } catch (e) {}
+    }
+
+    const saved = loadSaved();
+    const QUEST_ORDER = [
+      'tangerine', 'frog-green', 'grape-purple', 'bubblegum',
+      'sky-blue', 'lavender', 'mint-green', 'peach',
+      'chocolate', 'silver-gray', 'lime', 'turquoise',
+      'marigold', 'magenta', 'cotton-cyan', 'sunset-rose', 'royal-orchid', 'seafoam', 'electric-ind', 'honey-gold', 'midnight', 'forest'
+    ];
+
+    const state = {
+      activeTab: 'lab',
+      drops: [],
+      currentMix: null,
+      currentNamed: null,
+      glitterOn: false,
+      stars: saved.stars || 0,
+      unlocked: new Set(saved.unlocked || []),
+      voiceOn: true,
+      sfxOn: true,
+      questIdx: 0,
+      questDrops: [],
+      questWon: false,
+      questStreak: 0,
+      stickerFilter: 'all',
+      activeScene: 'unicorn',
+      brushHex: '#f4344c',
+      brushName: 'Cherry Red',
+      colorGlowBrush: true,
+      colorUndoStack: [],
+      customBrushes: [],
+      mysteryMode: 'kaleidoscope',
+      mysteryRainbow: true,
+      mysteryBrushHex: '#ff78bc',
+      mysteryAutoShow: false,
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('kid-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2100);
+    }
+
+    function isMysteryUnlocked() {
+      return state.unlocked.size >= COLOR_BOOK.length;
+    }
+
+    function updateHeaderBadges() {
+      const total = COLOR_BOOK.length;
+      const count = state.unlocked.size;
+      document.getElementById('header-stars').textContent = state.stars;
+      document.getElementById('header-stickers').textContent = `${count}/${total}`;
+      document.getElementById('sticker-progress-text').textContent = `${count} / ${total}`;
+      const unlocked = isMysteryUnlocked();
+      const iconEl = document.getElementById('tab-mystery-icon');
+      const lblEl = document.getElementById('tab-mystery-label');
+      if (iconEl && lblEl) {
+        iconEl.textContent = unlocked ? '🎆' : '🔒';
+        lblEl.textContent = unlocked ? 'Fireworks!' : 'Mystery';
+      }
+      const lp = document.getElementById('mystery-lock-pct');
+      const lb = document.getElementById('mystery-lock-bar');
+      if (lp && lb) {
+        lp.textContent = `${count} / ${total}`;
+        lb.style.width = `${Math.round((count / total) * 100)}%`;
+      }
+      const lc = document.getElementById('mystery-locked-card');
+      const uc = document.getElementById('mystery-unlocked-card');
+      if (lc && uc) {
+        lc.classList.toggle('hidden', unlocked);
+        uc.classList.toggle('hidden', !unlocked);
+      }
+    }
+
+    // =========================================================================
+    // 6. VIEW 1: PAINT LAB RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderPaintButtons() {
+      const wrap = document.getElementById('paint-palette-buttons');
+      wrap.innerHTML = '';
+      PAINT_TUBES.forEach((tube, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'paint-btn rounded-2xl py-2.5 px-2.5 flex flex-col items-center justify-center gap-0.5 border-2 border-white/20 select-none';
+        btn.style.backgroundColor = tube.hex;
+        btn.style.setProperty('--glow-col', tube.hex + '70');
+        btn.style.color = tube.textDark ? '#1a1630' : '#ffffff';
+        btn.innerHTML = `
+          <span class="text-2xl leading-none">${tube.emoji}</span>
+          <span class="font-display font-bold text-base tracking-wide">${tube.name}</span>
+          <span class="text-[11px] font-bold opacity-80">+ Add Drop</span>
+        `;
+        btn.addEventListener('click', (e) => {
+          launchFlyingDrop(e.currentTarget, tube.hex);
+          const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5, 1567.98, 440.0]; addLabDrop(tube, PENTA[idx % PENTA.length]);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function launchFlyingDrop(sourceEl, hex) {
+      const bowl = document.getElementById('mixing-bowl');
+      if (!sourceEl || !bowl) return;
+      const sr = sourceEl.getBoundingClientRect();
+      const br = bowl.getBoundingClientRect();
+      const startX = sr.left + sr.width / 2, startY = sr.top + sr.height / 2;
+      const endX = br.left + br.width / 2, endY = br.top + br.height / 2;
+      const drop = document.createElement('div');
+      drop.className = 'flying-drop';
+      drop.style.backgroundColor = hex;
+      drop.style.color = hex;
+      drop.style.left = startX + 'px';
+      drop.style.top = startY + 'px';
+      document.body.appendChild(drop);
+      const t0 = performance.now(), dur = 320;
+      function step(now) {
+        const p = clamp((now - t0) / dur, 0, 1);
+        const ease = 1 - Math.pow(1 - p, 2);
+        const x = startX + (endX - startX) * ease;
+        const arc = -Math.sin(p * Math.PI) * 90;
+        const y = startY + (endY - startY) * ease + arc;
+        drop.style.left = x + 'px';
+        drop.style.top = y + 'px';
+        drop.style.transform = `translate(-50%, -50%) scale(${1 + Math.sin(p * Math.PI) * 0.35})`;
+        if (p < 1) requestAnimationFrame(step);
+        else drop.remove();
+      }
+      requestAnimationFrame(step);
+    }
+
+    function spawnTapSparkle(x, y) {
+      const sp = document.createElement('div');
+      sp.className = 'tap-sparkle';
+      sp.textContent = ['✨', '⭐', '🌟', '💫'][Math.floor(Math.random() * 4)];
+      sp.style.left = x + 'px';
+      sp.style.top = y + 'px';
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 580);
+    }
+
+    let pipHappyTimer = null;
+
+    function playKittyPurr() {
+      if (!state.sfxOn) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      try {
+        // Soft warm purr + cute rising meow-chime
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(165, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(210, ctx.currentTime + 0.25);
+        lfo.frequency.setValueAtTime(26, ctx.currentTime);
+        lfoGain.gain.setValueAtTime(22, ctx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); lfo.start();
+        osc.stop(ctx.currentTime + 0.4); lfo.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    function spawnPipHeart() {
+      const wrap = document.getElementById('pip-mascot-wrap');
+      if (!wrap) return;
+      const h = document.createElement('div');
+      h.className = 'pip-heart-pop';
+      h.textContent = ['💖', '✨', '🌟', '🐾'][Math.floor(Math.random() * 4)];
+      h.style.left = (35 + Math.random() * 35) + '%';
+      h.style.top = '18px';
+      wrap.appendChild(h);
+      setTimeout(() => h.remove(), 920);
+    }
+
+    function setPipMood(mood = 'happy', durationMs = 1500) {
+      const openEyes = document.getElementById('pip-eyes-open');
+      const happyEyes = document.getElementById('pip-eyes-happy');
+      const brush = document.getElementById('pip-paw-brush-group');
+      const cheekL = document.getElementById('pip-cheek-l');
+      const cheekR = document.getElementById('pip-cheek-r');
+      if (!openEyes || !happyEyes) return;
+
+      clearTimeout(pipHappyTimer);
+      if (mood === 'happy') {
+        openEyes.classList.add('hidden');
+        happyEyes.classList.remove('hidden');
+        if (cheekL) cheekL.setAttribute('opacity', '0.9');
+        if (cheekR) cheekR.setAttribute('opacity', '0.9');
+      }
+      if (brush) {
+        brush.classList.remove('brush-excited');
+        void brush.offsetWidth;
+        brush.classList.add('brush-excited');
+      }
+      pipHappyTimer = setTimeout(() => {
+        openEyes.classList.remove('hidden');
+        happyEyes.classList.add('hidden');
+        if (cheekL) cheekL.setAttribute('opacity', '0.58');
+        if (cheekR) cheekR.setAttribute('opacity', '0.58');
+      }, durationMs);
+    }
+
+    function updatePipEyeTrack(clientX, clientY) {
+      const svg = document.getElementById('pip-svg');
+      const pL = document.getElementById('pip-pupil-l');
+      const pR = document.getElementById('pip-pupil-r');
+      const head = document.getElementById('pip-head-group');
+      if (!svg || !pL || !pR || state.activeTab !== 'lab') return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const cx = rect.left + rect.width * 0.46;
+      const cy = rect.top + rect.height * 0.42;
+      const dx = clientX - cx, dy = clientY - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const maxShift = 2.6;
+      const sx = clamp((dx / dist) * Math.min(maxShift, dist / 40), -maxShift, maxShift);
+      const sy = clamp((dy / dist) * Math.min(maxShift, dist / 40), -maxShift, maxShift);
+      pL.setAttribute('transform', `translate(${sx.toFixed(2)}, ${sy.toFixed(2)})`);
+      pR.setAttribute('transform', `translate(${sx.toFixed(2)}, ${sy.toFixed(2)})`);
+      if (head) {
+        const tilt = clamp(dx / 65, -4.5, 4.5);
+        head.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
+      }
+    }
+
+    function triggerPipCelebrate() {
+      const pip = document.getElementById('pip-mascot-wrap');
+      if (!pip) return;
+      pip.classList.remove('pip-happy');
+      void pip.offsetWidth;
+      pip.classList.add('pip-happy');
+      setPipMood('happy', 1650);
+      spawnPipHeart();
+      setTimeout(spawnPipHeart, 200);
+    }
+
+    function addLabDrop(tube, pitch = 440) {
+      if (state.drops.length >= 6) {
+        showToast('Bowl is full! Tap Rinse 🫧 or Undo ↩️');
+        playPopSound(240);
+        return;
+      }
+      state.drops.push(tube.id);
+      playPopSound(pitch);
+      updateLabMix(true, tube.hex);
+    }
+
+    function updateLabMix(announce = false, droppedHex = null) {
+      const bowl = document.getElementById('mixing-bowl');
+      const emojiEl = document.getElementById('bowl-emoji');
+      const promptEl = document.getElementById('bowl-prompt');
+      const nameEl = document.getElementById('mix-color-name');
+      const factEl = document.getElementById('mix-color-fact');
+      const badgeEl = document.getElementById('new-discovery-badge');
+      const recipeBar = document.getElementById('recipe-bar');
+      const pipSpeech = document.getElementById('pip-speech');
+      const pipTip = document.getElementById('pip-brush-tip');
+      const aura = document.getElementById('ambient-glow');
+      document.getElementById('drop-count-pill').textContent = `${state.drops.length} drop${state.drops.length === 1 ? '' : 's'}`;
+
+      if (state.drops.length === 0) {
+        state.currentMix = null;
+        state.currentNamed = null;
+        liquidSim.targetRgb = { r: 24, g: 28, b: 58 };
+        bowl.style.setProperty('--bowl-glow', 'rgba(168, 85, 247, 0.45)');
+        emojiEl.textContent = '🫧';
+        promptEl.textContent = 'Empty Bowl';
+        nameEl.textContent = 'Ready to Mix!';
+        factEl.textContent = 'Try mixing Red + Yellow, or Blue + Yellow to see magic happen!';
+        pipSpeech.textContent = "Hi! Let's mix magic! ✨";
+        if (pipTip) pipTip.setAttribute('fill', '#f472b6');
+        badgeEl.classList.add('hidden');
+        recipeBar.innerHTML = '<span>Tap a glowing paint blob to splash it in the bowl! ✨</span>';
+        drawRainbowRing();
+        return;
+      }
+
+      const mix = mixDrops(state.drops);
+      state.currentMix = mix;
+      const match = findClosestNamedColor(mix.rgb);
+      state.currentNamed = match.color;
+
+      const lastTube = PAINT_TUBES.find(t => t.id === state.drops[state.drops.length - 1]);
+      triggerLiquidSplash(droppedHex || lastTube?.hex || mix.hex, mix.rgb);
+      bowl.style.setProperty('--bowl-glow', mix.hex + '95');
+      if (pipTip) pipTip.setAttribute('fill', mix.hex);
+      setPipMood('mix', 900);
+      const bowlRect = bowl.getBoundingClientRect();
+      updatePipEyeTrack(bowlRect.left + bowlRect.width / 2, bowlRect.top + bowlRect.height / 2);
+      aura.style.background = `
+        radial-gradient(circle at 22% 18%, ${mix.hex} 0%, transparent 45%),
+        radial-gradient(circle at 80% 24%, ${lastTube?.hex || '#38bdf8'} 0%, transparent 46%),
+        radial-gradient(circle at 50% 90%, #8b5cf6 0%, transparent 48%)
+      `;
+
+      emojiEl.textContent = match.color.emoji;
+      promptEl.textContent = (state.glitterOn ? '✨ ' : '') + match.color.name;
+
+      // Visual equation
+      const counts = {};
+      state.drops.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const parts = Object.entries(counts).map(([id, cnt]) => {
+        const t = PAINT_TUBES.find(x => x.id === id);
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1e2348] border border-white/15 text-white shadow-sm">
+          <span>${t.emoji}</span><span>${cnt > 1 ? cnt + '× ' : ''}${t.name}</span>
+        </span>`;
+      });
+      const isBright = (mix.rgb.r * 0.299 + mix.rgb.g * 0.587 + mix.rgb.b * 0.114) > 160;
+      recipeBar.innerHTML = parts.join('<span class="text-pink-400 text-base">+</span>') +
+        `<span class="text-pink-400 text-base">=</span>
+         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full shadow-md font-bold" style="background:${mix.hex}; color:${isBright ? '#17142b' : '#ffffff'}">
+           ${match.color.emoji} ${state.glitterOn ? 'Sparkle ' : ''}${match.color.name}
+         </span>`;
+
+      nameEl.textContent = `${match.color.emoji} ${state.glitterOn ? 'Sparkle ' : ''}${match.color.name}`;
+      factEl.textContent = match.color.fact;
+      drawRainbowRing();
+
+      // Unlock sticker if close match
+      let isNew = false;
+      if (match.dist < 145 && !state.unlocked.has(match.color.id)) {
+        state.unlocked.add(match.color.id);
+        state.stars += 1;
+        isNew = true;
+        saveProgress();
+        updateHeaderBadges();
+        playSparkleChime();
+        launchConfetti();
+        triggerPipCelebrate();
+      }
+      badgeEl.classList.toggle('hidden', !isNew);
+      pipSpeech.textContent = isNew
+        ? `Woohoo! New ${match.color.name}! ⭐`
+        : `Ooh! ${match.color.name}! ${match.color.emoji}`;
+
+      if (!state.customBrushes.some(b => b.hex === mix.hex)) {
+        state.customBrushes.unshift({ hex: mix.hex, name: match.color.name, emoji: match.color.emoji });
+        if (state.customBrushes.length > 8) state.customBrushes.pop();
+      }
+
+      if (announce) {
+        if (isNew) speakText(`Yay! You discovered ${match.color.name}!`);
+        else speakText(match.color.name);
+      }
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: COLOR QUEST CHALLENGE GAME
+    // =========================================================================
+    function getCurrentQuestColor() {
+      const id = QUEST_ORDER[state.questIdx % QUEST_ORDER.length];
+      return COLOR_BOOK.find(c => c.id === id) || COLOR_BOOK[5];
+    }
+
+    function renderQuestPaintButtons() {
+      const wrap = document.getElementById('quest-paint-buttons');
+      wrap.innerHTML = '';
+      PAINT_TUBES.forEach((tube, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'paint-btn rounded-2xl px-4 py-3 flex items-center gap-2 font-display font-bold text-sm border-2 border-white/20';
+        btn.style.backgroundColor = tube.hex;
+        btn.style.setProperty('--glow-col', tube.hex + '66');
+        btn.style.color = tube.textDark ? '#1a1630' : '#ffffff';
+        btn.innerHTML = `<span class="text-lg">${tube.emoji}</span><span>${tube.name}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.questWon) return;
+          if (state.questDrops.length >= 5) { showToast('Tap Rinse 🫧 to try a fresh mix!'); return; }
+          state.questDrops.push(tube.id);
+          playPopSound(360 + idx * 55);
+          renderQuestView();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderQuestView() {
+      const target = getCurrentQuestColor();
+      document.getElementById('quest-level-badge').textContent = `Quest #${(state.questIdx % QUEST_ORDER.length) + 1}`;
+      document.getElementById('quest-prompt').textContent = `Can you mix ${target.name}?`;
+      const tc = document.getElementById('quest-target-circle');
+      tc.style.backgroundColor = target.hex;
+      tc.style.boxShadow = `0 0 38px -6px ${target.hex}99`;
+      document.getElementById('quest-target-emoji').textContent = target.emoji;
+      document.getElementById('quest-target-name').textContent = target.name;
+
+      const userCircle = document.getElementById('quest-user-circle');
+      const userEmoji = document.getElementById('quest-user-emoji');
+      const userName = document.getElementById('quest-user-name');
+      const bar = document.getElementById('quest-match-bar');
+      const pctEl = document.getElementById('quest-match-pct');
+      const winBanner = document.getElementById('quest-win-banner');
+
+      if (state.questDrops.length === 0) {
+        userCircle.style.backgroundColor = '#181c3a';
+        userCircle.style.boxShadow = 'none';
+        userEmoji.textContent = '🫧';
+        userName.textContent = 'Tap paints below!';
+        bar.style.width = '0%';
+        pctEl.textContent = '0%';
+        winBanner.classList.add('hidden');
+        return;
+      }
+
+      const mix = mixDrops(state.questDrops);
+      const match = findClosestNamedColor(mix.rgb);
+      userCircle.style.backgroundColor = mix.hex;
+      userCircle.style.boxShadow = `0 0 38px -6px ${mix.hex}99`;
+      userEmoji.textContent = match.color.emoji;
+      userName.textContent = match.color.name;
+
+      const dist = colorDistance(mix.rgb, hexToRgb(target.hex));
+      const pct = Math.round(clamp(100 - (dist / 420) * 100, 5, 100));
+      bar.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+
+      if ((dist < 85 || match.color.id === target.id) && !state.questWon) {
+        state.questWon = true;
+        bar.style.width = '100%';
+        pctEl.textContent = '100% 🌟';
+        winBanner.classList.remove('hidden');
+        state.stars += 1;
+        state.questStreak += 1;
+        const sb = document.getElementById('quest-streak-badge');
+        if (sb) sb.textContent = `🔥 Streak: ${state.questStreak}`;
+        state.unlocked.add(target.id);
+        saveProgress();
+        updateHeaderBadges();
+        playSparkleChime();
+        launchConfetti();
+        speakText(`Hooray! You mixed ${target.name}!`);
+      }
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: STICKER BOOK
+    // =========================================================================
+    function renderStickerBook() {
+      const grid = document.getElementById('sticker-grid');
+      grid.innerHTML = '';
+      const filtered = COLOR_BOOK.filter(c => {
+        if (state.stickerFilter === 'unlocked') return state.unlocked.has(c.id);
+        if (state.stickerFilter === 'locked') return !state.unlocked.has(c.id);
+        return true;
+      });
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 font-display font-bold text-[#a6acd4]">Keep mixing in the Paint Lab to unlock more glowing stickers! ✨</div>';
+        return;
+      }
+      filtered.forEach(c => {
+        const isUnlocked = state.unlocked.has(c.id);
+        const card = document.createElement('button');
+        card.className = `rounded-3xl p-4 text-center flex flex-col items-center justify-between gap-2 border-2 transition ${
+          isUnlocked
+            ? 'bg-[#1a1f42] border-violet-400/35 shadow-lg hover:-translate-y-1 hover:border-pink-400/60 cursor-pointer'
+            : 'bg-[#121630]/80 border-dashed border-[#2f3563] opacity-75 cursor-pointer hover:opacity-100'
+        }`;
+        const recipeText = c.recipe.map(id => PAINT_TUBES.find(t => t.id === id)?.emoji || '').join(' + ');
+        card.innerHTML = `
+          <div class="w-16 h-16 rounded-full border-4 border-white/25 shadow-lg flex items-center justify-center text-3xl" style="background:${isUnlocked ? c.hex : '#22274a'}; box-shadow:${isUnlocked ? `0 0 22px -4px ${c.hex}aa` : 'none'}">
+            ${isUnlocked ? c.emoji : '🔒'}
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm text-white">${isUnlocked ? c.name : 'Mystery Color'}</div>
+            <div class="text-[11px] font-bold text-[#a6acd4] mt-0.5">${isUnlocked ? recipeText : c.hint}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (isUnlocked) {
+            playPopSound(560);
+            speakText(`${c.name}. ${c.fact}`);
+            state.drops = [...c.recipe];
+            switchTab('lab');
+            updateLabMix(false, c.hex);
+            showToast(`Loaded ${c.name} into Paint Lab!`);
+          } else {
+            playPopSound(300);
+            showToast(`Hint: ${c.hint}`);
+            speakText(c.hint);
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: MAGIC COLORING STUDIO (4 SCENES INCLUDING STARLIGHT UNICORN!)
+    // =========================================================================
+    const COLORING_SCENES = {
+      unicorn: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="320" fill="#141836" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 0 315 Q 150 280 300 315 T 600 310 L 600 420 L 0 420 Z" fill="#17243b" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 92 48 A 34 34 0 1 0 122 100 A 26 26 0 1 1 92 48 Z" fill="#2a2d54" stroke="#c8d0ff" stroke-width="3.5"/>
+          <polygon class="colorable" points="495,55 503,75 524,77 508,90 513,110 495,99 477,110 482,90 466,77 487,75" fill="#2a2d54" stroke="#c8d0ff" stroke-width="3"/>
+          <polygon class="colorable" points="185,78 190,90 203,92 193,100 196,113 185,106 174,113 177,100 167,92 180,90" fill="#2a2d54" stroke="#c8d0ff" stroke-width="2.5"/>
+          <path class="colorable" d="M 405 240 C 460 210 510 250 480 305 C 455 340 415 315 412 275 Z" fill="#222850" stroke="#c8d0ff" stroke-width="4"/>
+          <rect class="colorable" x="255" y="290" width="24" height="75" rx="10" fill="#222850" stroke="#c8d0ff" stroke-width="4"/>
+          <rect class="colorable" x="355" y="290" width="24" height="75" rx="10" fill="#222850" stroke="#c8d0ff" stroke-width="4"/>
+          <ellipse class="colorable" cx="320" cy="260" rx="95" ry="52" fill="#242b56" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 320 278 C 296 260 296 238 312 238 C 318 238 320 245 320 245 C 320 245 322 238 328 238 C 344 238 344 260 320 278 Z" fill="#322858" stroke="#c8d0ff" stroke-width="3"/>
+          <path class="colorable" d="M 272 155 C 315 155 342 195 318 235 C 296 225 275 200 265 178 Z" fill="#282f5e" stroke="#c8d0ff" stroke-width="4"/>
+          <path class="colorable" d="M 235 235 L 245 162 L 292 175 L 285 245 Z" fill="#242b56" stroke="#c8d0ff" stroke-width="4"/>
+          <ellipse class="colorable" cx="230" cy="155" rx="54" ry="38" transform="rotate(-12 230 155)" fill="#242b56" stroke="#c8d0ff" stroke-width="4.5"/>
+          <polygon class="colorable" points="256,122 272,92 284,126" fill="#2a3160" stroke="#c8d0ff" stroke-width="3.5"/>
+          <polygon class="colorable" points="215,124 195,58 242,118" fill="#36325e" stroke="#fde047" stroke-width="4"/>
+          <circle cx="222" cy="148" r="6" fill="#ffffff"/>
+          <circle cx="223" cy="148" r="3" fill="#0e1126"/>
+          <path d="M 192 168 Q 205 178 216 168" fill="none" stroke="#c8d0ff" stroke-width="3.2" stroke-linecap="round"/>
+          <rect class="colorable" x="255" y="346" width="24" height="19" rx="6" fill="#2e315c" stroke="#c8d0ff" stroke-width="3.5"/>
+          <rect class="colorable" x="355" y="346" width="24" height="19" rx="6" fill="#2e315c" stroke="#c8d0ff" stroke-width="3.5"/>
+        </svg>`,
+      butterfly: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="320" fill="#131834" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 0 310 Q 150 265 300 310 T 600 305 L 600 420 L 0 420 Z" fill="#16243a" stroke="#9aa6e8" stroke-width="3.5"/>
+          <circle class="colorable" cx="520" cy="70" r="42" fill="#292d54" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 65 95 C 50 95 45 75 62 70 C 66 50 95 45 108 60 C 125 52 145 68 136 85 C 145 95 130 105 115 102 L 68 102 Z" fill="#21274d" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 290 195 C 210 90 105 105 125 195 C 138 245 225 235 290 215 Z" fill="#232a54" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 290 220 C 210 230 140 275 180 325 C 215 360 270 310 290 250 Z" fill="#232a54" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 310 195 C 390 90 495 105 475 195 C 462 245 375 235 310 215 Z" fill="#232a54" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 310 220 C 390 230 460 275 420 325 C 385 360 330 310 310 250 Z" fill="#232a54" stroke="#c8d0ff" stroke-width="4.5"/>
+          <circle class="colorable" cx="185" cy="175" r="24" fill="#2d3364" stroke="#c8d0ff" stroke-width="3.5"/>
+          <circle class="colorable" cx="415" cy="175" r="24" fill="#2d3364" stroke="#c8d0ff" stroke-width="3.5"/>
+          <circle class="colorable" cx="220" cy="285" r="16" fill="#2d3364" stroke="#c8d0ff" stroke-width="3.5"/>
+          <circle class="colorable" cx="380" cy="285" r="16" fill="#2d3364" stroke="#c8d0ff" stroke-width="3.5"/>
+          <ellipse class="colorable" cx="300" cy="235" rx="18" ry="68" fill="#2b315e" stroke="#c8d0ff" stroke-width="4.5"/>
+          <circle class="colorable" cx="300" cy="155" r="22" fill="#2b315e" stroke="#c8d0ff" stroke-width="4.5"/>
+          <circle cx="293" cy="152" r="3.5" fill="#ffffff"/>
+          <circle cx="307" cy="152" r="3.5" fill="#ffffff"/>
+          <path d="M 292 162 Q 300 170 308 162" fill="none" stroke="#c8d0ff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 290 135 Q 270 100 255 108" fill="none" stroke="#c8d0ff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 310 135 Q 330 100 345 108" fill="none" stroke="#c8d0ff" stroke-width="3.5" stroke-linecap="round"/>
+          <circle class="colorable" cx="95" cy="340" r="18" fill="#232a54" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="122" cy="355" r="18" fill="#232a54" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="95" cy="372" r="18" fill="#232a54" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="68" cy="355" r="18" fill="#232a54" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="95" cy="356" r="14" fill="#323868" stroke="#c8d0ff" stroke-width="3"/>
+        </svg>`,
+      rainbow: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="330" fill="#131834" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 55 330 A 245 245 0 0 1 545 330 L 505 330 A 205 205 0 0 0 95 330 Z" fill="#1f254a" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 95 330 A 205 205 0 0 1 505 330 L 465 330 A 165 165 0 0 0 135 330 Z" fill="#232a52" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 135 330 A 165 165 0 0 1 465 330 L 425 330 A 125 125 0 0 0 175 330 Z" fill="#28305c" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 175 330 A 125 125 0 0 1 425 330 L 385 330 A 85 85 0 0 0 215 330 Z" fill="#2d3666" stroke="#c8d0ff" stroke-width="3.5"/>
+          <rect class="colorable" x="0" y="325" width="600" height="95" fill="#16243a" stroke="#9aa6e8" stroke-width="3.5"/>
+          <rect class="colorable" x="225" y="210" width="150" height="125" fill="#242b56" stroke="#c8d0ff" stroke-width="3.5"/>
+          <rect class="colorable" x="195" y="185" width="45" height="150" fill="#242b56" stroke="#c8d0ff" stroke-width="3.5"/>
+          <rect class="colorable" x="360" y="185" width="45" height="150" fill="#242b56" stroke="#c8d0ff" stroke-width="3.5"/>
+          <polygon class="colorable" points="188,185 217,125 247,185" fill="#2e3568" stroke="#c8d0ff" stroke-width="3.5"/>
+          <polygon class="colorable" points="353,185 382,125 412,185" fill="#2e3568" stroke="#c8d0ff" stroke-width="3.5"/>
+          <polygon class="colorable" points="265,210 300,138 335,210" fill="#2e3568" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 272 335 L 272 278 A 28 28 0 0 1 328 278 L 328 335 Z" fill="#1c2142" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 40 340 C 20 340 20 305 48 302 C 58 278 96 278 108 300 C 132 296 146 322 132 340 Z" fill="#222850" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 462 340 C 446 340 448 305 476 302 C 488 278 526 278 538 300 C 562 296 576 322 562 340 Z" fill="#222850" stroke="#c8d0ff" stroke-width="3.5"/>
+        </svg>`,
+      ocean: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="335" fill="#101a38" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 0 335 Q 150 305 300 335 T 600 325 L 600 420 L 0 420 Z" fill="#222544" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 380 190 L 455 135 L 440 190 L 455 245 Z" fill="#232c58" stroke="#c8d0ff" stroke-width="4.5"/>
+          <ellipse class="colorable" cx="275" cy="190" rx="115" ry="74" fill="#232c58" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 245 120 Q 275 72 325 124 Z" fill="#2b3568" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 245 122 C 265 165 265 215 245 258 L 285 262 C 305 215 305 165 285 118 Z" fill="#2e386e" stroke="#c8d0ff" stroke-width="3.5"/>
+          <circle cx="205" cy="175" r="10" fill="#ffffff"/>
+          <circle cx="202" cy="175" r="5" fill="#0e1126"/>
+          <path d="M 180 205 Q 202 222 222 205" fill="none" stroke="#c8d0ff" stroke-width="4" stroke-linecap="round"/>
+          <polygon class="colorable" points="480,315 494,348 530,350 502,372 511,406 480,386 449,406 458,372 430,350 466,348" fill="#282f5e" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 70 365 Q 45 305 75 250 Q 95 295 85 365 Z" fill="#1d2f4a" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 115 365 Q 140 315 112 265 Q 92 310 100 365 Z" fill="#1d2f4a" stroke="#c8d0ff" stroke-width="3.5"/>
+          <circle class="colorable" cx="145" cy="135" r="18" fill="#1d2952" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="122" cy="92" r="12" fill="#1d2952" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="515" cy="105" r="20" fill="#1d2952" stroke="#c8d0ff" stroke-width="3"/>
+        </svg>`,
+      rocket: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="420" fill="#11142c" stroke="#9aa6e8" stroke-width="3.5"/>
+          <!-- Ringed Planet -->
+          <circle class="colorable" cx="115" cy="115" r="46" fill="#262c58" stroke="#c8d0ff" stroke-width="4"/>
+          <ellipse class="colorable" cx="115" cy="115" rx="78" ry="18" transform="rotate(-18 115 115)" fill="none" stroke="#c8d0ff" stroke-width="5"/>
+          <!-- Stars -->
+          <polygon class="colorable" points="495,70 504,92 528,94 510,109 516,132 495,119 474,132 480,109 462,94 486,92" fill="#2a2f5c" stroke="#c8d0ff" stroke-width="3"/>
+          <polygon class="colorable" points="475,275 481,290 497,291 485,301 489,317 475,308 461,317 465,301 453,291 469,290" fill="#2a2f5c" stroke="#c8d0ff" stroke-width="2.5"/>
+          <circle class="colorable" cx="105" cy="315" r="28" fill="#232952" stroke="#c8d0ff" stroke-width="3.5"/>
+          <!-- Rocket Flame -->
+          <path class="colorable" d="M 272 308 Q 300 395 328 308 Z" fill="#2f2a52" stroke="#c8d0ff" stroke-width="4"/>
+          <!-- Rocket Fins -->
+          <path class="colorable" d="M 248 250 L 195 318 L 254 302 Z" fill="#282f5e" stroke="#c8d0ff" stroke-width="4"/>
+          <path class="colorable" d="M 352 250 L 405 318 L 346 302 Z" fill="#282f5e" stroke="#c8d0ff" stroke-width="4"/>
+          <!-- Rocket Body & Nose Cone -->
+          <path class="colorable" d="M 250 155 L 350 155 L 352 308 L 248 308 Z" fill="#232a56" stroke="#c8d0ff" stroke-width="4.5"/>
+          <path class="colorable" d="M 250 155 Q 300 55 350 155 Z" fill="#2e366b" stroke="#c8d0ff" stroke-width="4.5"/>
+          <!-- Porthole Window -->
+          <circle class="colorable" cx="300" cy="212" r="32" fill="#1a2248" stroke="#c8d0ff" stroke-width="4.5"/>
+          <circle class="colorable" cx="300" cy="212" r="19" fill="#2a356a" stroke="#c8d0ff" stroke-width="3"/>
+          <!-- Decorative Stripe -->
+          <rect class="colorable" x="249" y="268" width="102" height="22" fill="#2e366b" stroke="#c8d0ff" stroke-width="3.5"/>
+        </svg>`,
+      dino: `
+        <svg id="coloring-svg" viewBox="0 0 600 420" class="w-full h-auto block rounded-2xl">
+          <rect class="colorable" x="0" y="0" width="600" height="320" fill="#131734" stroke="#9aa6e8" stroke-width="3.5"/>
+          <path class="colorable" d="M 0 320 Q 150 290 300 320 T 600 315 L 600 420 L 0 420 Z" fill="#17243a" stroke="#9aa6e8" stroke-width="3.5"/>
+          <!-- Cute Mini Volcano -->
+          <polygon class="colorable" points="425,318 475,185 520,185 568,318" fill="#25284c" stroke="#c8d0ff" stroke-width="3.5"/>
+          <path class="colorable" d="M 475 185 Q 498 150 520 185 Q 505 205 498 195 Q 488 205 475 185 Z" fill="#3a284e" stroke="#c8d0ff" stroke-width="3"/>
+          <!-- Dino Back Spikes -->
+          <polygon class="colorable" points="255,148 278,125 278,162" fill="#2e3568" stroke="#c8d0ff" stroke-width="3"/>
+          <polygon class="colorable" points="274,178 302,162 296,198" fill="#2e3568" stroke="#c8d0ff" stroke-width="3"/>
+          <polygon class="colorable" points="295,212 325,204 316,236" fill="#2e3568" stroke="#c8d0ff" stroke-width="3"/>
+          <!-- Dino Tail -->
+          <path class="colorable" d="M 315 268 Q 385 275 412 242 Q 385 318 305 312 Z" fill="#242c58" stroke="#c8d0ff" stroke-width="4"/>
+          <!-- Dino Legs -->
+          <rect class="colorable" x="195" y="305" width="34" height="58" rx="12" fill="#242c58" stroke="#c8d0ff" stroke-width="4"/>
+          <rect class="colorable" x="275" y="305" width="34" height="58" rx="12" fill="#242c58" stroke="#c8d0ff" stroke-width="4"/>
+          <!-- Dino Body & Belly -->
+          <ellipse class="colorable" cx="255" cy="268" rx="82" ry="56" fill="#242c58" stroke="#c8d0ff" stroke-width="4.5"/>
+          <ellipse class="colorable" cx="235" cy="278" rx="44" ry="34" fill="#2f386e" stroke="#c8d0ff" stroke-width="3.5"/>
+          <!-- Dino Long Neck & Cute Head -->
+          <path class="colorable" d="M 185 245 Q 175 165 205 125 L 252 135 Q 235 185 242 238 Z" fill="#242c58" stroke="#c8d0ff" stroke-width="4.5"/>
+          <ellipse class="colorable" cx="205" cy="118" rx="52" ry="36" fill="#242c58" stroke="#c8d0ff" stroke-width="4.5"/>
+          <!-- Cute Dino Spots -->
+          <circle class="colorable" cx="290" cy="252" r="14" fill="#323b74" stroke="#c8d0ff" stroke-width="3"/>
+          <circle class="colorable" cx="310" cy="278" r="10" fill="#323b74" stroke="#c8d0ff" stroke-width="3"/>
+          <!-- Face -->
+          <circle cx="188" cy="110" r="6" fill="#ffffff"/>
+          <circle cx="186" cy="110" r="3" fill="#0e1126"/>
+          <path d="M 162 128 Q 178 140 194 128" fill="none" stroke="#c8d0ff" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Starlight Sun/Moon -->
+          <circle class="colorable" cx="88" cy="78" r="34" fill="#2c315e" stroke="#c8d0ff" stroke-width="3.5"/>
+        </svg>`
+    };
+
+    function renderColoringTray() {
+      const tray = document.getElementById('coloring-tray');
+      tray.innerHTML = '';
+      const baseColors = [
+        ...state.customBrushes,
+        ...PAINT_TUBES.map(t => ({ hex: t.hex, name: t.name, emoji: t.emoji })),
+        ...COLOR_BOOK.map(c => ({ hex: c.hex, name: c.name, emoji: c.emoji }))
+      ];
+      const seen = new Set();
+      baseColors.forEach(item => {
+        if (seen.has(item.hex)) return;
+        seen.add(item.hex);
+        const btn = document.createElement('button');
+        const active = item.hex === state.brushHex;
+        btn.className = `w-10 h-10 rounded-full border-2 transition transform ${active ? 'scale-115 ring-4 ring-pink-400 border-white' : 'border-white/40 hover:scale-110'} shadow-lg`;
+        btn.style.backgroundColor = item.hex;
+        btn.title = item.name;
+        btn.addEventListener('click', () => {
+          state.brushHex = item.hex;
+          state.brushName = item.name;
+          document.getElementById('active-brush-label').textContent = `Brush: ${item.name}`;
+          playPopSound(500);
+          renderColoringTray();
+        });
+        tray.appendChild(btn);
+      });
+    }
+
+    function renderColoringScene() {
+      state.colorUndoStack = [];
+      const stage = document.getElementById('coloring-svg-stage');
+      const rawSvg = COLORING_SCENES[state.activeScene] || COLORING_SCENES.unicorn;
+      const rainbowDef = `<defs><linearGradient id="magic-rainbow-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f4344c"/><stop offset="22%" stop-color="#ff8616"/><stop offset="44%" stop-color="#ffe01c"/><stop offset="66%" stop-color="#20c260"/><stop offset="84%" stop-color="#2a72fc"/><stop offset="100%" stop-color="#9844fa"/></linearGradient></defs>`;
+      stage.innerHTML = rawSvg.replace(/(<svg[^>]*>)/, '$1' + rainbowDef);
+      stage.querySelectorAll('.colorable').forEach(el => {
+        el.addEventListener('click', (e) => {
+          state.colorUndoStack.push({ el, prevFill: el.getAttribute('fill') || '#232a54' });
+          if (state.colorUndoStack.length > 40) state.colorUndoStack.shift();
+          el.setAttribute('fill', state.brushHex);
+          if (state.colorGlowBrush) {
+            spawnTapSparkle(e.clientX, e.clientY);
+          }
+          playPopSound(480 + Math.random() * 180);
+        });
+      });
+      document.querySelectorAll('.scene-tab').forEach(btn => {
+        const act = btn.dataset.scene === state.activeScene;
+        btn.className = `scene-tab chunky-btn px-3 py-2 rounded-xl text-xs font-display font-bold ${
+          act ? 'bg-pink-500 text-white' : 'bg-[#1d2246] text-[#c7ccef] border border-[#32386b]'
+        }`;
+      });
+    }
+
+    function saveColoringPNG() {
+      const svgEl = document.getElementById('coloring-svg');
+      if (!svgEl) return;
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const img = new Image();
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 1200; c.height = 840;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0e1126';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => {
+          if (!b) return;
+          const dlUrl = URL.createObjectURL(b);
+          const a = document.createElement('a');
+          a.href = dlUrl; a.download = `my-rainbow-art-${state.activeScene}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+          showToast('Saved your artwork! 🎨');
+          playSparkleChime();
+        });
+      };
+      img.src = url;
+    }
+
+    // =========================================================================
+    // 9B. SECRET MYSTERY ACTIVITY: KALEIDOSCOPE & STARLIGHT FIREWORKS ENGINE
+    // =========================================================================
+    let mDrawing = false, mLast = null, mHue = 0, fwParticles = [], fwRockets = [], fwAutoTick = 0;
+
+    function renderMysteryColorDots() {
+      const wrap = document.getElementById('mystery-color-dots');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const cols = [...state.customBrushes, ...PAINT_TUBES.slice(0, 8)];
+      const seen = new Set();
+      cols.forEach(item => {
+        if (seen.has(item.hex)) return;
+        seen.add(item.hex);
+        const b = document.createElement('button');
+        const active = !state.mysteryRainbow && state.mysteryBrushHex === item.hex;
+        b.className = `w-7 h-7 rounded-full border-2 transition ${active ? 'scale-120 ring-2 ring-white border-white' : 'border-white/35 hover:scale-110'}`;
+        b.style.backgroundColor = item.hex;
+        b.title = item.name;
+        b.addEventListener('click', () => {
+          state.mysteryRainbow = false;
+          state.mysteryBrushHex = item.hex;
+          playPopSound(520);
+          renderMysteryColorDots();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function ensureMysteryCanvasSize() {
+      const c = document.getElementById('mystery-canvas');
+      if (!c) return null;
+      const r = c.parentElement.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return null;
+      if (c.width !== Math.floor(r.width) || c.height !== Math.floor(r.height)) {
+        c.width = Math.floor(r.width);
+        c.height = Math.floor(r.height);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#090b1a';
+        ctx.fillRect(0, 0, c.width, c.height);
+      }
+      return c;
+    }
+
+    function drawKaleidoscopeStroke(x1, y1, x2, y2) {
+      const c = ensureMysteryCanvasSize();
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const cx = c.width / 2, cy = c.height / 2;
+      const col = state.mysteryRainbow ? `hsl(${(mHue = (mHue + 4) % 360)}, 96%, 64%)` : state.mysteryBrushHex;
+      const slices = 8;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = col;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = col;
+      for (let i = 0; i < slices; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / slices);
+        ctx.beginPath();
+        ctx.moveTo(x1 - cx, y1 - cy);
+        ctx.lineTo(x2 - cx, y2 - cy);
+        ctx.stroke();
+        ctx.scale(1, -1);
+        ctx.beginPath();
+        ctx.moveTo(x1 - cx, y1 - cy);
+        ctx.lineTo(x2 - cx, y2 - cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function spawnFireworkBurst(x, y, hexOverride = null) {
+      const col = hexOverride || (state.mysteryRainbow
+        ? PAINT_TUBES[Math.floor(Math.random() * 8)].hex
+        : state.mysteryBrushHex);
+      playSparkleChime();
+      for (let i = 0; i < 44; i++) {
+        const ang = (i / 44) * Math.PI * 2 + Math.random() * 0.15;
+        const spd = 2.2 + Math.random() * 4.8;
+        fwParticles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          color: col, size: 2.5 + Math.random() * 3.5, life: 1.0,
+        });
+      }
+    }
+
+    function tickMysteryCanvas() {
+      if (state.activeTab !== 'mystery' || !isMysteryUnlocked()) return;
+      const c = ensureMysteryCanvasSize();
+      if (!c) return;
+      const ctx = c.getContext('2d');
+
+      if (state.mysteryMode === 'fireworks') {
+        ctx.fillStyle = 'rgba(9, 11, 26, 0.18)';
+        ctx.fillRect(0, 0, c.width, c.height);
+        if (state.mysteryAutoShow) {
+          fwAutoTick++;
+          if (fwAutoTick % 42 === 0) {
+            spawnFireworkBurst(
+              c.width * (0.18 + Math.random() * 0.64),
+              c.height * (0.18 + Math.random() * 0.5)
+            );
+          }
+        }
+        fwParticles = fwParticles.filter(p => p.life > 0.03);
+        fwParticles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.018;
+          ctx.save();
+          ctx.globalAlpha = clamp(p.life, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10; ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      } else if (state.mysteryAutoShow) {
+        fwAutoTick++;
+        const t = fwAutoTick * 0.07;
+        const cx = c.width / 2, cy = c.height / 2;
+        const r = Math.min(cx, cy) * (0.35 + 0.45 * Math.sin(t * 0.5));
+        const x1 = cx + Math.cos(t) * r, y1 = cy + Math.sin(t * 1.4) * r;
+        const x2 = cx + Math.cos(t + 0.12) * r, y2 = cy + Math.sin((t + 0.12) * 1.4) * r;
+        drawKaleidoscopeStroke(x1, y1, x2, y2);
+      }
+    }
+
+    // =========================================================================
+    // 10. TAB NAVIGATION & INITIALIZATION
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['lab', 'quest', 'stickers', 'coloring', 'mystery'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.kid-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        const isMys = btn.dataset.tab === 'mystery';
+        btn.className = `${isMys ? 'col-span-2 sm:col-span-1 ' : ''}kid-tab chunky-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-bold text-sm sm:text-base ${
+          active
+            ? 'bg-gradient-to-b from-pink-500 to-rose-600 text-white border-2 border-pink-300/35'
+            : isMys
+              ? 'bg-[#191d3a] text-amber-200 border-2 border-amber-400/35'
+              : 'bg-[#191d3a] text-[#c7ccef] border-2 border-[#303664]'
+        }`;
+      });
+      if (tab === 'quest') renderQuestView();
+      else if (tab === 'stickers') renderStickerBook();
+      else if (tab === 'coloring') { renderColoringTray(); if (!document.getElementById('coloring-svg')) renderColoringScene(); }
+      else if (tab === 'mystery') {
+        updateHeaderBadges();
+        if (isMysteryUnlocked()) {
+          renderMysteryColorDots();
+          setTimeout(ensureMysteryCanvasSize, 40);
+        }
+      }
+    }
+
+    function init() {
+      updateHeaderBadges();
+      renderPaintButtons();
+      renderQuestPaintButtons();
+      renderColoringScene();
+      updateLabMix(false);
+      drawRainbowRing();
+      mainAnimLoop();
+
+      document.querySelectorAll('.kid-tab').forEach(btn => {
+        btn.addEventListener('click', () => { playPopSound(420); switchTab(btn.dataset.tab); });
+      });
+
+      // Voice & SFX toggles
+      document.getElementById('btn-voice-toggle').addEventListener('click', () => {
+        state.voiceOn = !state.voiceOn;
+        document.getElementById('voice-label').textContent = state.voiceOn ? 'Voice: On' : 'Voice: Off';
+        document.getElementById('voice-icon').textContent = state.voiceOn ? '🗣️' : '🤫';
+        if (state.voiceOn) speakText('Voice is on!');
+      });
+      document.getElementById('btn-sfx-toggle').addEventListener('click', () => {
+        state.sfxOn = !state.sfxOn;
+        document.getElementById('sfx-label').textContent = state.sfxOn ? 'Sounds: On' : 'Sounds: Off';
+        document.getElementById('sfx-icon').textContent = state.sfxOn ? '🔊' : '🔇';
+        if (state.sfxOn) playPopSound(560);
+      });
+
+      // Interactive Stirring & Tapping inside the Mixing Bowl
+      const bowl = document.getElementById('mixing-bowl');
+      let stirring = false;
+      bowl.addEventListener('pointerdown', (e) => {
+        stirring = true;
+        bowl.setPointerCapture(e.pointerId);
+        liquidSim.swirlVel = 0.24;
+      });
+      bowl.addEventListener('pointermove', () => {
+        if (!stirring) return;
+        liquidSim.swirlVel = clamp(liquidSim.swirlVel + 0.04, 0.05, 0.34);
+      });
+      const stopStir = () => { stirring = false; };
+      bowl.addEventListener('pointerup', stopStir);
+      bowl.addEventListener('pointercancel', stopStir);
+      bowl.addEventListener('click', () => {
+        if (state.currentNamed) {
+          playPopSound(520);
+          speakText(`${state.currentNamed.name}! ${state.currentNamed.fact}`);
+        } else {
+          playPopSound(360);
+          speakText('Tap a paint color to drop it in the bowl!');
+        }
+      });
+
+      document.getElementById('btn-speak-color').addEventListener('click', () => {
+        if (state.currentNamed) speakText(`${state.currentNamed.name}. ${state.currentNamed.fact}`);
+        else speakText('Tap any two colors to mix them together!');
+      });
+
+      document.getElementById('btn-undo-drop').addEventListener('click', () => {
+        if (!state.drops.length) return;
+        state.drops.pop();
+        playPopSound(380);
+        updateLabMix(false);
+      });
+
+      document.getElementById('btn-rinse-bowl').addEventListener('click', () => {
+        state.drops = [];
+        playPopSound(620);
+        updateLabMix(false);
+        showToast('Squeaky clean! 🫧');
+      });
+
+      document.getElementById('btn-glitter-toggle').addEventListener('click', (e) => {
+        state.glitterOn = !state.glitterOn;
+        playSparkleChime();
+        e.currentTarget.className = `chunky-btn py-2.5 px-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1 ${
+          state.glitterOn
+            ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white border border-pink-200/60'
+            : 'bg-fuchsia-500/20 hover:bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/40'
+        }`;
+        if (state.drops.length) updateLabMix(false);
+        showToast(state.glitterOn ? '✨ Starlight Glitter Paint ON!' : 'Glitter Paint Off');
+      });
+
+      document.getElementById('btn-surprise-mix').addEventListener('click', () => {
+        const pick = COLOR_BOOK[Math.floor(Math.random() * COLOR_BOOK.length)];
+        state.drops = [...pick.recipe];
+        playSparkleChime();
+        updateLabMix(true, pick.hex);
+      });
+
+      document.getElementById('btn-use-in-coloring').addEventListener('click', () => {
+        if (state.currentMix && state.currentNamed) {
+          state.brushHex = state.currentMix.hex;
+          state.brushName = state.currentNamed.name;
+          document.getElementById('active-brush-label').textContent = `Brush: ${state.brushName}`;
+        }
+        playPopSound(520);
+        switchTab('coloring');
+      });
+
+      document.querySelectorAll('.demo-mix-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.drops = btn.dataset.demo.split(',');
+          playPopSound(500);
+          updateLabMix(true, mixDrops(state.drops).hex);
+        });
+      });
+
+      // Quest Controls
+      document.getElementById('btn-quest-clear').addEventListener('click', () => {
+        state.questDrops = [];
+        state.questWon = false;
+        playPopSound(600);
+        renderQuestView();
+      });
+
+      document.getElementById('btn-quest-hint').addEventListener('click', () => {
+        const target = getCurrentQuestColor();
+        const box = document.getElementById('quest-hint-box');
+        box.textContent = `💡 Hint: ${target.hint}`;
+        box.classList.remove('hidden');
+        speakText(target.hint);
+      });
+
+      const nextQuest = () => {
+        state.questIdx++;
+        state.questDrops = [];
+        state.questWon = false;
+        document.getElementById('quest-hint-box').classList.add('hidden');
+        playPopSound(480);
+        renderQuestView();
+        const t = getCurrentQuestColor();
+        speakText(`Can you mix ${t.name}?`);
+      };
+      document.getElementById('btn-quest-skip').addEventListener('click', nextQuest);
+      document.getElementById('btn-quest-next-win').addEventListener('click', nextQuest);
+
+      // Coloring Controls
+      document.querySelectorAll('.scene-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeScene = btn.dataset.scene;
+          playPopSound(460);
+          renderColoringScene();
+        });
+      });
+      // Magic Wand Quick Nudges
+      document.getElementById('btn-wand-lighter').addEventListener('click', (e) => {
+        const w = PAINT_TUBES.find(t => t.id === 'white');
+        launchFlyingDrop(e.currentTarget, w.hex);
+        addLabDrop(w, 600);
+      });
+      document.getElementById('btn-wand-darker').addEventListener('click', (e) => {
+        const k = PAINT_TUBES.find(t => t.id === 'black');
+        launchFlyingDrop(e.currentTarget, k.hex);
+        addLabDrop(k, 280);
+      });
+      document.getElementById('btn-wand-swirl').addEventListener('click', () => {
+        liquidSim.swirlVel = 0.36;
+        playSparkleChime();
+        triggerPipCelebrate();
+        showToast('🌀 Magic Whirlpool!');
+      });
+
+      // Sticker Book Filters
+      document.querySelectorAll('.sfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stickerFilter = btn.dataset.sfilter;
+          document.querySelectorAll('.sfilter-btn').forEach(b => {
+            const act = b.dataset.sfilter === state.stickerFilter;
+            b.className = `sfilter-btn px-3 py-1 rounded-lg text-xs font-display font-bold ${act ? 'bg-pink-500 text-white' : 'text-[#a6acd4]'}`;
+          });
+          playPopSound(460);
+          renderStickerBook();
+        });
+      });
+
+      // Coloring Undo & Glow Brush Toggle
+      document.getElementById('btn-color-undo').addEventListener('click', () => {
+        const last = state.colorUndoStack.pop();
+        if (!last) { showToast('Nothing to undo yet!'); return; }
+        last.el.setAttribute('fill', last.prevFill);
+        playPopSound(360);
+      });
+      document.getElementById('btn-color-sparkle').addEventListener('click', (e) => {
+        state.colorGlowBrush = !state.colorGlowBrush;
+        e.currentTarget.textContent = state.colorGlowBrush ? '✨ Glow Brush: On' : '✨ Glow Brush: Off';
+        playPopSound(520);
+      });
+
+      document.getElementById('btn-color-clear').addEventListener('click', () => {
+        playPopSound(580);
+        renderColoringScene();
+        showToast('Fresh dark starlight page! 🫧');
+      });
+      document.getElementById('btn-color-save').addEventListener('click', saveColoringPNG);
+
+      // Secret Mystery Activity Wiring
+      document.getElementById('btn-mystery-go-lab').addEventListener('click', () => {
+        playPopSound(480); switchTab('lab');
+      });
+      document.querySelectorAll('.mmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mysteryMode = btn.dataset.mmode;
+          document.querySelectorAll('.mmode-btn').forEach(b => {
+            const act = b.dataset.mmode === state.mysteryMode;
+            b.className = `mmode-btn chunky-btn px-3.5 py-2 rounded-xl text-xs font-display font-bold ${
+              act ? 'bg-pink-500 text-white' : 'bg-[#1d2246] text-[#c7ccef] border border-[#32386b]'
+            }`;
+          });
+          const hint = document.getElementById('mystery-canvas-hint');
+          if (hint) {
+            hint.textContent = state.mysteryMode === 'fireworks'
+              ? '🎆 Tap anywhere in the night sky to launch glowing color fireworks!'
+              : '✨ Drag your finger or mouse to paint glowing rainbow symmetry!';
+          }
+          const c = ensureMysteryCanvasSize();
+          if (c) { const ctx = c.getContext('2d'); ctx.fillStyle = '#090b1a'; ctx.fillRect(0, 0, c.width, c.height); }
+          playPopSound(500);
+        });
+      });
+      document.getElementById('btn-mystery-rainbow').addEventListener('click', () => {
+        state.mysteryRainbow = true;
+        playSparkleChime();
+        renderMysteryColorDots();
+        showToast('🌈 Rainbow Magic Brush ON!');
+      });
+      document.getElementById('btn-mystery-autoshow').addEventListener('click', (e) => {
+        state.mysteryAutoShow = !state.mysteryAutoShow;
+        e.currentTarget.textContent = state.mysteryAutoShow ? '⏸️ Stop Show' : '✨ Auto Show';
+        playPopSound(560);
+      });
+      document.getElementById('btn-mystery-clear').addEventListener('click', () => {
+        const c = ensureMysteryCanvasSize();
+        if (c) { const ctx = c.getContext('2d'); ctx.fillStyle = '#090b1a'; ctx.fillRect(0, 0, c.width, c.height); }
+        fwParticles = [];
+        playPopSound(600);
+      });
+      document.getElementById('btn-mystery-save').addEventListener('click', () => {
+        const c = document.getElementById('mystery-canvas');
+        if (!c) return;
+        c.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = url; a.download = `rainbow-${state.mysteryMode}.png`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Saved your Starlight Art! 🎆');
+          playSparkleChime();
+        });
+      });
+
+      const mc = document.getElementById('mystery-canvas');
+      mc.addEventListener('pointerdown', (e) => {
+        const r = mc.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        if (state.mysteryMode === 'fireworks') {
+          spawnFireworkBurst(x, y);
+        } else {
+          mDrawing = true; mLast = { x, y };
+          mc.setPointerCapture(e.pointerId);
+          drawKaleidoscopeStroke(x, y, x + 1, y + 1);
+          playPopSound(440 + Math.random() * 200);
+        }
+      });
+      mc.addEventListener('pointermove', (e) => {
+        if (!mDrawing || state.mysteryMode !== 'kaleidoscope') return;
+        const r = mc.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        if (mLast) drawKaleidoscopeStroke(mLast.x, mLast.y, x, y);
+        mLast = { x, y };
+      });
+      const stopM = () => { mDrawing = false; mLast = null; };
+      mc.addEventListener('pointerup', stopM);
+      mc.addEventListener('pointercancel', stopM);
+
+      // Dedicated-App Full-Screen Mode (Desktop/Chromebook native fullscreen + iPad Home Screen standalone support)
+      const isStandaloneApp = () => (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      const isIPadOrIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isEmbeddedIframe = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+      let softFullScreen = false;
+
+      function openIPadGuide(embedded) {
+        const modal = document.getElementById('ipad-fs-modal');
+        const desc = document.getElementById('ipad-fs-desc');
+        if (desc && embedded && !isIPadOrIOS()) {
+          desc.textContent = 'This page is inside an embedded frame that blocks browser full screen. Open the GitHub Pages link directly in a new tab (or add it to your iPad Home Screen) for true full-screen mode!';
+        }
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeIPadGuide() {
+        const modal = document.getElementById('ipad-fs-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function syncFullScreenUI() {
+        const nativeFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const active = nativeFS || softFullScreen || isStandaloneApp();
+        document.body.classList.toggle('is-fullscreen', active);
+        const btn = document.getElementById('btn-app-fullscreen');
+        if (btn && isStandaloneApp()) {
+          btn.style.display = 'none';
+          return;
+        }
+        const lbl = document.getElementById('fs-label');
+        const ico = document.getElementById('fs-icon');
+        if (lbl) lbl.textContent = active ? 'Exit Full' : (isIPadOrIOS() ? 'iPad App Mode' : 'Full Screen');
+        if (ico) ico.innerHTML = active ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>' : '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>';
+        setTimeout(() => { if (state.activeTab === 'mystery' && isMysteryUnlocked()) ensureMysteryCanvasSize(); }, 100);
+      }
+
+      function toggleAppFullScreen() {
+        if (isStandaloneApp()) return;
+        const nativeFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const canNativeFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+        if (!nativeFS && !softFullScreen) {
+          const el = document.documentElement;
+          if (canNativeFS && (el.requestFullscreen || el.webkitRequestFullscreen)) {
+            try {
+              const res = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+              if (res && typeof res.then === 'function') {
+                res.then(() => {
+                  playSparkleChime();
+                  showToast('✨ Full-Screen App Mode! Press Esc to exit');
+                }).catch(() => {
+                  softFullScreen = true;
+                  syncFullScreenUI();
+                  openIPadGuide(isEmbeddedIframe());
+                });
+              } else {
+                playSparkleChime();
+              }
+            } catch (e) {
+              softFullScreen = true;
+              syncFullScreenUI();
+              openIPadGuide(isEmbeddedIframe());
+            }
+          } else {
+            softFullScreen = true;
+            syncFullScreenUI();
+            playSparkleChime();
+            openIPadGuide(isEmbeddedIframe());
+          }
+        } else {
+          softFullScreen = false;
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+          syncFullScreenUI();
+          playPopSound(420);
+        }
+      }
+
+      document.getElementById('btn-app-fullscreen').addEventListener('click', toggleAppFullScreen);
+      document.getElementById('btn-close-ipad-modal').addEventListener('click', closeIPadGuide);
+      document.getElementById('btn-got-it-ipad').addEventListener('click', closeIPadGuide);
+      document.getElementById('ipad-fs-modal').addEventListener('click', (e) => { if (e.target.id === 'ipad-fs-modal') closeIPadGuide(); });
+      document.addEventListener('fullscreenchange', syncFullScreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullScreenUI);
+      syncFullScreenUI();
+
+      // iPad Safari Web Audio unlock on first touch
+      window.addEventListener('touchstart', () => {
+        try {
+          const ctx = getAudioCtx();
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      }, { once: true, passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          toggleAppFullScreen();
+        }
+      });
+
+      // Interactive Pip the Starlight Cat Fun Facts & Mixing Dares!
+      const PIP_TIPS = [
+        "Psst! Try mixing Pink and Orange for Sunset Rose! 🌹",
+        "Did you know? Flamingos turn pink from the yummy food they eat! 🦩",
+        "Try mixing Blue and Purple for Galaxy Indigo! 🌌",
+        "Adding White makes any color pastel like cotton candy! ☁️",
+        "Try mixing Green and Teal for Seafoam Dream! 🐚",
+        "You can drag your finger inside the bowl to stir! 🌀",
+        "Fill all 30 stickers to open the secret Mystery Vault! 🎆",
+      ];
+      let pipTipIdx = 0;
+      document.getElementById('pip-mascot-wrap').addEventListener('click', () => {
+        const msg = PIP_TIPS[pipTipIdx % PIP_TIPS.length];
+        pipTipIdx++;
+        document.getElementById('pip-speech').textContent = msg;
+        triggerPipCelebrate();
+        playKittyPurr();
+        speakText(msg.replace(/[🌹🦩🌌☁️🐚🌀🎆]/g, ''));
+      });
+
+      // Rainbow Magic Fill Brush in Coloring Fun
+      document.getElementById('btn-color-rainbow-fill').addEventListener('click', () => {
+        state.brushHex = 'url(#magic-rainbow-grad)';
+        state.brushName = '🌈 Rainbow Magic!';
+        document.getElementById('active-brush-label').textContent = 'Brush: 🌈 Rainbow Magic!';
+        playSparkleChime();
+        renderColoringTray();
+        showToast('🌈 Rainbow Magic Fill ready! Tap any shape!');
+      });
+
+      // Gentle Magic Cursor Stardust Trail
+      let lastDustTime = 0;
+      window.addEventListener('pointermove', (e) => {
+        updatePipEyeTrack(e.clientX, e.clientY);
+        const now = performance.now();
+        if (now - lastDustTime > 45) {
+          lastDustTime = now;
+          spawnCursorDust(e.clientX, e.clientY);
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- iPad / Embedded Full-Screen Guide Modal -->
+  <div id="ipad-fs-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl p-6 border border-indigo-400/35 bg-[#161a36] shadow-2xl text-left">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+          <span>📱</span> Full-Screen App Mode on iPad
+        </h2>
+        <button id="btn-close-ipad-modal" aria-label="Close" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p id="ipad-fs-desc" class="text-sm text-indigo-200/90 mb-4 leading-relaxed">
+        Safari on iPad hides tabs and the address bar best when you save Paint Lab to the Home Screen — it opens just like a real app!
+      </p>
+      <ol class="space-y-2.5 text-sm text-indigo-100 mb-5">
+        <li class="flex items-start gap-2.5 bg-white/5 rounded-2xl p-3 border border-white/10">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
+          <span>Tap the <strong>Share</strong> icon (square with an up arrow) in Safari's top toolbar.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-white/5 rounded-2xl p-3 border border-white/10">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">2</span>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span>
+        </li>
+        <li class="flex items-start gap-2.5 bg-white/5 rounded-2xl p-3 border border-white/10">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">3</span>
+          <span>Launch <strong>Paint Lab</strong> from the Home Screen icon for true, permanent full screen!</span>
+        </li>
+      </ol>
+      <button id="btn-got-it-ipad" class="chunky-btn w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-base border border-emerald-300/40">
+        Got it! ✨
+      </button>
+    </div>
+  </div>
+</body>
+</html>

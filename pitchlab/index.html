@@ -1,0 +1,3710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070b14" />
+  <title>PitchLab Studio v2.0 — Voice Production &amp; Micro-Intonation Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070b14;
+      --bg-rack: #0f172a;
+      --bg-sub: #0b1222;
+      --border-slate: #1e293b;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rack-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 18, 34, 0.98) 100%);
+      border: 1px solid #1e293b;
+      box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(148, 163, 184, 0.08);
+    }
+
+    .rack-sub {
+      background: #080e1c;
+      border: 1px solid #1e293b;
+    }
+
+    .rack-btn {
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, color 0.12s ease;
+      user-select: none;
+    }
+    .rack-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .rack-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Studio 2-Octave Playable Piano Strip */
+    .piano-strip {
+      position: relative;
+      display: flex;
+      height: 112px;
+      user-select: none;
+      touch-action: none;
+    }
+    .piano-white {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 85%, #94a3b8 100%);
+      border: 1px solid #0f172a;
+      border-radius: 0 0 6px 6px;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.08s ease, box-shadow 0.08s ease;
+    }
+    .piano-white:hover {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 85%, #cbd5e1 100%);
+    }
+    .piano-white.is-active {
+      background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%);
+      color: #04131a;
+      box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .piano-white.is-hit {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%) !important;
+      color: #022c22 !important;
+    }
+    .piano-white.is-miss {
+      background: linear-gradient(180deg, #fb7185 0%, #f43f5e 100%) !important;
+      color: #ffffff !important;
+    }
+    .piano-white.is-target-reveal {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%) !important;
+      color: #1c1002 !important;
+    }
+    .piano-white.is-out-of-pool {
+      opacity: 0.42;
+    }
+
+    .piano-black {
+      position: absolute;
+      top: 0;
+      width: 4.5%;
+      height: 62%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: linear-gradient(180deg, #1e293b 0%, #090d18 85%, #020617 100%);
+      border: 1px solid #334155;
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      transition: background 0.08s ease;
+    }
+    .piano-black:hover {
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+    .piano-black.is-active {
+      background: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
+      color: #04131a;
+    }
+    .piano-black.is-hit {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+    }
+    .piano-black.is-miss {
+      background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%) !important;
+      color: #ffffff !important;
+    }
+    .piano-black.is-target-reveal {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+      color: #1c1002 !important;
+    }
+    .piano-black.is-out-of-pool {
+      opacity: 0.42;
+    }
+
+    /* Confusion Matrix */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 26px repeat(12, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .cm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      border: 1px solid rgba(30, 41, 59, 0.7);
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .cm-cell[data-clickable="1"] {
+      cursor: pointer;
+    }
+    .cm-cell[data-clickable="1"]:hover {
+      transform: scale(1.16);
+      border-color: #f8fafc;
+      z-index: 5;
+    }
+
+    /* Custom compact range slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #06b6d4;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
+    <!-- =================================================================== -->
+    <!-- TOP STUDIO HEADER BAR                                               -->
+    <!-- =================================================================== -->
+    <header class="rack-card rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500/25 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center font-mono-tech font-bold text-cyan-300 text-sm shrink-0">
+          A4
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100 leading-none">
+              PitchLab Studio
+            </h1>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-mono-tech text-[10px] font-semibold">
+              v2.0
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">
+            Voice Production, Micro-Intonation &amp; Ear Training Workstation
+          </p>
+        </div>
+      </div>
+
+      <!-- 6 Focused Workspace Modes -->
+      <nav class="flex items-center gap-1 bg-[#080e1c] p-1 rounded-lg border border-slate-800 flex-wrap" aria-label="Workspace Modes">
+        <button data-mode="functional" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40">
+          Functional
+        </button>
+        <button data-mode="cold" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-400 border border-transparent hover:text-slate-200">
+          Cold Chromatic
+        </button>
+        <button data-mode="interval" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-400 border border-transparent hover:text-slate-200">
+          Interval Pair
+        </button>
+        <button data-mode="sing" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-400 border border-transparent hover:text-slate-200">
+          Sing Pitch
+        </button>
+        <button data-mode="detune" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-400 border border-transparent hover:text-slate-200">
+          Micro-Intonation
+        </button>
+        <button data-mode="sandbox" class="mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-400 border border-transparent hover:text-slate-200">
+          Sandbox
+        </button>
+      </nav>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-midi-toggle" type="button" title="Connect Opt-In Web MIDI Input" class="rack-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
+          <span>🎹</span>
+          <span id="midi-status-label">MIDI</span>
+        </button>
+        <button id="btn-export-json" type="button" title="Export Session Stats &amp; Confusion Matrix JSON" class="rack-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
+          Export JSON
+        </button>
+        <button id="btn-reset-stats" type="button" title="Reset Session Stats &amp; Confusion Matrix" class="rack-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/40 text-xs font-medium">
+          Reset Stats
+        </button>
+        <button id="btn-fullscreen" type="button" title="Toggle Full-Screen Studio" class="rack-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
+          <span id="fs-label">Full Screen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SYNTH, TUNING, REFERENCE & CURRICULUM RACK BAR                      -->
+    <!-- =================================================================== -->
+    <section class="rack-card rounded-xl px-3.5 py-2.5 space-y-2">
+      <!-- Row 1: Synth Timbre, Tuning, Room, Key, Anchor & Drone -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Timbre -->
+          <label class="flex items-center gap-1.5 text-slate-400">
+            <span class="font-semibold uppercase tracking-wider text-[10px]">Timbre</span>
+            <select id="sel-timbre" class="bg-[#080e1c] text-slate-100 border border-slate-700 rounded-md px-2 py-1 text-xs font-medium focus:outline-none focus:border-cyan-500">
+              <option value="piano">Grand Piano</option>
+              <option value="marimba">Marimba</option>
+              <option value="strings">Strings</option>
+              <option value="flute">Flute</option>
+              <option value="guitar">Nylon Guitar</option>
+              <option value="sine">Pure Sine</option>
+              <option value="random">Randomize Timbre</option>
+            </select>
+          </label>
+
+          <!-- Tuning -->
+          <div class="flex items-center gap-0.5 bg-[#080e1c] p-0.5 rounded-md border border-slate-800" title="Intonation Tuning System">
+            <button data-tuning="12-TET" class="tuning-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech font-semibold bg-cyan-500/20 text-cyan-200">12-TET</button>
+            <button data-tuning="JI-5Limit" class="tuning-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech font-semibold text-slate-400">JI 5-Limit</button>
+          </div>
+
+          <!-- Room Space -->
+          <label class="flex items-center gap-1.5 text-slate-400">
+            <span class="font-semibold uppercase tracking-wider text-[10px]">Room</span>
+            <select id="sel-room" class="bg-[#080e1c] text-slate-100 border border-slate-700 rounded-md px-2 py-1 text-xs font-medium focus:outline-none focus:border-cyan-500">
+              <option value="dry">Dry</option>
+              <option value="studio" selected>Studio (0.65s)</option>
+              <option value="hall">Concert Hall (1.5s)</option>
+            </select>
+          </label>
+
+          <!-- Key & Auto-Rotate (Functional / Sandbox) -->
+          <div id="ctrl-key-group" class="flex items-center gap-1.5">
+            <label class="flex items-center gap-1 text-slate-400">
+              <span class="font-semibold uppercase tracking-wider text-[10px]">Key</span>
+              <select id="sel-key" class="bg-[#080e1c] text-amber-300 font-mono-tech border border-slate-700 rounded-md px-2 py-1 text-xs font-bold focus:outline-none focus:border-amber-500"></select>
+            </label>
+            <select id="sel-key-rotate" title="Auto-Rotate Key" class="bg-[#080e1c] text-slate-300 border border-slate-700 rounded-md px-1.5 py-1 text-[11px] focus:outline-none focus:border-cyan-500">
+              <option value="0">Key Lock</option>
+              <option value="5">Rotate / 5</option>
+              <option value="10">Rotate / 10</option>
+            </select>
+          </div>
+
+          <!-- Anchor Style (Functional) -->
+          <div id="ctrl-anchor-group" class="flex items-center gap-1.5">
+            <label class="flex items-center gap-1 text-slate-400">
+              <span class="font-semibold uppercase tracking-wider text-[10px]">Anchor</span>
+              <select id="sel-anchor" class="bg-[#080e1c] text-slate-100 border border-slate-700 rounded-md px-2 py-1 text-xs focus:outline-none focus:border-cyan-500">
+                <option value="cadence">I–IV–V–I Cadence</option>
+                <option value="pulse">1–5–1 Pulse</option>
+                <option value="drone">Drone Only</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <button id="btn-play-anchor" type="button" title="Play Anchor Cadence (C)" class="rack-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium">
+              Cadence <span class="font-mono-tech text-slate-400">[C]</span>
+            </button>
+          </div>
+
+          <!-- Tonic Drone Control -->
+          <div id="ctrl-drone-group" class="flex items-center gap-1.5 bg-[#080e1c] px-2 py-1 rounded-md border border-slate-800">
+            <button id="btn-drone-toggle" type="button" title="Toggle Tonic Drone (Shift+D)" class="rack-btn text-[11px] font-semibold text-slate-300 flex items-center gap-1">
+              <span id="drone-dot" class="w-2 h-2 rounded-full bg-slate-600 inline-block"></span>
+              <span>Drone</span>
+              <span class="font-mono-tech text-slate-500">[⇧D]</span>
+            </button>
+            <input id="slider-drone-vol" type="range" min="0" max="100" value="38" class="studio-slider w-16" aria-label="Tonic Drone Volume" />
+          </div>
+        </div>
+
+        <!-- Right Controls: Octave Span, Spelling, Blind, Echo Wash, Auto-Resolve, Adaptive -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="sel-octave-span" title="Octave Span" class="bg-[#080e1c] text-slate-200 border border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono-tech">
+            <option value="1">1 Oct (C4–B4)</option>
+            <option value="2" selected>2 Oct (C3–B4)</option>
+            <option value="3">3 Oct (C3–B5)</option>
+            <option value="4">Wide (C2–C6)</option>
+          </select>
+
+          <button id="btn-spelling" type="button" class="rack-btn px-2 py-1 rounded-md bg-[#080e1c] border border-slate-700 text-slate-200 font-mono-tech text-[11px]">
+            # Sharps
+          </button>
+
+          <button id="btn-label-mode" type="button" class="rack-btn px-2 py-1 rounded-md bg-[#080e1c] border border-slate-700 text-slate-200 text-[11px] font-medium">
+            Labels: Both
+          </button>
+
+          <button id="btn-blind-toggle" type="button" class="rack-btn px-2 py-1 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium">
+            Blind: ON
+          </button>
+
+          <button id="btn-resolve-toggle" type="button" class="rack-btn px-2 py-1 rounded-md bg-[#080e1c] border border-slate-700 text-slate-400 text-[11px] font-medium">
+            Auto-Resolve: OFF
+          </button>
+
+          <button id="btn-echowash-toggle" type="button" class="hidden rack-btn px-2 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-medium">
+            Echo Wash: ON
+          </button>
+
+          <button id="btn-adaptive-toggle" type="button" class="rack-btn px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-[11px] font-medium">
+            Adaptive: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Curriculum Presets + Custom 12-Tone Mask (Hidden in Sandbox) -->
+      <div id="curriculum-row" class="pt-2 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Pool</span>
+          <button data-preset="triad" class="preset-btn rack-btn px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 text-[11px]">1–3–5 Triad</button>
+          <button data-preset="pentatonic" class="preset-btn rack-btn px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 text-[11px]">Maj Pent (5)</button>
+          <button data-preset="major" class="preset-btn rack-btn px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 text-[11px]">Diatonic Maj (7)</button>
+          <button data-preset="minor" class="preset-btn rack-btn px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 text-[11px]">Nat Minor (7)</button>
+          <button data-preset="chromatic" class="preset-btn rack-btn px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 text-[11px]">12-Tone Chromatic</button>
+        </div>
+        <div id="custom-pool-pills" class="flex items-center gap-1 flex-wrap"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN 2-COLUMN WORKSPACE GRID                                        -->
+    <!-- =================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+      <!-- LEFT 8 COLS: ACTIVE DRILL STAGE, GRAND STAFF & RESPONSE DECK -->
+      <main class="lg:col-span-8 space-y-2.5">
+        <!-- Session Telemetry Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="rack-card rounded-lg px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Streak</span>
+            <span id="stat-streak" class="font-mono-tech text-base font-bold text-amber-300">0</span>
+          </div>
+          <div class="rack-card rounded-lg px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Accuracy</span>
+            <span id="stat-accuracy" class="font-mono-tech text-base font-bold text-emerald-300">—</span>
+          </div>
+          <div class="rack-card rounded-lg px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Trials</span>
+            <span id="stat-trials" class="font-mono-tech text-base font-bold text-cyan-300">0</span>
+          </div>
+          <div class="rack-card rounded-lg px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Median RT</span>
+            <span id="stat-rt" class="font-mono-tech text-base font-bold text-slate-200">—</span>
+          </div>
+        </div>
+
+        <!-- Active Stimulus & Grand Staff Card -->
+        <div class="rack-card rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="mode-badge" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-mono-tech text-[11px] font-semibold">
+                FUNCTIONAL • KEY OF C
+              </span>
+              <span id="active-timbre-pill" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono-tech text-[11px]">
+                Grand Piano • 12-TET
+              </span>
+              <!-- Interval Direction Filter (only shown in Interval mode) -->
+              <div id="interval-dir-group" class="hidden flex items-center gap-0.5 bg-[#080e1c] p-0.5 rounded-md border border-slate-800">
+                <button data-idir="asc" class="idir-btn rack-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/20 text-cyan-200">Asc</button>
+                <button data-idir="desc" class="idir-btn rack-btn px-2 py-0.5 rounded text-[11px] font-semibold text-slate-400">Desc</button>
+                <button data-idir="both" class="idir-btn rack-btn px-2 py-0.5 rounded text-[11px] font-semibold text-slate-400">Both</button>
+              </div>
+              <!-- Sandbox Octave Shift (only shown in Sandbox mode) -->
+              <div id="sandbox-oct-group" class="hidden flex items-center gap-1 bg-[#080e1c] p-0.5 rounded-md border border-slate-800">
+                <span class="text-[10px] font-mono-tech text-slate-400 px-1.5">OCT</span>
+                <button data-soct="-1" class="soct-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech text-slate-400">-1</button>
+                <button data-soct="0" class="soct-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech bg-cyan-500/20 text-cyan-200">0</button>
+                <button data-soct="1" class="soct-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech text-slate-400">+1</button>
+              </div>
+              <!-- Sing Pitch Mode Controls -->
+              <div id="sing-ctrl-group" class="hidden flex items-center gap-1.5 flex-wrap">
+                <button id="btn-mic-toggle" type="button" class="rack-btn px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5">
+                  <span id="mic-dot" class="w-2 h-2 rounded-full bg-slate-600 inline-block"></span>
+                  <span id="mic-btn-label">Mic: OFF</span>
+                </button>
+                <select id="sel-sing-prompt" title="Sing Prompt Mode" class="bg-[#080e1c] text-slate-200 border border-slate-700 rounded-md px-2 py-1 text-[11px]">
+                  <option value="read">Read &amp; Sing</option>
+                  <option value="hear">Hear &amp; Match (Blind)</option>
+                </select>
+                <select id="sel-sing-tol" title="Intonation Precision Tier" class="bg-[#080e1c] text-emerald-300 font-mono-tech border border-slate-700 rounded-md px-2 py-1 text-[11px]">
+                  <option value="35">±35¢ Relaxed</option>
+                  <option value="20" selected>±20¢ Studio</option>
+                  <option value="12">±12¢ Pro</option>
+                </select>
+                <button id="btn-sing-octflex" type="button" class="rack-btn px-2 py-1 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium">
+                  Octave Flex: ON
+                </button>
+                <button id="btn-sing-slider-toggle" type="button" class="rack-btn px-2 py-1 rounded-md bg-[#080e1c] border border-slate-700 text-slate-300 text-[11px] font-medium">
+                  Test Slider
+                </button>
+              </div>
+              <!-- Micro-Intonation Mode Controls -->
+              <div id="detune-ctrl-group" class="hidden flex items-center gap-1.5 flex-wrap">
+                <select id="sel-detune-ctx" title="Reference Context" class="bg-[#080e1c] text-slate-200 border border-slate-700 rounded-md px-2 py-1 text-[11px]">
+                  <option value="sequential">Context: Sequential</option>
+                  <option value="dyad">Context: Harmonic Dyad</option>
+                  <option value="drone">Context: Tonic Drone</option>
+                </select>
+                <select id="sel-detune-tier" title="Detune Difficulty Tier" class="bg-[#080e1c] text-amber-300 font-mono-tech border border-slate-700 rounded-md px-2 py-1 text-[11px]">
+                  <option value="25">±25¢ Starter</option>
+                  <option value="15" selected>±15¢ Studio</option>
+                  <option value="8">±8¢ Mastering</option>
+                  <option value="5">±5¢ Micro</option>
+                  <option value="adaptive">Adaptive (25→4¢)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Drill Transport Buttons -->
+            <div id="drill-transport" class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-replay" type="button" class="rack-btn px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-semibold text-xs flex items-center gap-1.5">
+                <span>▶ Replay</span>
+                <span class="font-mono-tech text-[10px] opacity-80">[Space]</span>
+              </button>
+              <button id="btn-ab-compare" type="button" disabled class="rack-btn px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-semibold text-xs flex items-center gap-1.5">
+                <span>A/B Compare</span>
+                <span class="font-mono-tech text-[10px] opacity-80">[R]</span>
+              </button>
+              <button id="btn-next" type="button" class="rack-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-xs flex items-center gap-1.5">
+                <span>Next</span>
+                <span class="font-mono-tech text-[10px] text-slate-400">[Enter]</span>
+              </button>
+              <button id="btn-autoadv" type="button" class="rack-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-700 text-[11px] font-medium">
+                Auto-Next: OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Center Readout + Live Grand Staff SVG -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-7 rack-sub rounded-lg p-3.5 min-h-[126px] flex flex-col justify-between">
+              <div>
+                <div id="prompt-status" class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400">
+                  READY • PRESS SPACE OR NEXT TO BEGIN
+                </div>
+                <div id="prompt-headline" class="text-xl sm:text-2xl font-bold text-slate-100 mt-1 tracking-tight">
+                  Press <span class="text-cyan-300 font-mono-tech">Next</span> or <span class="text-cyan-300 font-mono-tech">Space</span> to start
+                </div>
+              </div>
+              <div id="prompt-detail" class="text-xs font-mono-tech text-slate-400 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>Keys: A–K chromatic • 1–7 degrees</span>
+              </div>
+            </div>
+
+            <!-- Live Grand Staff SVG (Treble + Bass Clef) -->
+            <div class="md:col-span-5 rack-sub rounded-lg p-2 flex items-center justify-center min-h-[126px]">
+              <div id="grand-staff-wrap" class="w-full flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Live ±50¢ Studio Needle & Strobe Meter (Shown in Sing Pitch & Micro-Intonation) -->
+          <div id="cent-meter-panel" class="hidden rack-sub rounded-lg p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech">
+              <div class="flex items-center gap-2">
+                <span id="meter-title" class="text-slate-300 font-semibold uppercase tracking-wider">LIVE PITCH METER (±50¢)</span>
+                <span id="headset-notice" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px]">🎧 Headphones recommended with Drone + Mic</span>
+              </div>
+              <span id="meter-telemetry" class="text-cyan-300">— Hz • 0.0¢ • —</span>
+            </div>
+            <div class="relative w-full">
+              <svg id="cent-meter-svg" viewBox="0 0 600 68" class="w-full h-[68px] block select-none" role="img" aria-label="Studio Cent Deviation Meter">
+                <rect x="10" y="14" width="580" height="28" rx="6" fill="#060a14" stroke="#1e293b" stroke-width="1.2"/>
+                <rect id="meter-tol-band" x="184" y="15" width="232" height="26" rx="4" fill="rgba(16,185,129,0.16)" stroke="rgba(16,185,129,0.45)" stroke-width="1"/>
+                <!-- Tick marks -->
+                <line x1="10" y1="42" x2="10" y2="49" stroke="#64748b" stroke-width="1.2"/>
+                <line x1="155" y1="42" x2="155" y2="48" stroke="#475569" stroke-width="1"/>
+                <line x1="300" y1="10" x2="300" y2="50" stroke="#34d399" stroke-width="1.8"/>
+                <line x1="445" y1="42" x2="445" y2="48" stroke="#475569" stroke-width="1"/>
+                <line x1="590" y1="42" x2="590" y2="49" stroke="#64748b" stroke-width="1.2"/>
+                <text x="12" y="61" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">-50¢ FLAT</text>
+                <text x="155" y="61" fill="#64748b" font-size="9.5" text-anchor="middle" font-family="JetBrains Mono, monospace">-25¢</text>
+                <text x="300" y="61" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">0¢</text>
+                <text x="445" y="61" fill="#64748b" font-size="9.5" text-anchor="middle" font-family="JetBrains Mono, monospace">+25¢</text>
+                <text x="588" y="61" fill="#94a3b8" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">+50¢ SHARP</text>
+                <!-- Needle / Target Marker -->
+                <g id="meter-needle" opacity="0.25" transform="translate(300, 0)">
+                  <polygon points="-6,9 6,9 0,18" fill="#22d3ee"/>
+                  <line x1="0" y1="14" x2="0" y2="42" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="28" r="4.5" fill="#22d3ee"/>
+                </g>
+              </svg>
+            </div>
+            <!-- Hold-to-Lock Progress Bar (Sing Pitch) -->
+            <div id="sing-hold-wrap" class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400">
+                <span>HOLD IN-TUNE TO LOCK (400 ms)</span>
+                <span id="sing-hold-pct">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                <div id="sing-hold-bar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 0%;"></div>
+              </div>
+            </div>
+            <!-- No-Mic Quiet-Room Practice Slider -->
+            <div id="sing-slider-wrap" class="hidden pt-1 border-t border-slate-800 flex items-center gap-3">
+              <span class="text-[10px] font-mono-tech text-amber-300 uppercase shrink-0">Test Slider</span>
+              <input id="sing-practice-slider" type="range" min="-60" max="60" step="1" value="0" class="studio-slider flex-1" aria-label="Vocal Pitch Practice Slider" />
+              <span id="sing-slider-val" class="text-[11px] font-mono-tech text-slate-200 w-12 text-right">0¢</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUAL STUDIO ANSWER DECK -->
+        <div class="rack-card rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="deck-title" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              12-Pitch-Class Pad
+            </span>
+            <span id="deck-hint" class="text-[11px] font-mono-tech text-slate-500">
+              A=C W=C# S=D E=D# D=E F=F T=F# G=G Y=G# H=A U=A# J=B
+            </span>
+          </div>
+
+          <!-- 12-Pitch-Class Pad (Functional / Cold / Sandbox) -->
+          <div id="pitch-pad-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+
+          <!-- 12-Interval Grid (Interval Pair Mode Only) -->
+          <div id="interval-pad-grid" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+
+          <!-- 3-State Micro-Intonation Deck (Detune Mode Only) -->
+          <div id="detune-pad-grid" class="hidden grid grid-cols-3 gap-2">
+            <button data-detune-ans="flat" type="button" class="detune-ans-btn rack-btn py-4 px-3 rounded-xl bg-[#0b1326] hover:bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1">
+              <span class="text-base font-bold text-cyan-300">← Flat</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">Lower Pitch • [←] or [1]</span>
+            </button>
+            <button data-detune-ans="intune" type="button" class="detune-ans-btn rack-btn py-4 px-3 rounded-xl bg-[#0b1326] hover:bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1">
+              <span class="text-base font-bold text-emerald-300">↓ In-Tune</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">Pure 0¢ • [↓] or [2]</span>
+            </button>
+            <button data-detune-ans="sharp" type="button" class="detune-ans-btn rack-btn py-4 px-3 rounded-xl bg-[#0b1326] hover:bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1">
+              <span class="text-base font-bold text-amber-300">→ Sharp</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">Higher Pitch • [→] or [3]</span>
+            </button>
+          </div>
+
+          <!-- Compact 2-Octave Playable Piano Strip -->
+          <div class="pt-1">
+            <div id="piano-strip" class="piano-strip rounded-lg overflow-hidden border border-slate-800 bg-[#050811]"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT 4 COLS: 12×12 CONFUSION MATRIX & WEAK-SPOT TELEMETRY -->
+      <aside class="lg:col-span-4 space-y-2.5">
+        <!-- 12×12 Confusion Matrix Card -->
+        <div class="rack-card rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">12×12 Confusion Matrix</h2>
+              <p class="text-[10px] text-slate-400">Rows = Target • Cols = Guessed • Click miss to audition</p>
+            </div>
+            <span id="cm-hover-readout" class="font-mono-tech text-[10px] text-cyan-300 text-right min-w-[110px]">
+              Hover any cell
+            </span>
+          </div>
+          <div id="confusion-matrix" class="cm-grid"></div>
+        </div>
+
+        <!-- Top 3 Weakest Notes & Per-Note Breakdown -->
+        <div class="rack-card rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Weak-Spot Telemetry</h2>
+            <span id="adaptive-badge" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+              WEIGHTED
+            </span>
+          </div>
+
+          <div id="weakest-top3" class="grid grid-cols-3 gap-1.5"></div>
+
+          <div id="per-note-bars" class="space-y-1 max-h-[212px] overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Compact Studio Toast -->
+  <div id="studio-toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg bg-slate-900 border border-cyan-500/50 text-slate-100 text-xs font-mono-tech shadow-2xl pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. CONSTANTS, SPELLING, TUNING & CURRICULUM DEFINITIONS
+      // =====================================================================
+      const STORAGE_KEY = 'pitchlab_studio_v2_state';
+      const LEGACY_V1_KEY = 'pitchlab_studio_v1_state';
+      const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const FLAT_NAMES  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+      const DEGREE_LABELS = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7'];
+      const JI_5LIMIT_CENTS = [0, 11.73, 3.91, 15.64, -13.69, -1.96, -17.49, 1.96, 13.69, -15.64, -3.91, -11.73];
+      const DIATONIC_OFFSETS = [0, 2, 4, 5, 7, 9, 11];
+      const TIMBRE_LIST = ['piano', 'marimba', 'strings', 'flute', 'guitar', 'sine'];
+      const TIMBRE_NAMES = {
+        piano: 'Grand Piano',
+        marimba: 'Marimba',
+        strings: 'Strings',
+        flute: 'Flute',
+        guitar: 'Nylon Guitar',
+        sine: 'Pure Sine',
+        random: 'Random Timbre'
+      };
+      const ROOM_CFG = {
+        dry: { name: 'Dry', send: 0.0, irSec: 0.1, decay: 4.0 },
+        studio: { name: 'Studio', send: 0.16, irSec: 0.65, decay: 3.1 },
+        hall: { name: 'Hall', send: 0.28, irSec: 1.50, decay: 2.3 }
+      };
+      const OCTAVE_SPANS = {
+        1: { min: 60, max: 71, label: 'C4–B4' },
+        2: { min: 48, max: 71, label: 'C3–B4' },
+        3: { min: 48, max: 83, label: 'C3–B5' },
+        4: { min: 36, max: 84, label: 'C2–C6' }
+      };
+      const PRESETS = {
+        triad: [0, 4, 7],
+        pentatonic: [0, 2, 4, 7, 9],
+        major: [0, 2, 4, 5, 7, 9, 11],
+        minor: [0, 2, 3, 5, 7, 8, 10],
+        chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      };
+      const INTERVALS = [
+        { semi: 1, short: 'm2', name: 'Minor 2nd' },
+        { semi: 2, short: 'M2', name: 'Major 2nd' },
+        { semi: 3, short: 'm3', name: 'Minor 3rd' },
+        { semi: 4, short: 'M3', name: 'Major 3rd' },
+        { semi: 5, short: 'P4', name: 'Perfect 4th' },
+        { semi: 6, short: 'TT', name: 'Tritone' },
+        { semi: 7, short: 'P5', name: 'Perfect 5th' },
+        { semi: 8, short: 'm6', name: 'Minor 6th' },
+        { semi: 9, short: 'M6', name: 'Major 6th' },
+        { semi: 10, short: 'm7', name: 'Minor 7th' },
+        { semi: 11, short: 'M7', name: 'Major 7th' },
+        { semi: 12, short: 'P8', name: 'Octave' }
+      ];
+
+      function pcName(pc, useFlats = state.useFlats) {
+        const idx = ((pc % 12) + 12) % 12;
+        return useFlats ? FLAT_NAMES[idx] : SHARP_NAMES[idx];
+      }
+
+      function midiName(midi, useFlats = state.useFlats) {
+        const oct = Math.floor(midi / 12) - 1;
+        return `${pcName(midi % 12, useFlats)}${oct}`;
+      }
+
+      function pcToDegreeLabel(pc, rootPc = state.rootPc) {
+        const rel = ((pc - rootPc) % 12 + 12) % 12;
+        return DEGREE_LABELS[rel];
+      }
+
+      function degreeToPc(degreeOffset, rootPc = state.rootPc) {
+        return ((rootPc + degreeOffset) % 12 + 12) % 12;
+      }
+
+      function midiToFreq(midi, rootPc = state.rootPc, tuningMode = state.tuningMode) {
+        const etFreq = 440 * Math.pow(2, (midi - 69) / 12);
+        if (tuningMode !== 'JI-5Limit') return etFreq;
+        const rel = (((midi % 12) + 12) % 12 - ((rootPc % 12) + 12) % 12 + 12) % 12;
+        const cents = JI_5LIMIT_CENTS[rel] || 0;
+        return etFreq * Math.pow(2, cents / 1200);
+      }
+
+      function getCentOffsetFrom12TET(midi, rootPc = state.rootPc, tuningMode = state.tuningMode) {
+        if (tuningMode !== 'JI-5Limit') return 0;
+        const rel = (((midi % 12) + 12) % 12 - ((rootPc % 12) + 12) % 12 + 12) % 12;
+        return JI_5LIMIT_CENTS[rel] || 0;
+      }
+
+      // =====================================================================
+      // 2. APPLICATION STATE & PERSISTENCE
+      // =====================================================================
+      function createEmptyMatrix() {
+        return Array.from({ length: 12 }, () => Array(12).fill(0));
+      }
+      function createEmptyNoteStats() {
+        return Array.from({ length: 12 }, () => ({ hits: 0, trials: 0, rts: [] }));
+      }
+      function createEmptyIntervalStats() {
+        const obj = {};
+        for (let s = 1; s <= 12; s++) obj[s] = { hits: 0, trials: 0, rts: [] };
+        return obj;
+      }
+      function createEmptyDetuneStats() {
+        return { hits: 0, trials: 0, adaptiveCents: 25, consecutiveHits: 0 };
+      }
+      function detunedFreq(baseFreq, cents) {
+        return baseFreq * Math.pow(2, cents / 1200);
+      }
+
+      const state = {
+        mode: 'functional', // 'functional' | 'cold' | 'interval' | 'sing' | 'detune' | 'sandbox'
+        timbreMode: 'piano', // 'piano'|'marimba'|'strings'|'flute'|'guitar'|'sine'|'random'
+        currentTrialTimbre: 'piano',
+        tuningMode: '12-TET', // '12-TET' | 'JI-5Limit'
+        room: 'studio', // 'dry' | 'studio' | 'hall'
+        rootPc: 0, // 0..11
+        keyRotateEvery: 0, // 0 | 5 | 10
+        anchorStyle: 'cadence', // 'cadence' | 'pulse' | 'drone' | 'none'
+        droneVol: 0.38,
+        octaveSpan: 2, // 1 | 2 | 3 | 4
+        useFlats: false,
+        labelMode: 'both', // 'pitch' | 'degree' | 'both'
+        blindMode: true,
+        autoResolve: false,
+        echoWash: true,
+        adaptive: true,
+        autoAdvance: false,
+        intervalDir: 'asc', // 'asc' | 'desc' | 'both'
+        sandboxOctShift: 0, // -1 | 0 | +1
+        activePreset: 'major',
+        poolMask: [0, 2, 4, 5, 7, 9, 11], // relative offsets in functional, absolute pcs in cold
+        intervalMask: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+
+        // Session Stats
+        streak: 0,
+        bestStreak: 0,
+        totalTrials: 0,
+        totalHits: 0,
+        allRts: [],
+        confusion: createEmptyMatrix(),
+        noteStats: createEmptyNoteStats(),
+        intervalStats: createEmptyIntervalStats(),
+        detuneStats: createEmptyDetuneStats(),
+
+        // Mode 5 (Sing Pitch) Settings
+        singPromptMode: 'read', // 'read' | 'hear'
+        singToleranceCents: 20, // 35 | 20 | 12
+        singOctaveFlex: true,
+        singSliderActive: false,
+
+        // Mode 6 (Micro-Intonation) Settings
+        detuneContext: 'sequential', // 'sequential' | 'dyad' | 'drone'
+        detuneTier: '15', // '25' | '15' | '8' | '5' | 'adaptive'
+        detuneTrial: null, // { baseMidi, baseFreq, cents, answer: 'flat'|'intune'|'sharp', dyadRootMidi }
+
+        // Active Drill State
+        awaitingAnswer: false,
+        stimulusReady: false,
+        pendingKeyRotate: false,
+        trialStartMs: 0,
+        targetMidi: null,
+        targetPc: null,
+        lastTargetPair: null, // { pc, midi }
+        intervalPair: null, // { n1, n2, semi, dir }
+        lastAnswered: null, // { guessPc, guessMidi, targetPc, targetMidi, correct }
+        lastMissDelta: null, // signed semitones (guessMidi - targetMidi)
+        lastSandboxMidi: 60,
+        midiConnected: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_V1_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (!s || typeof s !== 'object') return;
+          if (['functional', 'cold', 'interval', 'sing', 'detune', 'sandbox'].includes(s.mode)) state.mode = s.mode;
+          if (s.timbreMode && (TIMBRE_LIST.includes(s.timbreMode) || s.timbreMode === 'random')) state.timbreMode = s.timbreMode;
+          if (['12-TET', 'JI-5Limit'].includes(s.tuningMode)) state.tuningMode = s.tuningMode;
+          if (s.room && ROOM_CFG[s.room]) state.room = s.room;
+          if (typeof s.rootPc === 'number' && s.rootPc >= 0 && s.rootPc < 12) state.rootPc = s.rootPc;
+          if ([0, 5, 10].includes(s.keyRotateEvery)) state.keyRotateEvery = s.keyRotateEvery;
+          if (['cadence', 'pulse', 'drone', 'none'].includes(s.anchorStyle)) state.anchorStyle = s.anchorStyle;
+          if (typeof s.droneVol === 'number') state.droneVol = Math.max(0, Math.min(1, s.droneVol));
+          if ([1, 2, 3, 4].includes(s.octaveSpan)) state.octaveSpan = s.octaveSpan;
+          if (typeof s.useFlats === 'boolean') state.useFlats = s.useFlats;
+          if (['pitch', 'degree', 'both'].includes(s.labelMode)) state.labelMode = s.labelMode;
+          if (typeof s.blindMode === 'boolean') state.blindMode = s.blindMode;
+          if (typeof s.autoResolve === 'boolean') state.autoResolve = s.autoResolve;
+          if (typeof s.echoWash === 'boolean') state.echoWash = s.echoWash;
+          if (typeof s.adaptive === 'boolean') state.adaptive = s.adaptive;
+          if (typeof s.autoAdvance === 'boolean') state.autoAdvance = s.autoAdvance;
+          if (['asc', 'desc', 'both'].includes(s.intervalDir)) state.intervalDir = s.intervalDir;
+          if (typeof s.activePreset === 'string') state.activePreset = s.activePreset;
+          if (Array.isArray(s.poolMask) && s.poolMask.length >= 2) {
+            state.poolMask = s.poolMask.filter((n) => Number.isInteger(n) && n >= 0 && n < 12);
+          }
+          if (Array.isArray(s.intervalMask) && s.intervalMask.length >= 2) {
+            state.intervalMask = s.intervalMask.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12);
+          }
+          if (typeof s.streak === 'number') state.streak = s.streak;
+          if (typeof s.bestStreak === 'number') state.bestStreak = s.bestStreak;
+          if (typeof s.totalTrials === 'number') state.totalTrials = s.totalTrials;
+          if (typeof s.totalHits === 'number') state.totalHits = s.totalHits;
+          if (Array.isArray(s.allRts)) state.allRts = s.allRts.slice(-500);
+          if (Array.isArray(s.confusion) && s.confusion.length === 12) {
+            state.confusion = s.confusion.map((row) =>
+              Array.isArray(row) && row.length === 12 ? row.map((v) => Number(v) || 0) : Array(12).fill(0)
+            );
+          }
+          if (Array.isArray(s.noteStats) && s.noteStats.length === 12) {
+            state.noteStats = s.noteStats.map((ns) => ({
+              hits: Number(ns?.hits) || 0,
+              trials: Number(ns?.trials) || 0,
+              rts: Array.isArray(ns?.rts) ? ns.rts.slice(-80) : []
+            }));
+          }
+          if (s.intervalStats && typeof s.intervalStats === 'object') {
+            const ivs = createEmptyIntervalStats();
+            for (let k = 1; k <= 12; k++) {
+              const src = s.intervalStats[k];
+              if (src) {
+                ivs[k] = {
+                  hits: Number(src.hits) || 0,
+                  trials: Number(src.trials) || 0,
+                  rts: Array.isArray(src.rts) ? src.rts.slice(-80) : []
+                };
+              }
+            }
+            state.intervalStats = ivs;
+          }
+          if (s.detuneStats && typeof s.detuneStats === 'object') {
+            state.detuneStats = {
+              hits: Number(s.detuneStats.hits) || 0,
+              trials: Number(s.detuneStats.trials) || 0,
+              adaptiveCents: Math.max(4, Math.min(30, Number(s.detuneStats.adaptiveCents) || 25)),
+              consecutiveHits: Number(s.detuneStats.consecutiveHits) || 0
+            };
+          }
+          if (['read', 'hear'].includes(s.singPromptMode)) state.singPromptMode = s.singPromptMode;
+          if ([35, 20, 12].includes(s.singToleranceCents)) state.singToleranceCents = s.singToleranceCents;
+          if (typeof s.singOctaveFlex === 'boolean') state.singOctaveFlex = s.singOctaveFlex;
+          if (['sequential', 'dyad', 'drone'].includes(s.detuneContext)) state.detuneContext = s.detuneContext;
+          if (['25', '15', '8', '5', 'adaptive'].includes(s.detuneTier)) state.detuneTier = s.detuneTier;
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            mode: state.mode,
+            timbreMode: state.timbreMode,
+            tuningMode: state.tuningMode,
+            room: state.room,
+            rootPc: state.rootPc,
+            keyRotateEvery: state.keyRotateEvery,
+            anchorStyle: state.anchorStyle,
+            droneVol: state.droneVol,
+            octaveSpan: state.octaveSpan,
+            useFlats: state.useFlats,
+            labelMode: state.labelMode,
+            blindMode: state.blindMode,
+            autoResolve: state.autoResolve,
+            echoWash: state.echoWash,
+            adaptive: state.adaptive,
+            autoAdvance: state.autoAdvance,
+            intervalDir: state.intervalDir,
+            activePreset: state.activePreset,
+            poolMask: state.poolMask,
+            intervalMask: state.intervalMask,
+            streak: state.streak,
+            bestStreak: state.bestStreak,
+            totalTrials: state.totalTrials,
+            totalHits: state.totalHits,
+            allRts: state.allRts.slice(-500),
+            confusion: state.confusion,
+            noteStats: state.noteStats,
+            intervalStats: state.intervalStats,
+            detuneStats: state.detuneStats,
+            singPromptMode: state.singPromptMode,
+            singToleranceCents: state.singToleranceCents,
+            singOctaveFlex: state.singOctaveFlex,
+            detuneContext: state.detuneContext,
+            detuneTier: state.detuneTier
+          }));
+        } catch (e) {}
+      }
+
+      // =====================================================================
+      // 3. PURE WEB AUDIO ENGINE (6 TIMBRES, ROOM IR, DRONE, PINK NOISE WASH)
+      // =====================================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let compressor = null;
+      let reverbNode = null;
+      let reverbSend = null;
+      let roomIRCache = {};
+      let pinkBufferCache = null;
+
+      // Tonic Drone Nodes
+      let droneActive = false;
+      let droneGain = null;
+      let droneFilter = null;
+      let droneOscs = [];
+
+      // Speaker-Feedback Suppression Window for Mic YIN
+      let lastAppAudioEndMs = 0;
+      function markAppAudioWindow(offsetEndSec) {
+        const endAt = performance.now() + Math.max(0, offsetEndSec) * 1000;
+        if (endAt > lastAppAudioEndMs) lastAppAudioEndMs = endAt;
+      }
+
+      function createImpulseResponse(ctx, seconds, decay) {
+        const sr = ctx.sampleRate;
+        const len = Math.max(64, Math.floor(sr * seconds));
+        const buf = ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay) * 0.45;
+          }
+        }
+        return buf;
+      }
+
+      // Deterministic Paul Kellet 7-Tap Pink Noise Filter (0.85s stereo, 80ms fade, -20dB)
+      function createPinkNoiseBuffer(ctx) {
+        const sr = ctx ? ctx.sampleRate : 44100;
+        const durSec = 0.85;
+        const len = Math.floor(sr * durSec);
+        const buf = ctx ? ctx.createBuffer(2, len, sr) : {
+          sampleRate: sr,
+          length: len,
+          numberOfChannels: 2,
+          _ch: [new Float32Array(len), new Float32Array(len)],
+          getChannelData(i) { return this._ch[i]; }
+        };
+        const fadeSamples = Math.floor(sr * 0.08);
+        const gainLinear = Math.pow(10, -20 / 20); // -20 dB = 0.1
+
+        for (let ch = 0; ch < 2; ch++) {
+          const out = buf.getChannelData(ch);
+          let seed = ch === 0 ? 133742 : 987654;
+          const rand = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return (seed / 0xffffffff) * 2 - 1;
+          };
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = rand();
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+            b6 = white * 0.115926;
+
+            let env = 1.0;
+            if (i < fadeSamples) env = i / fadeSamples;
+            else if (i > len - fadeSamples) env = (len - i) / fadeSamples;
+            out[i] = Math.max(-1, Math.min(1, pink * gainLinear * env));
+          }
+        }
+        return buf;
+      }
+
+      function applyRoomSpace(roomKey) {
+        state.room = roomKey in ROOM_CFG ? roomKey : 'studio';
+        const cfg = ROOM_CFG[state.room];
+        if (audioCtx && reverbNode && reverbSend) {
+          if (!roomIRCache[state.room]) {
+            roomIRCache[state.room] = createImpulseResponse(audioCtx, cfg.irSec, cfg.decay);
+          }
+          reverbNode.buffer = roomIRCache[state.room];
+          reverbSend.gain.setTargetAtTime(cfg.send, audioCtx.currentTime, 0.03);
+        }
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.16, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.84, audioCtx.currentTime);
+
+          reverbNode = audioCtx.createConvolver();
+          reverbSend = audioCtx.createGain();
+          applyRoomSpace(state.room);
+
+          compressor.connect(masterGain);
+          compressor.connect(reverbSend);
+          reverbSend.connect(reverbNode);
+          reverbNode.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playStudioNote(midi, opts = {}) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const timbre = opts.timbre || (state.timbreMode === 'random' ? state.currentTrialTimbre : state.timbreMode);
+        const baseFreq = opts.freqOverride ?? midiToFreq(midi, opts.rootPc ?? state.rootPc, opts.tuningMode ?? state.tuningMode);
+        const freq = opts.detuneCents ? detunedFreq(baseFreq, opts.detuneCents) : baseFreq;
+        const dur = opts.duration ?? 0.95;
+        const vel = Math.max(0.2, Math.min(1.0, opts.velocity ?? 0.85));
+        const t0 = Math.max(ctx.currentTime + 0.005, opts.when ?? (ctx.currentTime + 0.008));
+        const nyquist = ctx.sampleRate * 0.45;
+        markAppAudioWindow((t0 - ctx.currentTime) + dur);
+
+        const outGain = ctx.createGain();
+        outGain.gain.setValueAtTime(vel, t0);
+        outGain.connect(compressor);
+
+        if (timbre === 'sine') {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.42, t0 + 0.012);
+          g.gain.setValueAtTime(0.38, t0 + Math.max(0.05, dur - 0.14));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(outGain);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.04);
+          return;
+        }
+
+        if (timbre === 'strings') {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(Math.min(3200, freq * 6.5), t0);
+          filter.Q.setValueAtTime(1.1, t0);
+          filter.connect(outGain);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t0);
+          env.gain.linearRampToValueAtTime(0.36, t0 + 0.075);
+          env.gain.setValueAtTime(0.32, t0 + Math.max(0.12, dur - 0.22));
+          env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.14);
+          env.connect(filter);
+
+          [-4, 0, 4].forEach((detuneCents, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = idx === 1 ? 'triangle' : 'sawtooth';
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.detune.setValueAtTime(detuneCents, t0);
+            const og = ctx.createGain();
+            og.gain.setValueAtTime(idx === 1 ? 0.42 : 0.24, t0);
+            osc.connect(og);
+            og.connect(env);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.18);
+          });
+          return;
+        }
+
+        // Additive partial voices: piano, marimba, flute, guitar
+        const specs = {
+          piano: {
+            partials: [
+              { r: 1.000, a: 1.00, d: 1.65 },
+              { r: 2.001, a: 0.44, d: 1.12 },
+              { r: 3.004, a: 0.22, d: 0.78 },
+              { r: 4.010, a: 0.11, d: 0.50 },
+              { r: 5.020, a: 0.05, d: 0.32 }
+            ],
+            attack: 0.006, filterHz: 4800, click: false, vibHz: 0
+          },
+          marimba: {
+            partials: [
+              { r: 1.00, a: 1.00, d: 0.72 },
+              { r: 3.98, a: 0.26, d: 0.20 },
+              { r: 9.20, a: 0.06, d: 0.06 }
+            ],
+            attack: 0.004, filterHz: 3600, click: true, vibHz: 0
+          },
+          flute: {
+            partials: [
+              { r: 1.00, a: 1.00, d: 1.10 },
+              { r: 2.00, a: 0.28, d: 0.90 },
+              { r: 3.00, a: 0.08, d: 0.65 }
+            ],
+            attack: 0.052, filterHz: 3000, click: false, vibHz: 5.1
+          },
+          guitar: {
+            partials: [
+              { r: 1.00, a: 1.00, d: 1.45 },
+              { r: 2.00, a: 0.54, d: 1.00 },
+              { r: 3.00, a: 0.30, d: 0.70 },
+              { r: 4.00, a: 0.16, d: 0.45 },
+              { r: 5.00, a: 0.09, d: 0.30 },
+              { r: 6.00, a: 0.04, d: 0.18 }
+            ],
+            attack: 0.003, filterHz: 4200, click: true, vibHz: 0
+          }
+        };
+        const spec = specs[timbre] || specs.piano;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(spec.filterHz, freq * 11), t0);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(620, freq * 2.8), t0 + dur * 0.9);
+        filter.Q.setValueAtTime(0.75, t0);
+        filter.connect(outGain);
+
+        let vibGain = null;
+        if (spec.vibHz > 0) {
+          const vib = ctx.createOscillator();
+          vibGain = ctx.createGain();
+          vib.frequency.setValueAtTime(spec.vibHz, t0);
+          vibGain.gain.setValueAtTime(freq * 0.007, t0);
+          vib.connect(vibGain);
+          vib.start(t0);
+          vib.stop(t0 + dur + 0.3);
+        }
+
+        const totalAmp = spec.partials.reduce((s, p) => s + p.a, 0) || 1;
+        spec.partials.forEach((p) => {
+          const pf = freq * p.r;
+          if (pf >= nyquist || pf < 28) return;
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pf, t0);
+          if (vibGain) vibGain.connect(osc.frequency);
+
+          const pg = ctx.createGain();
+          const peak = (p.a / totalAmp) * 0.56;
+          const pDur = Math.max(0.14, Math.min(dur * 1.3, Math.max(p.d, dur * 0.85)));
+          pg.gain.setValueAtTime(0.0001, t0);
+          pg.gain.linearRampToValueAtTime(peak, t0 + spec.attack);
+          pg.gain.exponentialRampToValueAtTime(0.0001, t0 + spec.attack + pDur);
+          osc.connect(pg);
+          pg.connect(filter);
+          osc.start(t0);
+          osc.stop(t0 + spec.attack + pDur + 0.04);
+        });
+
+        if (spec.click) {
+          const thump = ctx.createOscillator();
+          const tg = ctx.createGain();
+          thump.type = 'triangle';
+          thump.frequency.setValueAtTime(freq * 2.15, t0);
+          thump.frequency.exponentialRampToValueAtTime(freq * 0.78, t0 + 0.025);
+          tg.gain.setValueAtTime(0.0001, t0);
+          tg.gain.linearRampToValueAtTime(0.11, t0 + 0.002);
+          tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.03);
+          thump.connect(tg);
+          tg.connect(filter);
+          thump.start(t0);
+          thump.stop(t0 + 0.038);
+        }
+      }
+
+      // Tonic Drone Lifecycle
+      function startDrone() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        stopDrone();
+        const now = ctx.currentTime;
+        droneFilter = ctx.createBiquadFilter();
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.setValueAtTime(420, now);
+        droneFilter.Q.setValueAtTime(0.8, now);
+
+        droneGain = ctx.createGain();
+        droneGain.gain.setValueAtTime(0.0001, now);
+        droneGain.gain.linearRampToValueAtTime(Math.max(0.0001, state.droneVol * 0.24), now + 0.18);
+
+        droneFilter.connect(droneGain);
+        droneGain.connect(compressor);
+
+        const lowMidi = 36 + state.rootPc;
+        const midMidi = 48 + state.rootPc;
+        const specs = [
+          { midi: lowMidi, detune: -3, type: 'sawtooth', amp: 0.32 },
+          { midi: lowMidi, detune: 3, type: 'triangle', amp: 0.42 },
+          { midi: midMidi, detune: -2, type: 'triangle', amp: 0.34 },
+          { midi: midMidi, detune: 2, type: 'sine', amp: 0.36 }
+        ];
+        droneOscs = specs.map((sp) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = sp.type;
+          osc.frequency.setValueAtTime(midiToFreq(sp.midi, state.rootPc, state.tuningMode), now);
+          osc.detune.setValueAtTime(sp.detune, now);
+          g.gain.setValueAtTime(sp.amp, now);
+          osc.connect(g);
+          g.connect(droneFilter);
+          osc.start(now);
+          return { osc, octOffset: sp.midi - state.rootPc };
+        });
+        droneActive = true;
+        syncDroneUI();
+      }
+
+      function updateDronePitch() {
+        if (!droneActive || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        droneOscs.forEach((item) => {
+          const targetMidi = item.octOffset + state.rootPc;
+          const f = midiToFreq(targetMidi, state.rootPc, state.tuningMode);
+          item.osc.frequency.setTargetAtTime(f, now, 0.06);
+        });
+      }
+
+      function stopDrone() {
+        if (droneGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          const oldGain = droneGain;
+          const oldOscs = droneOscs.slice();
+          try {
+            oldGain.gain.cancelScheduledValues(now);
+            oldGain.gain.setTargetAtTime(0.0001, now, 0.04);
+          } catch (e) {}
+          setTimeout(() => {
+            oldOscs.forEach((item) => {
+              try { item.osc.stop(); } catch (e) {}
+            });
+            try { oldGain.disconnect(); } catch (e) {}
+          }, 140);
+        }
+        droneOscs = [];
+        droneGain = null;
+        droneFilter = null;
+        droneActive = false;
+        syncDroneUI();
+      }
+
+      function toggleDrone() {
+        if (droneActive) stopDrone();
+        else startDrone();
+      }
+
+      function syncDroneUI() {
+        const dot = document.getElementById('drone-dot');
+        if (dot) {
+          dot.className = `w-2 h-2 rounded-full inline-block ${droneActive ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
+        }
+        const hn = document.getElementById('headset-notice');
+        if (hn) hn.classList.toggle('hidden', !(droneActive && micActive));
+      }
+
+      // Contextual Anchor Cadence (Functional Mode)
+      function playAnchorCadence(styleOverride = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return 0;
+        const style = styleOverride || state.anchorStyle;
+        if (style === 'none') return 0;
+        if (style === 'drone') {
+          if (!droneActive) startDrone();
+          return 0.25;
+        }
+        const now = ctx.currentTime + 0.02;
+        const root = 48 + state.rootPc;
+        if (style === 'pulse') {
+          // 1 - 5 - 1 sequential notes
+          playStudioNote(root, { when: now, duration: 0.34, velocity: 0.65, timbre: 'piano' });
+          playStudioNote(root + 7, { when: now + 0.32, duration: 0.34, velocity: 0.65, timbre: 'piano' });
+          playStudioNote(root, { when: now + 0.64, duration: 0.45, velocity: 0.72, timbre: 'piano' });
+          return 1.35;
+        }
+        // Soft warm I - IV - V - I contextual chord anchor resolving to tonic
+        const chords = [
+          [root, root + 4, root + 7],
+          [root, root + 5, root + 9],
+          [root - 1, root + 2, root + 7],
+          [root, root + 4, root + 7]
+        ];
+        chords.forEach((triad, ci) => {
+          const t = now + ci * 0.42;
+          const dur = ci === 3 ? 0.56 : 0.38;
+          triad.forEach((m) => {
+            playStudioNote(m, { when: t, duration: dur, velocity: 0.36, timbre: 'piano' });
+          });
+        });
+        markAppAudioWindow(4 * 0.42 + 0.25);
+        return 4 * 0.42 + 0.45; // includes 450ms separation before mystery note
+      }
+
+      function playEchoWash() {
+        const ctx = ensureAudio();
+        if (!ctx) return 0;
+        if (!pinkBufferCache) pinkBufferCache = createPinkNoiseBuffer(ctx);
+        const src = ctx.createBufferSource();
+        src.buffer = pinkBufferCache;
+        src.connect(masterGain);
+        src.start(ctx.currentTime + 0.01);
+        markAppAudioWindow(0.86);
+        return 0.85 + 0.25; // 0.85s wash + 250ms silent gap
+      }
+
+      // =====================================================================
+      // 4. ADAPTIVE WEIGHTING, METRICS & CONFUSION MATRIX ENGINE
+      // =====================================================================
+      function computeMedian(arr) {
+        if (!arr || !arr.length) return null;
+        const s = arr.slice().sort((a, b) => a - b);
+        const mid = Math.floor(s.length / 2);
+        return s.length % 2 === 1 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+      }
+
+      function computeAdaptiveWeight(pc) {
+        const ns = state.noteStats[pc];
+        if (!ns || ns.trials < 3) return 1.5;
+        const acc = ns.hits / ns.trials;
+        const medMs = computeMedian(ns.rts) ?? 900;
+        return 1.0 + 3.0 * (1 - acc) + Math.min(2.0, Math.max(0, (medMs - 900) / 1500));
+      }
+
+      function getActiveTargetPcPool() {
+        const base = state.poolMask.length >= 2 ? state.poolMask : [0, 7];
+        if (state.mode === 'functional' || state.mode === 'sing') {
+          return base.map((offset) => degreeToPc(offset, state.rootPc));
+        }
+        return base.slice();
+      }
+
+      function sampleNextTargetPc(pool) {
+        if (!pool.length) return 0;
+        if (pool.length === 1) return pool[0];
+        if (!state.adaptive) {
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+        const weights = pool.map((pc) => computeAdaptiveWeight(pc));
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < pool.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return pool[i];
+        }
+        return pool[pool.length - 1];
+      }
+
+      function sampleMidiForPc(pc) {
+        const span = OCTAVE_SPANS[state.octaveSpan] || OCTAVE_SPANS[2];
+        const candidates = [];
+        for (let m = span.min; m <= span.max; m++) {
+          if (((m % 12) + 12) % 12 === pc) candidates.push(m);
+        }
+        if (!candidates.length) return 60 + pc;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function recordTrialResult(targetPc, guessPc, rtMs) {
+        const clampedRt = Math.max(50, Math.min(30000, Math.round(rtMs)));
+        const correct = targetPc === guessPc;
+        state.totalTrials += 1;
+        if (correct) {
+          state.totalHits += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        } else {
+          state.streak = 0;
+        }
+        state.allRts.push(clampedRt);
+        if (state.allRts.length > 500) state.allRts.shift();
+
+        if (targetPc >= 0 && targetPc < 12 && guessPc >= 0 && guessPc < 12) {
+          state.confusion[targetPc][guessPc] += 1;
+          const ns = state.noteStats[targetPc];
+          ns.trials += 1;
+          if (correct) ns.hits += 1;
+          ns.rts.push(clampedRt);
+          if (ns.rts.length > 80) ns.rts.shift();
+        }
+
+        // Deferred Key Rotation (executes at start of next question so reveal never shifts key)
+        if ((state.mode === 'functional' || state.mode === 'sing') && state.keyRotateEvery > 0 && state.totalTrials % state.keyRotateEvery === 0) {
+          state.pendingKeyRotate = true;
+        }
+
+        saveState();
+        renderTelemetry();
+      }
+
+      function applyPendingKeyRotation() {
+        if (!state.pendingKeyRotate) return;
+        state.pendingKeyRotate = false;
+        let nextKey = state.rootPc;
+        while (nextKey === state.rootPc) nextKey = Math.floor(Math.random() * 12);
+        state.rootPc = nextKey;
+        const sel = document.getElementById('sel-key');
+        if (sel) sel.value = String(state.rootPc);
+        updateDronePitch();
+        syncStatusPills();
+        showToast(`Key rotated → ${pcName(state.rootPc)}`);
+      }
+
+      function playConfirmTick() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + 0.01;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046.5, t0);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, t0 + 0.06);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.14, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + 0.13);
+        markAppAudioWindow(0.14);
+      }
+
+      // =====================================================================
+      // 5. LIVE GRAND STAFF SVG (TREBLE + BASS CLEF, LEDGER LINES, ACCIDENTALS)
+      // =====================================================================
+      function midiToDiatonicStep(midi, useFlats = state.useFlats) {
+        // Diatonic steps from C0 (C=0, D=1, E=2, F=3, G=4, A=5, B=6)
+        const oct = Math.floor(midi / 12) - 1;
+        const pc = ((midi % 12) + 12) % 12;
+        const sharpMap = [
+          { d: 0, acc: '' }, { d: 0, acc: '#' }, { d: 1, acc: '' }, { d: 1, acc: '#' },
+          { d: 2, acc: '' }, { d: 3, acc: '' }, { d: 3, acc: '#' }, { d: 4, acc: '' },
+          { d: 4, acc: '#' }, { d: 5, acc: '' }, { d: 5, acc: '#' }, { d: 6, acc: '' }
+        ];
+        const flatMap = [
+          { d: 0, acc: '' }, { d: 1, acc: 'b' }, { d: 1, acc: '' }, { d: 2, acc: 'b' },
+          { d: 2, acc: '' }, { d: 3, acc: '' }, { d: 4, acc: 'b' }, { d: 4, acc: '' },
+          { d: 5, acc: 'b' }, { d: 5, acc: '' }, { d: 6, acc: 'b' }, { d: 6, acc: '' }
+        ];
+        const entry = useFlats ? flatMap[pc] : sharpMap[pc];
+        return { step: oct * 7 + entry.d, acc: entry.acc };
+      }
+
+      function buildGrandStaffSVG(notesSpec = [], hiddenBlind = false) {
+        // Treble lines: E4(30)=60, G4(32)=52, B4(34)=44, D5(36)=36, F5(38)=28
+        // Bass lines:   G2(18)=114, B2(20)=106, D3(22)=98, F3(24)=90, A3(26)=82
+        // Step spacing = 4px per diatonic step
+        const trebleY = (step) => 60 - (step - 30) * 4;
+        const bassY = (step) => 114 - (step - 18) * 4;
+
+        let lines = '';
+        [28, 36, 44, 52, 60].forEach((y) => {
+          lines += `<line x1="28" y1="${y}" x2="256" y2="${y}" stroke="#334155" stroke-width="1.2"/>`;
+        });
+        [82, 90, 98, 106, 114].forEach((y) => {
+          lines += `<line x1="28" y1="${y}" x2="256" y2="${y}" stroke="#334155" stroke-width="1.2"/>`;
+        });
+        // Left brace bar
+        lines += `<line x1="28" y1="28" x2="28" y2="114" stroke="#64748b" stroke-width="2"/>`;
+
+        let notesSvg = '';
+        if (hiddenBlind) {
+          notesSvg = `<text x="150" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748b">BLIND MODE — LISTEN</text>`;
+        } else {
+          const items = notesSpec.map((item) => typeof item === 'number' ? { midi: item, color: '#22d3ee', label: '' } : item);
+          const count = items.length;
+          items.forEach((it, idx) => {
+            const x = count === 1 ? 148 : (112 + idx * 72);
+            const useBass = it.midi < 60;
+            const { step, acc } = midiToDiatonicStep(it.midi, state.useFlats);
+            const y = useBass ? bassY(step) : trebleY(step);
+            const col = it.color || '#22d3ee';
+
+            // Ledger lines
+            if (!useBass) {
+              if (step <= 28) {
+                for (let s = 28; s >= step; s -= 2) {
+                  const ly = trebleY(s);
+                  notesSvg += `<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="#64748b" stroke-width="1.4"/>`;
+                }
+              }
+              if (step >= 40) {
+                for (let s = 40; s <= step; s += 2) {
+                  const ly = trebleY(s);
+                  notesSvg += `<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="#64748b" stroke-width="1.4"/>`;
+                }
+              }
+            } else {
+              if (step >= 28) {
+                for (let s = 28; s <= step; s += 2) {
+                  const ly = bassY(s);
+                  notesSvg += `<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="#64748b" stroke-width="1.4"/>`;
+                }
+              }
+              if (step <= 16) {
+                for (let s = 16; s >= step; s -= 2) {
+                  const ly = bassY(s);
+                  notesSvg += `<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="#64748b" stroke-width="1.4"/>`;
+                }
+              }
+            }
+
+            if (acc) {
+              const sym = acc === '#' ? '♯' : '♭';
+              notesSvg += `<text x="${x - 14}" y="${y + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${sym}</text>`;
+            }
+            notesSvg += `<circle cx="${x}" cy="${y}" r="5.2" fill="${col}" stroke="#070b14" stroke-width="1.2"/>`;
+            if (it.label) {
+              notesSvg += `<text x="${x}" y="${y - 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="${col}">${it.label}</text>`;
+            }
+          });
+        }
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 132" class="w-full max-w-[276px] h-[118px]">
+          ${lines}
+          <text x="42" y="55" font-family="Georgia, serif" font-size="38" fill="#64748b">𝄞</text>
+          <text x="42" y="106" font-family="Georgia, serif" font-size="28" fill="#64748b">𝄢</text>
+          ${notesSvg}
+        </svg>`;
+      }
+
+      function renderGrandStaff(notesSpec = [], hiddenBlind = false) {
+        const wrap = document.getElementById('grand-staff-wrap');
+        if (wrap) wrap.innerHTML = buildGrandStaffSVG(notesSpec, hiddenBlind);
+      }
+
+      // =====================================================================
+      // 6. DRILL ENGINE (FUNCTIONAL, COLD CHROMATIC, INTERVAL PAIR, SANDBOX)
+      // =====================================================================
+
+      // =====================================================================
+      // 5B. ADULT-RANGE PURE-JS YIN PITCH DETECTOR & VOICE STUDIO ENGINE
+      // =====================================================================
+      let micActive = false;
+      let micStream = null;
+      let micSource = null;
+      let micAnalyser = null;
+      let micBuf = new Float32Array(2048);
+      let micRafId = null;
+
+      // Sing-mode smoothing & hold-to-lock state
+      let singCentWindow = [];
+      let singHoldAccumMs = 0;
+      let singLastFrameMs = 0;
+      let singSliderIntervalId = null;
+
+      function detectPitchYIN(samples, sampleRate) {
+        if (!samples || samples.length < 64 || !sampleRate) {
+          return { freq: null, confidence: 0, rms: 0, voiced: false };
+        }
+        const n = samples.length;
+        let sumSq = 0;
+        for (let i = 0; i < n; i++) sumSq += samples[i] * samples[i];
+        const rms = Math.sqrt(sumSq / n);
+        if (rms < 0.012) {
+          return { freq: null, confidence: 0, rms, voiced: false };
+        }
+
+        const halfLen = Math.floor(n / 2);
+        const tauMin = Math.max(2, Math.floor(sampleRate / 1100));
+        const tauMax = Math.min(halfLen - 1, Math.ceil(sampleRate / 75));
+        if (tauMax <= tauMin) {
+          return { freq: null, confidence: 0, rms, voiced: false };
+        }
+
+        const diff = new Float32Array(tauMax + 1);
+        for (let tau = 1; tau <= tauMax; tau++) {
+          let sum = 0;
+          for (let j = 0; j < halfLen; j++) {
+            const d = samples[j] - samples[j + tau];
+            sum += d * d;
+          }
+          diff[tau] = sum;
+        }
+
+        const dPrime = new Float32Array(tauMax + 1);
+        dPrime[0] = 1;
+        let runningSum = 0;
+        for (let tau = 1; tau <= tauMax; tau++) {
+          runningSum += diff[tau];
+          dPrime[tau] = runningSum > 0 ? (diff[tau] * tau) / runningSum : 1;
+        }
+
+        // First local minimum < 0.14
+        let tauEstimate = -1;
+        for (let tau = tauMin; tau <= tauMax; tau++) {
+          if (dPrime[tau] < 0.14) {
+            while (tau + 1 <= tauMax && dPrime[tau + 1] < dPrime[tau]) {
+              tau++;
+            }
+            tauEstimate = tau;
+            break;
+          }
+        }
+        // Fallback: global minimum < 0.24
+        if (tauEstimate === -1) {
+          let bestVal = 0.24;
+          for (let tau = tauMin; tau <= tauMax; tau++) {
+            if (dPrime[tau] < bestVal) {
+              bestVal = dPrime[tau];
+              tauEstimate = tau;
+            }
+          }
+        }
+        if (tauEstimate === -1) {
+          return { freq: null, confidence: 0, rms, voiced: false };
+        }
+
+        // 3-point parabolic interpolation for sub-cent precision
+        let betterTau = tauEstimate;
+        if (tauEstimate > tauMin && tauEstimate < tauMax) {
+          const s0 = dPrime[tauEstimate - 1];
+          const s1 = dPrime[tauEstimate];
+          const s2 = dPrime[tauEstimate + 1];
+          const denom = 2 * (s0 - 2 * s1 + s2);
+          if (Math.abs(denom) > 1e-12) {
+            betterTau = tauEstimate + (s0 - s2) / denom;
+          }
+        }
+
+        const freq = sampleRate / betterTau;
+        const confidence = Math.max(0, Math.min(1, 1 - dPrime[tauEstimate]));
+        return { freq, confidence, rms, voiced: true };
+      }
+
+      function computeVocalCentError(detectedFreq, targetMidi, opts = {}) {
+        const octaveFlexible = opts.octaveFlexible !== undefined ? opts.octaveFlexible : state.singOctaveFlex;
+        const rootPc = opts.rootPc !== undefined ? opts.rootPc : state.rootPc;
+        const tuningMode = opts.tuningMode || state.tuningMode;
+        const targetFreq = midiToFreq(targetMidi, rootPc, tuningMode);
+        if (!detectedFreq || detectedFreq <= 0 || !targetFreq) {
+          return { centsOff: 0, foldedFreq: 0, octaveDelta: 0, targetFreq };
+        }
+
+        if (octaveFlexible) {
+          let foldedFreq = detectedFreq;
+          let octaveDelta = 0;
+          const lo = targetFreq * 0.7071067811865476;
+          const hi = targetFreq * 1.4142135623730951;
+          while (foldedFreq < lo) {
+            foldedFreq *= 2;
+            octaveDelta -= 1;
+          }
+          while (foldedFreq > hi) {
+            foldedFreq /= 2;
+            octaveDelta += 1;
+          }
+          const centsOff = 1200 * Math.log2(foldedFreq / targetFreq);
+          return { centsOff, foldedFreq, octaveDelta, targetFreq };
+        }
+
+        const centsOff = 1200 * Math.log2(detectedFreq / targetFreq);
+        const octaveDelta = Math.round(Math.log2(detectedFreq / targetFreq));
+        return { centsOff, foldedFreq: detectedFreq, octaveDelta, targetFreq };
+      }
+
+      function updateCentMeterVisual(centsOff, freq, active, labelOverride = null) {
+        const needle = document.getElementById('meter-needle');
+        const tel = document.getElementById('meter-telemetry');
+        const band = document.getElementById('meter-tol-band');
+        if (!needle || !tel) return;
+
+        // Update tolerance band width (±50¢ maps to 580px => 5.8 px/cent)
+        if (band) {
+          const tol = state.mode === 'sing' ? state.singToleranceCents : 4;
+          const halfW = Math.min(290, tol * 5.8);
+          band.setAttribute('x', (300 - halfW).toFixed(1));
+          band.setAttribute('width', (halfW * 2).toFixed(1));
+        }
+
+        if (!active) {
+          needle.setAttribute('opacity', '0.25');
+          needle.setAttribute('transform', 'translate(300, 0)');
+          if (labelOverride) tel.textContent = labelOverride;
+          return;
+        }
+
+        const clamped = Math.max(-50, Math.min(50, centsOff));
+        const x = 300 + clamped * 5.8;
+        const tol = state.mode === 'sing' ? state.singToleranceCents : 4;
+        const inTol = Math.abs(centsOff) <= tol;
+        const color = inTol ? '#34d399' : (centsOff < 0 ? '#22d3ee' : '#f59e0b');
+        needle.setAttribute('opacity', '1');
+        needle.setAttribute('transform', `translate(${x.toFixed(1)}, 0)`);
+        needle.querySelectorAll('polygon, circle').forEach((el) => el.setAttribute('fill', color));
+        needle.querySelectorAll('line').forEach((el) => el.setAttribute('stroke', color));
+
+        if (labelOverride) {
+          tel.textContent = labelOverride;
+        } else {
+          const sign = centsOff >= 0 ? '+' : '';
+          const approxMidi = freq > 0 ? Math.round(69 + 12 * Math.log2(freq / 440)) : 60;
+          tel.textContent = `${freq.toFixed(1)} Hz • ${sign}${centsOff.toFixed(1)}¢ • ${midiName(approxMidi)}`;
+        }
+      }
+
+      function updateSingHoldBar(accumMs) {
+        const pct = Math.max(0, Math.min(100, Math.round((accumMs / 400) * 100)));
+        const bar = document.getElementById('sing-hold-bar');
+        const txt = document.getElementById('sing-hold-pct');
+        if (bar) bar.style.width = `${pct}%`;
+        if (txt) txt.textContent = `${pct}%`;
+      }
+
+      function resetSingHoldState() {
+        singCentWindow = [];
+        singHoldAccumMs = 0;
+        singLastFrameMs = 0;
+        updateSingHoldBar(0);
+      }
+
+      function feedSingCentFrame(rawCents, freq, nowMs = performance.now()) {
+        if (state.mode !== 'sing' || !state.awaitingAnswer || state.targetMidi === null) return false;
+        if (!state.stimulusReady) return false;
+
+        // 3-frame median filter
+        singCentWindow.push(rawCents);
+        if (singCentWindow.length > 3) singCentWindow.shift();
+        const sorted = singCentWindow.slice().sort((a, b) => a - b);
+        const smoothCents = sorted[Math.floor(sorted.length / 2)];
+
+        updateCentMeterVisual(smoothCents, freq, true);
+
+        const dt = singLastFrameMs > 0 ? Math.max(0, Math.min(150, nowMs - singLastFrameMs)) : 33;
+        singLastFrameMs = nowMs;
+
+        if (Math.abs(smoothCents) <= state.singToleranceCents) {
+          singHoldAccumMs += dt;
+          updateSingHoldBar(singHoldAccumMs);
+          if (singHoldAccumMs >= 400) {
+            completeSingTargetHit(smoothCents, freq);
+            return true;
+          }
+        } else {
+          singHoldAccumMs = Math.max(0, singHoldAccumMs - dt * 1.6);
+          updateSingHoldBar(singHoldAccumMs);
+        }
+        return false;
+      }
+
+      function completeSingTargetHit(finalCents, detectedFreq) {
+        clearDrillTimers();
+        const rtMs = Math.max(50, performance.now() - state.trialStartMs);
+        const targetMidi = state.targetMidi;
+        const targetPc = state.targetPc;
+        state.awaitingAnswer = false;
+        state.lastAnswered = { guessPc: targetPc, guessMidi: targetMidi, targetPc, targetMidi, correct: true };
+        state.lastMissDelta = 0;
+        recordTrialResult(targetPc, targetPc, rtMs);
+        playConfirmTick();
+
+        const targetFreq = midiToFreq(targetMidi, state.rootPc, state.tuningMode);
+        const deg = pcToDegreeLabel(targetPc, state.rootPc);
+        const sign = finalCents >= 0 ? '+' : '';
+        document.getElementById('prompt-status').textContent = `VOCAL LOCK • ${Math.round(rtMs)} ms • ${sign}${finalCents.toFixed(1)}¢`;
+        document.getElementById('prompt-headline').innerHTML = `<span class="text-emerald-400">✓ Locked ${midiName(targetMidi)}</span> <span class="text-slate-400 text-base font-mono-tech">(deg ${deg})</span>`;
+        document.getElementById('prompt-detail').textContent = `Target ${targetFreq.toFixed(2)} Hz • Sung ${detectedFreq.toFixed(1)} Hz (${sign}${finalCents.toFixed(1)}¢) • Streak ${state.streak}`;
+        renderGrandStaff([{ midi: targetMidi, color: '#34d399', label: midiName(targetMidi) }], false);
+        updateSingHoldBar(400);
+
+        if (state.autoAdvance) {
+          scheduledTimers.push(setTimeout(() => startNextQuestion(true), 1000));
+        }
+      }
+
+      function syncMicUI() {
+        const dot = document.getElementById('mic-dot');
+        const lbl = document.getElementById('mic-btn-label');
+        const btn = document.getElementById('btn-mic-toggle');
+        if (dot) dot.className = `w-2 h-2 rounded-full inline-block ${micActive ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
+        if (lbl) lbl.textContent = micActive ? 'Mic: LIVE' : 'Mic: OFF';
+        if (btn) {
+          btn.className = `rack-btn px-2.5 py-1 rounded-md border text-[11px] font-semibold flex items-center gap-1.5 ${
+            micActive ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-200'
+          }`;
+        }
+        const hn = document.getElementById('headset-notice');
+        if (hn) hn.classList.toggle('hidden', !(droneActive && micActive));
+      }
+
+      function micAnalysisLoop() {
+        if (!micActive || !micAnalyser || !audioCtx) return;
+        micRafId = requestAnimationFrame(micAnalysisLoop);
+
+        const nowMs = performance.now();
+        if (nowMs < lastAppAudioEndMs + 200) {
+          updateCentMeterVisual(0, 0, false, 'GATE: AUDIO PLAYBACK');
+          singLastFrameMs = nowMs;
+          return;
+        }
+
+        micAnalyser.getFloatTimeDomainData(micBuf);
+        const det = detectPitchYIN(micBuf, audioCtx.sampleRate);
+        if (!det.voiced || !det.freq) {
+          singLastFrameMs = nowMs;
+          if (singHoldAccumMs > 0) {
+            singHoldAccumMs = Math.max(0, singHoldAccumMs - 25);
+            updateSingHoldBar(singHoldAccumMs);
+          }
+          updateCentMeterVisual(0, 0, false, 'LISTENING • SING TARGET');
+          return;
+        }
+
+        if (state.mode === 'sing' && state.targetMidi !== null) {
+          const err = computeVocalCentError(det.freq, state.targetMidi, { octaveFlexible: state.singOctaveFlex });
+          feedSingCentFrame(err.centsOff, det.freq, nowMs);
+        }
+      }
+
+      async function startMic() {
+        if (micActive) return true;
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          showToast('Microphone API unavailable — use Test Slider');
+          return false;
+        }
+        const ctx = ensureAudio();
+        if (!ctx) return false;
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
+          });
+          micSource = ctx.createMediaStreamSource(micStream);
+          micAnalyser = ctx.createAnalyser();
+          micAnalyser.fftSize = 2048;
+          micAnalyser.smoothingTimeConstant = 0;
+          // Never route mic to audioCtx.destination
+          micSource.connect(micAnalyser);
+          micActive = true;
+          syncMicUI();
+          micAnalysisLoop();
+          showToast('Microphone active — YIN pitch tracking live');
+          return true;
+        } catch (e) {
+          showToast('Mic permission denied — use Test Slider fallback');
+          stopMic();
+          return false;
+        }
+      }
+
+      function stopMic() {
+        if (micRafId !== null) {
+          cancelAnimationFrame(micRafId);
+          micRafId = null;
+        }
+        if (micSource) {
+          try { micSource.disconnect(); } catch (e) {}
+          micSource = null;
+        }
+        micAnalyser = null;
+        if (micStream) {
+          try { micStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+          micStream = null;
+        }
+        micActive = false;
+        syncMicUI();
+      }
+
+      function toggleMic() {
+        if (micActive) stopMic();
+        else startMic();
+      }
+
+      function stopSingSliderLoop() {
+        if (singSliderIntervalId !== null) {
+          clearInterval(singSliderIntervalId);
+          singSliderIntervalId = null;
+        }
+      }
+
+      function startSingSliderLoop() {
+        stopSingSliderLoop();
+        singSliderIntervalId = setInterval(() => {
+          if (!state.singSliderActive || state.mode !== 'sing' || !state.awaitingAnswer || state.targetMidi === null) return;
+          const slider = document.getElementById('sing-practice-slider');
+          if (!slider) return;
+          const cents = Number(slider.value);
+          const targetFreq = midiToFreq(state.targetMidi, state.rootPc, state.tuningMode);
+          feedSingCentFrame(cents, detunedFreq(targetFreq, cents), performance.now());
+        }, 50);
+      }
+
+      window.addEventListener('pagehide', () => {
+        stopMic();
+        stopSingSliderLoop();
+      });
+
+      let scheduledTimers = [];
+      function clearDrillTimers() {
+        scheduledTimers.forEach((id) => clearTimeout(id));
+        scheduledTimers = [];
+      }
+
+      function pickTrialTimbre() {
+        if (state.timbreMode === 'random') {
+          state.currentTrialTimbre = TIMBRE_LIST[Math.floor(Math.random() * TIMBRE_LIST.length)];
+        } else {
+          state.currentTrialTimbre = state.timbreMode;
+        }
+        return state.currentTrialTimbre;
+      }
+
+      function getActiveDetuneOffsetCents() {
+        if (state.detuneTier === 'adaptive') return state.detuneStats.adaptiveCents;
+        return Number(state.detuneTier) || 15;
+      }
+
+      function playDetuneStimulus(playPureOnly = false) {
+        if (!state.detuneTrial) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const { baseMidi, cents, dyadRootMidi } = state.detuneTrial;
+        const timbre = state.currentTrialTimbre;
+        const now = ctx.currentTime + 0.02;
+        const useCents = playPureOnly ? 0 : cents;
+
+        if (state.detuneContext === 'dyad') {
+          playStudioNote(dyadRootMidi, { when: now, duration: 1.15, velocity: 0.72, timbre });
+          playStudioNote(baseMidi, { when: now, duration: 1.15, velocity: 0.75, timbre, detuneCents: useCents });
+        } else if (state.detuneContext === 'drone') {
+          if (!droneActive) startDrone();
+          playStudioNote(baseMidi, { when: now + 0.05, duration: 1.15, velocity: 0.80, timbre, detuneCents: useCents });
+        } else {
+          // Sequential: pure 0¢ ref -> target tone
+          playStudioNote(baseMidi, { when: now, duration: 0.58, velocity: 0.78, timbre, detuneCents: 0 });
+          playStudioNote(baseMidi, { when: now + 0.68, duration: 0.85, velocity: 0.82, timbre, detuneCents: useCents });
+        }
+      }
+
+      function startNextQuestion(playAudio = true) {
+        if (state.mode === 'sandbox') return;
+        clearDrillTimers();
+        if (state.mode === 'functional' || state.mode === 'sing') {
+          applyPendingKeyRotation();
+        }
+        state.lastAnswered = null;
+        state.lastMissDelta = null;
+        state.stimulusReady = false;
+        document.getElementById('btn-ab-compare').disabled = true;
+
+        const timbre = pickTrialTimbre();
+        syncStatusPills();
+
+        // MODE 6: MICRO-INTONATION / DETUNE DRILL
+        if (state.mode === 'detune') {
+          const pool = getActiveTargetPcPool();
+          const pc = pool[Math.floor(Math.random() * pool.length)];
+          const baseMidi = Math.max(48, Math.min(72, sampleMidiForPc(pc)));
+          const baseFreq = midiToFreq(baseMidi, state.rootPc, state.tuningMode);
+          const choices = ['flat', 'intune', 'sharp'];
+          const answer = choices[Math.floor(Math.random() * choices.length)];
+          const offset = getActiveDetuneOffsetCents();
+          const cents = answer === 'flat' ? -offset : (answer === 'sharp' ? offset : 0);
+          // Dyad partner: P5 below (or M3 below)
+          const dyadInterval = Math.random() < 0.65 ? 7 : 4;
+          const dyadRootMidi = Math.max(36, baseMidi - dyadInterval);
+
+          state.detuneTrial = { baseMidi, baseFreq, cents, answer, dyadRootMidi, offset };
+          state.targetMidi = baseMidi;
+          state.targetPc = ((baseMidi % 12) + 12) % 12;
+          state.awaitingAnswer = true;
+          state.stimulusReady = true;
+          state.trialStartMs = performance.now();
+
+          const ctxLabel = state.detuneContext === 'dyad' ? 'HARMONIC DYAD' : (state.detuneContext === 'drone' ? 'TONIC DRONE' : 'SEQUENTIAL REF');
+          document.getElementById('prompt-status').textContent = `MICRO-INTONATION • ${ctxLabel} • ±${offset}¢`;
+          document.getElementById('prompt-headline').textContent = 'Is the target tone Flat, In-Tune, or Sharp?';
+          document.getElementById('prompt-detail').textContent = `Ref ${midiName(baseMidi)} (${baseFreq.toFixed(2)} Hz) • Keys: ←/1 Flat • ↓/2 In-Tune • →/3 Sharp`;
+          renderGrandStaff([{ midi: baseMidi, color: '#22d3ee', label: midiName(baseMidi) }], false);
+          updateCentMeterVisual(0, baseFreq, false, `±${offset}¢ TIER • LISTEN`);
+          renderResponseDeck();
+          if (playAudio) playDetuneStimulus(false);
+          return;
+        }
+
+        // MODE 3: INTERVAL PAIR
+        if (state.mode === 'interval') {
+          const mask = state.intervalMask.length >= 2 ? state.intervalMask : [1, 2, 3, 4, 5, 7, 12];
+          const semi = mask[Math.floor(Math.random() * mask.length)];
+          const dir = state.intervalDir === 'both' ? (Math.random() < 0.5 ? 'asc' : 'desc') : state.intervalDir;
+          const span = OCTAVE_SPANS[state.octaveSpan] || OCTAVE_SPANS[2];
+          const minBase = dir === 'asc' ? span.min : Math.min(span.max, span.min + semi);
+          const maxBase = dir === 'asc' ? Math.max(span.min, span.max - semi) : span.max;
+          const n1 = minBase + Math.floor(Math.random() * Math.max(1, maxBase - minBase + 1));
+          const n2 = dir === 'asc' ? n1 + semi : n1 - semi;
+
+          state.intervalPair = { n1, n2, semi, dir };
+          state.targetMidi = n2;
+          state.targetPc = ((n2 % 12) + 12) % 12;
+          state.awaitingAnswer = true;
+          state.stimulusReady = true;
+          state.trialStartMs = performance.now();
+
+          document.getElementById('prompt-status').textContent = `INTERVAL PAIR • ${dir === 'asc' ? 'ASCENDING' : 'DESCENDING'}`;
+          document.getElementById('prompt-headline').textContent = 'Identify the interval between Note 1 and Note 2';
+          document.getElementById('prompt-detail').textContent = `Timbre: ${TIMBRE_NAMES[timbre]} • Tuning: ${state.tuningMode}`;
+          renderGrandStaff([], state.blindMode);
+          renderResponseDeck();
+          if (playAudio) replayCurrentQuestion();
+          return;
+        }
+
+        // Functional, Cold Chromatic, or Sing Pitch single-note trial
+        const pool = getActiveTargetPcPool();
+        let pc = sampleNextTargetPc(pool);
+        let midi = sampleMidiForPc(pc);
+        if (pool.length > 1 && state.lastTargetPair && state.lastTargetPair.pc === pc && state.lastTargetPair.midi === midi) {
+          for (let tries = 0; tries < 6; tries++) {
+            const altPc = sampleNextTargetPc(pool);
+            const altMidi = sampleMidiForPc(altPc);
+            if (altPc !== state.lastTargetPair.pc || altMidi !== state.lastTargetPair.midi) {
+              pc = altPc;
+              midi = altMidi;
+              break;
+            }
+          }
+        }
+        state.targetPc = pc;
+        state.targetMidi = midi;
+        state.lastTargetPair = { pc, midi };
+        state.awaitingAnswer = true;
+
+        // MODE 5: SING THE PITCH
+        if (state.mode === 'sing') {
+          resetSingHoldState();
+          const deg = pcToDegreeLabel(pc, state.rootPc);
+          const targetFreq = midiToFreq(midi, state.rootPc, state.tuningMode);
+          const isHearMode = state.singPromptMode === 'hear';
+          document.getElementById('prompt-status').textContent = `SING PITCH • ±${state.singToleranceCents}¢ • ${state.singOctaveFlex ? 'OCTAVE FLEX' : 'EXACT OCTAVE'}`;
+          if (isHearMode) {
+            document.getElementById('prompt-headline').textContent = 'Echo the target pitch you hear';
+            document.getElementById('prompt-detail').textContent = `Blind Echo • Hold within ±${state.singToleranceCents}¢ for 400ms`;
+            renderGrandStaff([], true);
+          } else {
+            document.getElementById('prompt-headline').innerHTML = `Sing <span class="text-cyan-300 font-mono-tech">${midiName(midi)}</span> <span class="text-slate-400 text-base font-mono-tech">(Degree ${deg} in ${pcName(state.rootPc)})</span>`;
+            document.getElementById('prompt-detail').textContent = `Target ${targetFreq.toFixed(2)} Hz • ${state.tuningMode} • Hold ±${state.singToleranceCents}¢ for 400ms`;
+            renderGrandStaff([{ midi, color: '#22d3ee', label: midiName(midi) }], false);
+          }
+          updateCentMeterVisual(0, targetFreq, false, micActive ? 'LISTENING • SING TARGET' : 'ENABLE MIC OR TEST SLIDER');
+          renderResponseDeck();
+
+          if (!playAudio) {
+            state.stimulusReady = true;
+            state.trialStartMs = performance.now();
+            return;
+          }
+
+          let delaySec = 0;
+          if (state.anchorStyle !== 'none' && state.anchorStyle !== 'drone') {
+            delaySec = playAnchorCadence();
+          } else if (state.anchorStyle === 'drone' && !droneActive) {
+            startDrone();
+            delaySec = 0.22;
+          }
+          const fireSing = () => {
+            state.stimulusReady = true;
+            state.trialStartMs = performance.now();
+            if (isHearMode) {
+              playStudioNote(state.targetMidi, { timbre, duration: 1.05 });
+            }
+          };
+          if (delaySec > 0) {
+            document.getElementById('prompt-status').textContent = 'LISTENING TO ANCHOR...';
+            scheduledTimers.push(setTimeout(fireSing, Math.round(delaySec * 1000)));
+          } else {
+            fireSing();
+          }
+          return;
+        }
+
+        // Functional or Cold Chromatic
+        document.getElementById('prompt-status').textContent = state.mode === 'functional'
+          ? `FUNCTIONAL • KEY OF ${pcName(state.rootPc)}`
+          : 'COLD CHROMATIC • NO TONAL REFERENCE';
+        document.getElementById('prompt-headline').textContent = 'Listen and identify the pitch class';
+        document.getElementById('prompt-detail').textContent = `Timbre: ${TIMBRE_NAMES[timbre]} • Tuning: ${state.tuningMode}`;
+        renderGrandStaff([], state.blindMode);
+        renderResponseDeck();
+
+        if (!playAudio) {
+          state.stimulusReady = true;
+          state.trialStartMs = performance.now();
+          return;
+        }
+
+        let delaySec = 0;
+        if (state.mode === 'cold' && state.echoWash) {
+          delaySec = playEchoWash();
+        } else if (state.mode === 'functional' && state.anchorStyle !== 'none' && state.anchorStyle !== 'drone') {
+          delaySec = playAnchorCadence();
+        } else if (state.mode === 'functional' && state.anchorStyle === 'drone' && !droneActive) {
+          startDrone();
+          delaySec = 0.22;
+        }
+
+        const fireTarget = () => {
+          state.stimulusReady = true;
+          state.trialStartMs = performance.now();
+          document.getElementById('prompt-status').textContent = state.mode === 'functional'
+            ? `FUNCTIONAL • KEY OF ${pcName(state.rootPc)}`
+            : 'COLD CHROMATIC • NO TONAL REFERENCE';
+          playStudioNote(state.targetMidi, { timbre, duration: 1.05 });
+        };
+
+        if (delaySec > 0) {
+          document.getElementById('prompt-status').textContent = state.mode === 'cold'
+            ? 'ECHO WASH • CLEARING MEMORY...'
+            : 'LISTENING TO ANCHOR...';
+          scheduledTimers.push(setTimeout(fireTarget, Math.round(delaySec * 1000)));
+        } else {
+          fireTarget();
+        }
+      }
+
+      function replayCurrentQuestion() {
+        if (state.mode === 'sandbox') {
+          playStudioNote(state.lastSandboxMidi, { duration: 1.0 });
+          return;
+        }
+        if (state.mode === 'detune' && state.detuneTrial) {
+          playDetuneStimulus(false);
+          return;
+        }
+        if (state.mode === 'interval' && state.intervalPair) {
+          const { n1, n2 } = state.intervalPair;
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + 0.02;
+          playStudioNote(n1, { when: now, duration: 0.42, timbre: state.currentTrialTimbre });
+          playStudioNote(n2, { when: now + 0.44, duration: 0.90, timbre: state.currentTrialTimbre });
+          return;
+        }
+        if (state.targetMidi !== null) {
+          playStudioNote(state.targetMidi, { duration: 1.05, timbre: state.currentTrialTimbre });
+        } else {
+          startNextQuestion(true);
+        }
+      }
+
+      function playStepwiseResolution(midi) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const pc = ((midi % 12) + 12) % 12;
+        const rel = ((pc - state.rootPc) % 12 + 12) % 12;
+        if (rel === 0) return;
+        const path = [];
+        if (rel <= 6) {
+          const targetTonic = midi - rel;
+          for (let m = midi; m >= targetTonic; m--) {
+            const r = ((m - targetTonic) % 12 + 12) % 12;
+            if (DIATONIC_OFFSETS.includes(r) || m === midi) path.push(m);
+          }
+        } else {
+          const targetTonic = midi + (12 - rel);
+          for (let m = midi; m <= targetTonic; m++) {
+            const r = ((m - (targetTonic - 12)) % 12 + 12) % 12;
+            if (DIATONIC_OFFSETS.includes(r) || m === midi) path.push(m);
+          }
+        }
+        const now = ctx.currentTime + 0.35;
+        path.slice(1).forEach((m, i) => {
+          playStudioNote(m, { when: now + i * 0.22, duration: 0.28, velocity: 0.62, timbre: state.currentTrialTimbre });
+        });
+      }
+
+      function playABCompare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.02;
+
+        // Micro-Intonation A/B: Detuned Target -> Pure 0¢ Reference
+        if (state.mode === 'detune' && state.detuneTrial && state.lastAnswered) {
+          const { baseMidi, cents } = state.detuneTrial;
+          playStudioNote(baseMidi, { when: now, duration: 0.55, timbre: state.currentTrialTimbre, detuneCents: cents });
+          playStudioNote(baseMidi, { when: now + 0.68, duration: 0.85, timbre: state.currentTrialTimbre, detuneCents: 0 });
+          return;
+        }
+
+        if (!state.lastAnswered || state.lastAnswered.correct) return;
+
+        // True Interval Pair A/B: (n1 -> 340ms -> guessMidi) + 520ms pause + (n1 -> 340ms -> targetMidi)
+        if (state.mode === 'interval' && state.intervalPair) {
+          const { n1 } = state.intervalPair;
+          const { guessMidi, targetMidi } = state.lastAnswered;
+          playStudioNote(n1, { when: now, duration: 0.32, timbre: state.currentTrialTimbre });
+          playStudioNote(guessMidi, { when: now + 0.34, duration: 0.40, timbre: state.currentTrialTimbre });
+          const secondStart = now + 0.34 + 0.40 + 0.52;
+          playStudioNote(n1, { when: secondStart, duration: 0.32, timbre: state.currentTrialTimbre });
+          playStudioNote(targetMidi, { when: secondStart + 0.34, duration: 0.82, timbre: state.currentTrialTimbre });
+          return;
+        }
+
+        // Single-note pitch A/B: Guess -> Target
+        playStudioNote(state.lastAnswered.guessMidi, { when: now, duration: 0.36, timbre: state.currentTrialTimbre });
+        playStudioNote(state.lastAnswered.targetMidi, { when: now + 0.40, duration: 0.85, timbre: state.currentTrialTimbre });
+      }
+
+      function submitPitchAnswer(guessPc, guessMidiOverride = null) {
+        if (state.mode === 'sandbox') {
+          const m = guessMidiOverride !== null ? guessMidiOverride : (60 + guessPc + state.sandboxOctShift * 12);
+          playSandboxNote(m);
+          return;
+        }
+        if (state.mode === 'interval' || state.mode === 'detune') return false;
+        if (state.mode === 'sing') {
+          // Audition note on piano strip/pad in Sing mode
+          const m = guessMidiOverride !== null ? guessMidiOverride : (60 + guessPc);
+          playStudioNote(m, { duration: 0.65 });
+          return false;
+        }
+        if (state.awaitingAnswer && !state.stimulusReady) {
+          document.getElementById('prompt-status').textContent = 'LISTENING TO ANCHOR...';
+          return false;
+        }
+        if (!state.awaitingAnswer || state.targetMidi === null) {
+          const m = guessMidiOverride !== null ? guessMidiOverride : (60 + guessPc);
+          playStudioNote(m, { duration: 0.6 });
+          return false;
+        }
+
+        clearDrillTimers();
+        const rtMs = Math.max(50, performance.now() - state.trialStartMs);
+        const targetMidi = state.targetMidi;
+        const targetPc = state.targetPc;
+        const correct = guessPc === targetPc;
+
+        let guessMidi = guessMidiOverride;
+        if (guessMidi === null) {
+          let bestM = targetMidi;
+          let bestDiff = 99;
+          for (let d = -6; d <= 6; d++) {
+            const cand = targetMidi + d;
+            if (((cand % 12) + 12) % 12 === guessPc && Math.abs(d) < bestDiff) {
+              bestDiff = Math.abs(d);
+              bestM = cand;
+            }
+          }
+          guessMidi = bestM;
+        }
+
+        state.awaitingAnswer = false;
+        state.lastAnswered = { guessPc, guessMidi, targetPc, targetMidi, correct };
+        state.lastMissDelta = correct ? 0 : (guessMidi - targetMidi);
+        recordTrialResult(targetPc, guessPc, rtMs);
+
+        const targetFreq = midiToFreq(targetMidi, state.rootPc, state.tuningMode);
+        const deg = pcToDegreeLabel(targetPc, state.rootPc);
+
+        if (correct) {
+          document.getElementById('btn-ab-compare').disabled = true;
+          document.getElementById('prompt-status').textContent = `HIT • ${Math.round(rtMs)} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-emerald-400">✓ ${midiName(targetMidi)}</span> <span class="text-slate-400 text-base font-mono-tech">(deg ${deg})</span>`;
+          document.getElementById('prompt-detail').textContent = `${targetFreq.toFixed(2)} Hz • ${state.tuningMode} • Streak ${state.streak}`;
+          renderGrandStaff([{ midi: targetMidi, color: '#34d399', label: midiName(targetMidi) }], false);
+          if (state.mode === 'functional' && state.autoResolve) {
+            playStepwiseResolution(targetMidi);
+          }
+          if (state.autoAdvance) {
+            scheduledTimers.push(setTimeout(() => startNextQuestion(true), state.autoResolve ? 1400 : 850));
+          }
+        } else {
+          const delta = state.lastMissDelta;
+          const dirTxt = delta > 0 ? `+${delta} st sharp` : `${delta} st flat`;
+          document.getElementById('btn-ab-compare').disabled = false;
+          document.getElementById('prompt-status').textContent = `MISS • ${Math.round(rtMs)} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-rose-400">Guessed ${midiName(guessMidi)}</span> <span class="text-slate-500">—</span> <span class="text-amber-300">Target ${midiName(targetMidi)}</span> <span class="text-xs font-mono-tech text-rose-300">(${dirTxt})</span>`;
+          document.getElementById('prompt-detail').textContent = `Target: deg ${deg} • ${targetFreq.toFixed(2)} Hz • Press [R] for A/B Compare`;
+          renderGrandStaff([
+            { midi: guessMidi, color: '#fb7185', label: `You:${midiName(guessMidi)}` },
+            { midi: targetMidi, color: '#fbbf24', label: `Tgt:${midiName(targetMidi)}` }
+          ], false);
+          playABCompare();
+        }
+        renderResponseDeck();
+        return correct;
+      }
+
+      function submitIntervalAnswer(guessSemi) {
+        if (state.mode !== 'interval' || !state.awaitingAnswer || !state.intervalPair) return false;
+        if (!state.stimulusReady) {
+          document.getElementById('prompt-status').textContent = 'LISTENING TO ANCHOR...';
+          return false;
+        }
+        clearDrillTimers();
+        const rtMs = Math.max(50, Math.min(30000, Math.round(performance.now() - state.trialStartMs)));
+        const { n1, n2, semi, dir } = state.intervalPair;
+        const correct = guessSemi === semi;
+        state.awaitingAnswer = false;
+        state.lastAnswered = { guessSemi, targetSemi: semi, correct, guessMidi: dir === 'asc' ? n1 + guessSemi : n1 - guessSemi, targetMidi: n2 };
+        state.lastMissDelta = correct ? 0 : (guessSemi - semi);
+
+        // Isolated Interval Stats (does NOT pollute 12x12 pitch confusion matrix or noteStats)
+        state.totalTrials += 1;
+        if (correct) {
+          state.totalHits += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        } else {
+          state.streak = 0;
+        }
+        state.allRts.push(rtMs);
+        if (state.allRts.length > 500) state.allRts.shift();
+        const ivStat = state.intervalStats[semi] || (state.intervalStats[semi] = { hits: 0, trials: 0, rts: [] });
+        ivStat.trials += 1;
+        if (correct) ivStat.hits += 1;
+        ivStat.rts.push(rtMs);
+        if (ivStat.rts.length > 80) ivStat.rts.shift();
+        saveState();
+        renderTelemetry();
+
+        const ivTarget = INTERVALS.find((x) => x.semi === semi);
+        const ivGuess = INTERVALS.find((x) => x.semi === guessSemi);
+
+        if (correct) {
+          document.getElementById('btn-ab-compare').disabled = true;
+          document.getElementById('prompt-status').textContent = `INTERVAL HIT • ${rtMs} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-emerald-400">✓ ${ivTarget.short} (${ivTarget.name})</span>`;
+          document.getElementById('prompt-detail').textContent = `${midiName(n1)} → ${midiName(n2)} (${dir === 'asc' ? '+' : '-'}${semi} st)`;
+          renderGrandStaff([
+            { midi: n1, color: '#22d3ee', label: midiName(n1) },
+            { midi: n2, color: '#34d399', label: midiName(n2) }
+          ], false);
+          if (state.autoAdvance) {
+            scheduledTimers.push(setTimeout(() => startNextQuestion(true), 950));
+          }
+        } else {
+          document.getElementById('btn-ab-compare').disabled = false;
+          document.getElementById('prompt-status').textContent = `INTERVAL MISS • ${rtMs} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-rose-400">Guessed ${ivGuess.short}</span> — <span class="text-amber-300">Target ${ivTarget.short} (${ivTarget.name})</span>`;
+          document.getElementById('prompt-detail').textContent = `${midiName(n1)} → ${midiName(n2)} (${semi} st) • Press [R] for A/B Interval Compare`;
+          renderGrandStaff([
+            { midi: n1, color: '#22d3ee', label: midiName(n1) },
+            { midi: n2, color: '#fbbf24', label: midiName(n2) }
+          ], false);
+        }
+        renderResponseDeck();
+        return correct;
+      }
+
+      function submitDetuneAnswer(guessAns) {
+        if (state.mode !== 'detune' || !state.awaitingAnswer || !state.detuneTrial) return false;
+        if (!state.stimulusReady) return false;
+        clearDrillTimers();
+        const rtMs = Math.max(50, Math.min(30000, Math.round(performance.now() - state.trialStartMs)));
+        const { baseMidi, baseFreq, cents, answer } = state.detuneTrial;
+        const correct = guessAns === answer;
+        state.awaitingAnswer = false;
+        state.lastAnswered = { guessAns, targetAns: answer, cents, correct };
+        state.lastMissDelta = cents;
+
+        state.totalTrials += 1;
+        state.detuneStats.trials += 1;
+        if (correct) {
+          state.totalHits += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          state.detuneStats.hits += 1;
+          state.detuneStats.consecutiveHits += 1;
+          if (state.detuneTier === 'adaptive' && state.detuneStats.consecutiveHits >= 3) {
+            state.detuneStats.adaptiveCents = Math.max(4, state.detuneStats.adaptiveCents - 2);
+            state.detuneStats.consecutiveHits = 0;
+          }
+        } else {
+          state.streak = 0;
+          state.detuneStats.consecutiveHits = 0;
+          if (state.detuneTier === 'adaptive') {
+            state.detuneStats.adaptiveCents = Math.min(30, state.detuneStats.adaptiveCents + 3);
+          }
+        }
+        state.allRts.push(rtMs);
+        if (state.allRts.length > 500) state.allRts.shift();
+        saveState();
+        renderTelemetry();
+
+        const actualFreq = detunedFreq(baseFreq, cents);
+        const sign = cents > 0 ? '+' : '';
+        const labelMap = { flat: 'Flat', intune: 'In-Tune', sharp: 'Sharp' };
+        document.getElementById('btn-ab-compare').disabled = false;
+        updateCentMeterVisual(cents, actualFreq, true, `${sign}${cents.toFixed(1)}¢ ${labelMap[answer]} • ${actualFreq.toFixed(2)} Hz vs ${baseFreq.toFixed(2)} Hz`);
+
+        if (correct) {
+          document.getElementById('prompt-status').textContent = `MICRO-INTONATION HIT • ${rtMs} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-emerald-400">✓ ${labelMap[answer]} (${sign}${cents.toFixed(1)}¢)</span>`;
+          document.getElementById('prompt-detail').textContent = `${actualFreq.toFixed(2)} Hz vs ${baseFreq.toFixed(2)} Hz (${midiName(baseMidi)}) • Press [R] for A/B Compare`;
+          if (state.autoAdvance) {
+            scheduledTimers.push(setTimeout(() => startNextQuestion(true), 1000));
+          }
+        } else {
+          document.getElementById('prompt-status').textContent = `MICRO-INTONATION MISS • ${rtMs} ms`;
+          document.getElementById('prompt-headline').innerHTML = `<span class="text-rose-400">Guessed ${labelMap[guessAns]}</span> — <span class="text-amber-300">Target ${labelMap[answer]} (${sign}${cents.toFixed(1)}¢)</span>`;
+          document.getElementById('prompt-detail').textContent = `${actualFreq.toFixed(2)} Hz vs ${baseFreq.toFixed(2)} Hz • Press [R] to hear Detuned → Pure 0¢`;
+        }
+        renderResponseDeck();
+        return correct;
+      }
+
+      function playSandboxNote(midi) {
+        state.lastSandboxMidi = midi;
+        const pc = ((midi % 12) + 12) % 12;
+        const freq = midiToFreq(midi, state.rootPc, state.tuningMode);
+        const cents = getCentOffsetFrom12TET(midi, state.rootPc, state.tuningMode);
+        const deg = pcToDegreeLabel(pc, state.rootPc);
+        playStudioNote(midi, { duration: 1.0 });
+        document.getElementById('prompt-status').textContent = `SANDBOX • KEY OF ${pcName(state.rootPc)} • ${state.tuningMode}`;
+        document.getElementById('prompt-headline').innerHTML = `<span class="text-cyan-300">${midiName(midi)}</span> <span class="text-slate-400 text-base font-mono-tech">Degree ${deg}</span>`;
+        document.getElementById('prompt-detail').textContent = `${freq.toFixed(2)} Hz • ${cents >= 0 ? '+' : ''}${cents.toFixed(2)}¢ vs 12-TET • MIDI ${midi}`;
+        renderGrandStaff([{ midi, color: '#22d3ee', label: midiName(midi) }], false);
+        flashPianoKey(midi);
+      }
+
+      // =====================================================================
+      // 7. UI RENDERING (DECKS, PIANO STRIP, CONFUSION MATRIX, TELEMETRY)
+      // =====================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('studio-toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function syncStatusPills() {
+        const badge = document.getElementById('mode-badge');
+        const modeTxt = {
+          functional: `FUNCTIONAL • KEY OF ${pcName(state.rootPc)}`,
+          cold: 'COLD CHROMATIC',
+          interval: `INTERVAL PAIR • ${state.intervalDir.toUpperCase()}`,
+          sing: `SING PITCH • KEY OF ${pcName(state.rootPc)} • ±${state.singToleranceCents}¢`,
+          detune: `MICRO-INTONATION • ±${getActiveDetuneOffsetCents()}¢`,
+          sandbox: `SANDBOX • KEY OF ${pcName(state.rootPc)}`
+        };
+        badge.textContent = modeTxt[state.mode];
+        const tName = state.timbreMode === 'random'
+          ? `Random (${TIMBRE_NAMES[state.currentTrialTimbre]})`
+          : TIMBRE_NAMES[state.timbreMode];
+        document.getElementById('active-timbre-pill').textContent = `${tName} • ${state.tuningMode}`;
+      }
+
+      function renderCustomPoolPills() {
+        const wrap = document.getElementById('custom-pool-pills');
+        wrap.innerHTML = '';
+        if (state.mode === 'interval') {
+          INTERVALS.forEach((iv) => {
+            const on = state.intervalMask.includes(iv.semi);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `rack-btn px-1.5 py-0.5 rounded font-mono-tech text-[10px] font-semibold border ${
+              on ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/45' : 'bg-slate-900 text-slate-500 border-slate-800'
+            }`;
+            b.textContent = iv.short;
+            b.addEventListener('click', () => {
+              if (on && state.intervalMask.length <= 2) {
+                showToast('Minimum 2 intervals required');
+                return;
+              }
+              state.intervalMask = on
+                ? state.intervalMask.filter((x) => x !== iv.semi)
+                : [...state.intervalMask, iv.semi].sort((a, b) => a - b);
+              saveState();
+              renderCustomPoolPills();
+              renderResponseDeck();
+            });
+            wrap.appendChild(b);
+          });
+          return;
+        }
+
+        for (let i = 0; i < 12; i++) {
+          const on = state.poolMask.includes(i);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `rack-btn px-1.5 py-0.5 rounded font-mono-tech text-[10px] font-semibold border ${
+            on ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/45' : 'bg-slate-900 text-slate-500 border-slate-800'
+          }`;
+          b.textContent = state.mode === 'functional' ? DEGREE_LABELS[i] : pcName(i);
+          b.addEventListener('click', () => {
+            if (on && state.poolMask.length <= 2) {
+              showToast('Minimum 2 notes required in active pool');
+              return;
+            }
+            state.poolMask = on
+              ? state.poolMask.filter((x) => x !== i)
+              : [...state.poolMask, i].sort((a, b) => a - b);
+            state.activePreset = 'custom';
+            syncPresetButtons();
+            saveState();
+            renderCustomPoolPills();
+            renderResponseDeck();
+          });
+          wrap.appendChild(b);
+        }
+      }
+
+      function syncPresetButtons() {
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const on = btn.dataset.preset === state.activePreset;
+          btn.className = `preset-btn rack-btn px-2 py-0.5 rounded text-[11px] border ${
+            on ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'
+          }`;
+        });
+      }
+
+      function renderResponseDeck() {
+        const pitchPad = document.getElementById('pitch-pad-grid');
+        const ivPad = document.getElementById('interval-pad-grid');
+        const detPad = document.getElementById('detune-pad-grid');
+        const isDetune = state.mode === 'detune';
+        const isInterval = state.mode === 'interval';
+        detPad.classList.toggle('hidden', !isDetune);
+        if (isDetune) {
+          pitchPad.classList.add('hidden');
+          ivPad.classList.add('hidden');
+          document.getElementById('deck-title').textContent = 'Micro-Intonation Judgment (Flat / In-Tune / Sharp)';
+          document.getElementById('deck-hint').textContent = 'Keys: ← or 1 (Flat) • ↓ or 2 (In-Tune) • → or 3 (Sharp) • [R] A/B Compare';
+          document.querySelectorAll('.detune-ans-btn').forEach((b) => {
+            const ans = b.dataset.detuneAns;
+            let border = 'border-slate-700 bg-[#0b1326]';
+            if (state.lastAnswered) {
+              if (state.lastAnswered.targetAns === ans) border = 'border-emerald-400 bg-emerald-500/20';
+              else if (!state.lastAnswered.correct && state.lastAnswered.guessAns === ans) border = 'border-rose-400 bg-rose-500/20';
+            }
+            b.className = `detune-ans-btn rack-btn py-4 px-3 rounded-xl hover:bg-slate-800 border flex flex-col items-center justify-center gap-1 ${border}`;
+          });
+          return;
+        }
+        pitchPad.classList.toggle('hidden', isInterval);
+        ivPad.classList.toggle('hidden', !isInterval);
+        document.getElementById('deck-title').textContent = isInterval ? '12-Interval Response Grid' : (state.mode === 'sing' ? 'Reference Pitch Pad (Audition Only)' : '12-Pitch-Class Pad');
+        document.getElementById('deck-hint').textContent = isInterval ? 'Click an interval button • [Space] Replay • [Enter] Next' : 'A=C W=C# S=D E=D# D=E F=F T=F# G=G Y=G# H=A U=A# J=B';
+
+        if (isInterval) {
+          ivPad.innerHTML = '';
+          INTERVALS.forEach((iv) => {
+            const inPool = state.intervalMask.includes(iv.semi);
+            let cls = 'bg-slate-900/90 hover:bg-slate-800 text-slate-100 border-slate-700';
+            if (!inPool) cls = 'bg-slate-950/60 text-slate-600 border-slate-800/70 opacity-45';
+            if (state.lastAnswered) {
+              if (state.lastAnswered.targetSemi === iv.semi && state.lastAnswered.correct) {
+                cls = 'bg-emerald-500/25 text-emerald-200 border-emerald-400';
+              } else if (state.lastAnswered.targetSemi === iv.semi && !state.lastAnswered.correct) {
+                cls = 'bg-amber-500/25 text-amber-200 border-amber-400';
+              } else if (state.lastAnswered.guessSemi === iv.semi && !state.lastAnswered.correct) {
+                cls = 'bg-rose-500/25 text-rose-200 border-rose-400';
+              }
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `rack-btn py-2.5 px-2 rounded-lg border flex flex-col items-center justify-center ${cls}`;
+            btn.innerHTML = `<span class="font-mono-tech text-sm font-bold">${iv.short}</span><span class="text-[10px] opacity-75">${iv.name}</span>`;
+            btn.addEventListener('click', () => submitIntervalAnswer(iv.semi));
+            ivPad.appendChild(btn);
+          });
+        } else {
+          pitchPad.innerHTML = '';
+          const activePcs = state.mode === 'sandbox' ? [0,1,2,3,4,5,6,7,8,9,10,11] : getActiveTargetPcPool();
+          for (let pc = 0; pc < 12; pc++) {
+            const inPool = activePcs.includes(pc);
+            const pLbl = pcName(pc);
+            const dLbl = pcToDegreeLabel(pc, state.rootPc);
+            let mainTxt = pLbl;
+            let subTxt = state.mode === 'cold' ? '' : `deg ${dLbl}`;
+            if (state.mode !== 'cold') {
+              if (state.labelMode === 'pitch') { mainTxt = pLbl; subTxt = ''; }
+              else if (state.labelMode === 'degree') { mainTxt = dLbl; subTxt = ''; }
+              else { mainTxt = pLbl; subTxt = dLbl; }
+            }
+
+            let cls = 'bg-slate-900/90 hover:bg-slate-800 text-slate-100 border-slate-700';
+            if (!inPool && state.mode !== 'sandbox') {
+              cls = 'bg-slate-950/60 text-slate-600 border-slate-800/70 opacity-45';
+            }
+            if (!state.blindMode && state.mode === 'functional' && pc === state.rootPc && inPool) {
+              cls = 'bg-cyan-950/40 hover:bg-slate-800 text-cyan-200 border-cyan-500/40';
+            }
+            if (state.lastAnswered) {
+              if (state.lastAnswered.targetPc === pc && state.lastAnswered.correct) {
+                cls = 'bg-emerald-500/25 text-emerald-200 border-emerald-400';
+              } else if (state.lastAnswered.targetPc === pc && !state.lastAnswered.correct) {
+                cls = 'bg-amber-500/25 text-amber-200 border-amber-400';
+              } else if (state.lastAnswered.guessPc === pc && !state.lastAnswered.correct) {
+                cls = 'bg-rose-500/25 text-rose-200 border-rose-400';
+              }
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.pc = String(pc);
+            btn.className = `rack-btn py-2 px-1.5 rounded-lg border flex flex-col items-center justify-center min-h-[48px] ${cls}`;
+            btn.innerHTML = `<span class="font-mono-tech text-sm font-bold leading-none">${mainTxt}</span>${subTxt ? `<span class="font-mono-tech text-[10px] text-slate-400 mt-1 leading-none">${subTxt}</span>` : ''}`;
+            btn.addEventListener('click', () => submitPitchAnswer(pc));
+            pitchPad.appendChild(btn);
+          }
+        }
+        renderPianoStrip();
+      }
+
+      function renderPianoStrip() {
+        const strip = document.getElementById('piano-strip');
+        strip.innerHTML = '';
+        const baseMidi = 48 + (state.mode === 'sandbox' ? state.sandboxOctShift * 12 : 0); // 2 octaves C3..B4 default
+        const whitePcs = [0, 2, 4, 5, 7, 9, 11];
+        const activePcs = state.mode === 'sandbox' || state.mode === 'interval' ? [0,1,2,3,4,5,6,7,8,9,10,11] : getActiveTargetPcPool();
+
+        // 14 white keys
+        const whiteMidis = [];
+        for (let oct = 0; oct < 2; oct++) {
+          whitePcs.forEach((pc) => whiteMidis.push(baseMidi + oct * 12 + pc));
+        }
+
+        whiteMidis.forEach((m) => {
+          const pc = ((m % 12) + 12) % 12;
+          const inPool = activePcs.includes(pc);
+          let extra = inPool ? '' : 'is-out-of-pool';
+          if (state.lastAnswered && !state.awaitingAnswer) {
+            if (state.lastAnswered.targetMidi === m && state.lastAnswered.correct) extra += ' is-hit';
+            else if (state.lastAnswered.targetMidi === m && !state.lastAnswered.correct) extra += ' is-target-reveal';
+            else if (state.lastAnswered.guessMidi === m && !state.lastAnswered.correct) extra += ' is-miss';
+          }
+          const k = document.createElement('button');
+          k.type = 'button';
+          k.dataset.midi = String(m);
+          k.className = `piano-white ${extra}`;
+          k.innerHTML = `<span class="font-mono-tech text-[9px] font-bold pointer-events-none">${pc === 0 ? midiName(m) : pcName(pc)}</span>`;
+          k.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            flashPianoKey(m);
+            submitPitchAnswer(pc, m);
+          });
+          strip.appendChild(k);
+        });
+
+        // 10 black keys positioned accurately across 14 white keys
+        const blackOffsets = [
+          { pc: 1, whitePos: 1 }, { pc: 3, whitePos: 2 },
+          { pc: 6, whitePos: 4 }, { pc: 8, whitePos: 5 }, { pc: 10, whitePos: 6 }
+        ];
+        for (let oct = 0; oct < 2; oct++) {
+          blackOffsets.forEach(({ pc, whitePos }) => {
+            const m = baseMidi + oct * 12 + pc;
+            const leftPct = ((oct * 7 + whitePos) / 14) * 100;
+            const inPool = activePcs.includes(pc);
+            let extra = inPool ? '' : 'is-out-of-pool';
+            if (state.lastAnswered && !state.awaitingAnswer) {
+              if (state.lastAnswered.targetMidi === m && state.lastAnswered.correct) extra += ' is-hit';
+              else if (state.lastAnswered.targetMidi === m && !state.lastAnswered.correct) extra += ' is-target-reveal';
+              else if (state.lastAnswered.guessMidi === m && !state.lastAnswered.correct) extra += ' is-miss';
+            }
+            const k = document.createElement('button');
+            k.type = 'button';
+            k.dataset.midi = String(m);
+            k.className = `piano-black ${extra}`;
+            k.style.left = `${leftPct.toFixed(3)}%`;
+            k.innerHTML = `<span class="font-mono-tech text-[8px] font-semibold pointer-events-none">${pcName(pc)}</span>`;
+            k.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              flashPianoKey(m);
+              submitPitchAnswer(pc, m);
+            });
+            strip.appendChild(k);
+          });
+        }
+      }
+
+      function flashPianoKey(midi) {
+        const el = document.querySelector(`#piano-strip [data-midi="${midi}"]`);
+        if (!el) return;
+        el.classList.add('is-active');
+        clearTimeout(el._ft);
+        el._ft = setTimeout(() => el.classList.remove('is-active'), 180);
+      }
+
+      function renderTelemetry() {
+        document.getElementById('stat-streak').textContent = String(state.streak);
+        document.getElementById('stat-trials').textContent = String(state.totalTrials);
+        document.getElementById('stat-accuracy').textContent = state.totalTrials > 0
+          ? `${Math.round((state.totalHits / state.totalTrials) * 100)}%`
+          : '—';
+        const med = computeMedian(state.allRts);
+        document.getElementById('stat-rt').textContent = med !== null ? `${med} ms` : '—';
+
+        renderConfusionMatrix();
+        renderWeakSpotBreakdown();
+      }
+
+      function renderConfusionMatrix() {
+        const grid = document.getElementById('confusion-matrix');
+        grid.innerHTML = '';
+        const readout = document.getElementById('cm-hover-readout');
+
+        // Header row
+        const corner = document.createElement('div');
+        corner.className = 'text-[8px] font-mono-tech text-slate-500 flex items-center justify-center';
+        corner.textContent = 'T\\G';
+        grid.appendChild(corner);
+
+        for (let c = 0; c < 12; c++) {
+          const h = document.createElement('div');
+          h.className = 'text-[9px] font-mono-tech text-slate-400 font-semibold flex items-center justify-center';
+          h.textContent = pcName(c);
+          grid.appendChild(h);
+        }
+
+        let maxCount = 1;
+        for (let r = 0; r < 12; r++) {
+          for (let c = 0; c < 12; c++) {
+            if (state.confusion[r][c] > maxCount) maxCount = state.confusion[r][c];
+          }
+        }
+
+        for (let r = 0; r < 12; r++) {
+          const rl = document.createElement('div');
+          rl.className = 'text-[9px] font-mono-tech text-slate-400 font-semibold flex items-center justify-end pr-1';
+          rl.textContent = pcName(r);
+          grid.appendChild(rl);
+
+          for (let c = 0; c < 12; c++) {
+            const cnt = state.confusion[r][c];
+            const cell = document.createElement('div');
+            cell.className = 'cm-cell';
+            const isDiag = r === c;
+            if (cnt > 0) {
+              const alpha = Math.min(0.92, 0.22 + (cnt / maxCount) * 0.7);
+              cell.style.backgroundColor = isDiag
+                ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
+                : `rgba(244, 63, 94, ${alpha.toFixed(2)})`;
+              cell.style.color = '#f8fafc';
+              cell.textContent = cnt > 99 ? '99' : String(cnt);
+            } else {
+              cell.style.backgroundColor = isDiag ? 'rgba(30, 41, 59, 0.55)' : 'rgba(15, 23, 42, 0.45)';
+              cell.style.color = 'transparent';
+            }
+
+            if (!isDiag && cnt > 0) {
+              cell.dataset.clickable = '1';
+              cell.addEventListener('click', () => {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                const now = ctx.currentTime + 0.02;
+                playStudioNote(60 + r, { when: now, duration: 0.42 });
+                playStudioNote(60 + c, { when: now + 0.45, duration: 0.55 });
+                showToast(`Audition: ${pcName(r)} → ${pcName(c)}`);
+              });
+            }
+            cell.addEventListener('mouseenter', () => {
+              readout.textContent = `Target ${pcName(r)} → ${pcName(c)} (${cnt})`;
+            });
+            grid.appendChild(cell);
+          }
+        }
+      }
+
+      function renderWeakSpotBreakdown() {
+        const top3El = document.getElementById('weakest-top3');
+        const barsEl = document.getElementById('per-note-bars');
+        const rows = [];
+        for (let pc = 0; pc < 12; pc++) {
+          const ns = state.noteStats[pc];
+          const acc = ns.trials > 0 ? ns.hits / ns.trials : null;
+          const med = computeMedian(ns.rts);
+          const weight = computeAdaptiveWeight(pc);
+          rows.push({ pc, trials: ns.trials, acc, med, weight });
+        }
+
+        const tested = rows.filter((r) => r.trials > 0).sort((a, b) => b.weight - a.weight);
+        top3El.innerHTML = '';
+        if (!tested.length) {
+          top3El.innerHTML = `<div class="col-span-3 rack-sub rounded-lg px-2.5 py-2 text-[11px] font-mono-tech text-slate-500 text-center">Complete trials to identify weak spots</div>`;
+        } else {
+          tested.slice(0, 3).forEach((r) => {
+            const pct = Math.round(r.acc * 100);
+            const card = document.createElement('div');
+            card.className = 'rack-sub rounded-lg px-2 py-1.5 text-center border border-rose-500/25';
+            card.innerHTML = `
+              <div class="font-mono-tech text-sm font-bold text-rose-300">${pcName(r.pc)}</div>
+              <div class="font-mono-tech text-[10px] text-slate-300">${pct}% • ${r.med ?? '—'}ms</div>
+            `;
+            top3El.appendChild(card);
+          });
+        }
+
+        barsEl.innerHTML = '';
+        rows.forEach((r) => {
+          const pct = r.acc !== null ? Math.round(r.acc * 100) : 0;
+          const barCol = r.acc === null ? '#334155' : (pct >= 85 ? '#10b981' : (pct >= 60 ? '#f59e0b' : '#f43f5e'));
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 text-[11px] font-mono-tech';
+          row.innerHTML = `
+            <span class="w-6 text-right text-slate-300 font-semibold">${pcName(r.pc)}</span>
+            <div class="flex-1 h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div class="h-full rounded-full transition-all" style="width:${r.trials > 0 ? pct : 0}%; background:${barCol}"></div>
+            </div>
+            <span class="w-10 text-right text-slate-400">${r.trials > 0 ? pct + '%' : '—'}</span>
+            <span class="w-14 text-right text-slate-500">${r.med !== null ? r.med + 'ms' : '—'}</span>
+          `;
+          barsEl.appendChild(row);
+        });
+      }
+
+      // =====================================================================
+      // 8. MODE SWITCHING, CONTROLS & SHORTCUTS
+      // =====================================================================
+      function switchMode(mode) {
+        clearDrillTimers();
+        if (mode !== 'sing') {
+          if (micActive) stopMic();
+          stopSingSliderLoop();
+        }
+        state.mode = mode;
+        state.awaitingAnswer = false;
+        state.stimulusReady = false;
+        state.lastAnswered = null;
+        state.lastMissDelta = null;
+        document.getElementById('btn-ab-compare').disabled = true;
+
+        if (mode === 'cold' && droneActive) stopDrone();
+
+        document.querySelectorAll('.mode-tab').forEach((btn) => {
+          const on = btn.dataset.mode === mode;
+          btn.className = `mode-tab rack-btn px-2.5 py-1.5 rounded-md text-xs font-semibold border ${
+            on ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40' : 'text-slate-400 border-transparent hover:text-slate-200'
+          }`;
+        });
+
+        document.getElementById('ctrl-key-group').classList.toggle('hidden', mode === 'cold' || mode === 'interval');
+        document.getElementById('ctrl-anchor-group').classList.toggle('hidden', mode !== 'functional' && mode !== 'sing');
+        document.getElementById('ctrl-drone-group').classList.toggle('hidden', mode === 'cold' || mode === 'interval');
+        document.getElementById('btn-resolve-toggle').classList.toggle('hidden', mode !== 'functional');
+        document.getElementById('btn-echowash-toggle').classList.toggle('hidden', mode !== 'cold');
+        document.getElementById('interval-dir-group').classList.toggle('hidden', mode !== 'interval');
+        document.getElementById('sandbox-oct-group').classList.toggle('hidden', mode !== 'sandbox');
+        document.getElementById('sing-ctrl-group').classList.toggle('hidden', mode !== 'sing');
+        document.getElementById('detune-ctrl-group').classList.toggle('hidden', mode !== 'detune');
+        document.getElementById('drill-transport').classList.toggle('hidden', mode === 'sandbox');
+        document.getElementById('curriculum-row').classList.toggle('hidden', mode === 'sandbox' || mode === 'detune');
+        document.getElementById('cent-meter-panel').classList.toggle('hidden', mode !== 'sing' && mode !== 'detune');
+        document.getElementById('sing-hold-wrap').classList.toggle('hidden', mode !== 'sing');
+        document.getElementById('sing-slider-wrap').classList.toggle('hidden', !(mode === 'sing' && state.singSliderActive));
+
+        if (mode === 'sing') {
+          document.getElementById('meter-title').textContent = `LIVE VOCAL PITCH METER (±${state.singToleranceCents}¢ TARGET)`;
+          if (state.singSliderActive) startSingSliderLoop();
+        } else if (mode === 'detune') {
+          document.getElementById('meter-title').textContent = 'MICRO-INTONATION REVEAL METER (±50¢)';
+        }
+
+        syncStatusPills();
+        renderCustomPoolPills();
+        renderResponseDeck();
+
+        if (mode === 'sandbox') {
+          document.getElementById('prompt-status').textContent = `SANDBOX • KEY OF ${pcName(state.rootPc)} • ${state.tuningMode}`;
+          document.getElementById('prompt-headline').textContent = 'Play any key or pad to audition pitch & tuning';
+          document.getElementById('prompt-detail').textContent = 'Toggle 12-TET vs JI 5-Limit against the Tonic Drone';
+          renderGrandStaff([{ midi: state.lastSandboxMidi, color: '#22d3ee', label: midiName(state.lastSandboxMidi) }], false);
+        } else if (mode === 'sing') {
+          document.getElementById('prompt-status').textContent = 'VOICE PRODUCTION STUDIO • READY';
+          document.getElementById('prompt-headline').innerHTML = 'Enable <span class="text-emerald-300 font-mono-tech">Mic</span> (or <span class="text-amber-300 font-mono-tech">Test Slider</span>) and press <span class="text-cyan-300 font-mono-tech">Next</span>';
+          document.getElementById('prompt-detail').textContent = `Adult YIN range 75–1100 Hz • Hold within ±${state.singToleranceCents}¢ for 400ms`;
+          renderGrandStaff([], false);
+          updateCentMeterVisual(0, 0, false, 'READY • PRESS NEXT');
+        } else if (mode === 'detune') {
+          document.getElementById('prompt-status').textContent = `MICRO-INTONATION LAB • ±${getActiveDetuneOffsetCents()}¢`;
+          document.getElementById('prompt-headline').innerHTML = 'Press <span class="text-cyan-300 font-mono-tech">Next</span> or <span class="text-cyan-300 font-mono-tech">Space</span> to judge Sharp / Flat / In-Tune';
+          document.getElementById('prompt-detail').textContent = 'Keys: ←/1 Flat • ↓/2 In-Tune • →/3 Sharp • [R] A/B Compare';
+          renderGrandStaff([], false);
+          updateCentMeterVisual(0, 0, false, 'READY • PRESS NEXT');
+        } else {
+          document.getElementById('prompt-status').textContent = 'READY • PRESS SPACE OR NEXT TO BEGIN';
+          document.getElementById('prompt-headline').innerHTML = 'Press <span class="text-cyan-300 font-mono-tech">Next</span> or <span class="text-cyan-300 font-mono-tech">Space</span> to start';
+          renderGrandStaff([], state.blindMode);
+        }
+        saveState();
+      }
+
+      function populateKeySelector() {
+        const sel = document.getElementById('sel-key');
+        sel.innerHTML = '';
+        for (let pc = 0; pc < 12; pc++) {
+          const opt = document.createElement('option');
+          opt.value = String(pc);
+          opt.textContent = pcName(pc);
+          if (pc === state.rootPc) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      function syncAllControlsUI() {
+        populateKeySelector();
+        document.getElementById('sel-timbre').value = state.timbreMode;
+        document.getElementById('sel-room').value = state.room;
+        document.getElementById('sel-key-rotate').value = String(state.keyRotateEvery);
+        document.getElementById('sel-anchor').value = state.anchorStyle;
+        document.getElementById('slider-drone-vol').value = String(Math.round(state.droneVol * 100));
+        document.getElementById('sel-octave-span').value = String(state.octaveSpan);
+
+        document.querySelectorAll('.tuning-btn').forEach((b) => {
+          const on = b.dataset.tuning === state.tuningMode;
+          b.className = `tuning-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech font-semibold ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'}`;
+        });
+        document.getElementById('btn-spelling').textContent = state.useFlats ? 'b Flats' : '# Sharps';
+        const lblMap = { pitch: 'Labels: Pitch', degree: 'Labels: Degree', both: 'Labels: Both' };
+        document.getElementById('btn-label-mode').textContent = lblMap[state.labelMode];
+
+        const blindBtn = document.getElementById('btn-blind-toggle');
+        blindBtn.textContent = `Blind: ${state.blindMode ? 'ON' : 'OFF'}`;
+        blindBtn.className = `rack-btn px-2 py-1 rounded-md text-[11px] font-medium border ${state.blindMode ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200' : 'bg-[#080e1c] border-slate-700 text-slate-400'}`;
+
+        const resBtn = document.getElementById('btn-resolve-toggle');
+        resBtn.textContent = `Auto-Resolve: ${state.autoResolve ? 'ON' : 'OFF'}`;
+        resBtn.className = `rack-btn px-2 py-1 rounded-md text-[11px] font-medium border ${state.autoResolve ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-[#080e1c] border-slate-700 text-slate-400'} ${state.mode !== 'functional' ? 'hidden' : ''}`;
+
+        const ewBtn = document.getElementById('btn-echowash-toggle');
+        ewBtn.textContent = `Echo Wash: ${state.echoWash ? 'ON' : 'OFF'}`;
+        ewBtn.className = `rack-btn px-2 py-1 rounded-md text-[11px] font-medium border ${state.echoWash ? 'bg-amber-500/15 border-amber-500/40 text-amber-200' : 'bg-[#080e1c] border-slate-700 text-slate-400'} ${state.mode !== 'cold' ? 'hidden' : ''}`;
+
+        const adBtn = document.getElementById('btn-adaptive-toggle');
+        adBtn.textContent = `Adaptive: ${state.adaptive ? 'ON' : 'OFF'}`;
+        adBtn.className = `rack-btn px-2 py-1 rounded-md text-[11px] font-medium border ${state.adaptive ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-[#080e1c] border-slate-700 text-slate-400'}`;
+        document.getElementById('adaptive-badge').textContent = state.adaptive ? 'WEIGHTED' : 'UNIFORM';
+
+        const aaBtn = document.getElementById('btn-autoadv');
+        aaBtn.textContent = `Auto-Next: ${state.autoAdvance ? 'ON' : 'OFF'}`;
+        aaBtn.className = `rack-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium border ${state.autoAdvance ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-400'}`;
+
+        document.getElementById('sel-sing-prompt').value = state.singPromptMode;
+        document.getElementById('sel-sing-tol').value = String(state.singToleranceCents);
+        const octBtn = document.getElementById('btn-sing-octflex');
+        octBtn.textContent = state.singOctaveFlex ? 'Octave Flex: ON' : 'Exact Octave';
+        octBtn.className = `rack-btn px-2 py-1 rounded-md text-[11px] font-medium border ${state.singOctaveFlex ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200' : 'bg-amber-500/15 border-amber-500/40 text-amber-200'}`;
+        document.getElementById('sel-detune-ctx').value = state.detuneContext;
+        document.getElementById('sel-detune-tier').value = state.detuneTier;
+
+        syncPresetButtons();
+        syncDroneUI();
+        syncMicUI();
+        syncStatusPills();
+      }
+
+      // Wire Controls
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+      document.getElementById('sel-timbre').addEventListener('change', (e) => {
+        state.timbreMode = e.target.value;
+        if (state.timbreMode !== 'random') state.currentTrialTimbre = state.timbreMode;
+        syncStatusPills();
+        saveState();
+      });
+      document.querySelectorAll('.tuning-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tuningMode = btn.dataset.tuning;
+          updateDronePitch();
+          syncAllControlsUI();
+          saveState();
+        });
+      });
+      document.getElementById('sel-room').addEventListener('change', (e) => {
+        applyRoomSpace(e.target.value);
+        saveState();
+      });
+      document.getElementById('sel-key').addEventListener('change', (e) => {
+        state.rootPc = Number(e.target.value);
+        updateDronePitch();
+        syncStatusPills();
+        renderResponseDeck();
+        saveState();
+      });
+      document.getElementById('sel-key-rotate').addEventListener('change', (e) => {
+        state.keyRotateEvery = Number(e.target.value);
+        saveState();
+      });
+      document.getElementById('sel-anchor').addEventListener('change', (e) => {
+        state.anchorStyle = e.target.value;
+        saveState();
+      });
+      document.getElementById('btn-play-anchor').addEventListener('click', () => playAnchorCadence());
+      document.getElementById('btn-drone-toggle').addEventListener('click', toggleDrone);
+      document.getElementById('slider-drone-vol').addEventListener('input', (e) => {
+        state.droneVol = Number(e.target.value) / 100;
+        if (droneGain && audioCtx) {
+          droneGain.gain.setTargetAtTime(Math.max(0.0001, state.droneVol * 0.24), audioCtx.currentTime, 0.03);
+        }
+        saveState();
+      });
+      document.getElementById('sel-octave-span').addEventListener('change', (e) => {
+        state.octaveSpan = Number(e.target.value);
+        saveState();
+      });
+      document.getElementById('btn-spelling').addEventListener('click', () => {
+        state.useFlats = !state.useFlats;
+        syncAllControlsUI();
+        renderCustomPoolPills();
+        renderResponseDeck();
+        renderTelemetry();
+        saveState();
+      });
+      document.getElementById('btn-label-mode').addEventListener('click', () => {
+        const order = ['both', 'pitch', 'degree'];
+        state.labelMode = order[(order.indexOf(state.labelMode) + 1) % order.length];
+        syncAllControlsUI();
+        renderResponseDeck();
+        saveState();
+      });
+      document.getElementById('btn-blind-toggle').addEventListener('click', () => {
+        state.blindMode = !state.blindMode;
+        syncAllControlsUI();
+        renderResponseDeck();
+        saveState();
+      });
+      document.getElementById('btn-resolve-toggle').addEventListener('click', () => {
+        state.autoResolve = !state.autoResolve;
+        syncAllControlsUI();
+        saveState();
+      });
+      document.getElementById('btn-echowash-toggle').addEventListener('click', () => {
+        state.echoWash = !state.echoWash;
+        syncAllControlsUI();
+        saveState();
+      });
+      document.getElementById('btn-adaptive-toggle').addEventListener('click', () => {
+        state.adaptive = !state.adaptive;
+        syncAllControlsUI();
+        saveState();
+      });
+      document.getElementById('btn-autoadv').addEventListener('click', () => {
+        state.autoAdvance = !state.autoAdvance;
+        syncAllControlsUI();
+        saveState();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (!PRESETS[p]) return;
+          state.activePreset = p;
+          state.poolMask = PRESETS[p].slice();
+          syncPresetButtons();
+          renderCustomPoolPills();
+          renderResponseDeck();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.idir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.intervalDir = btn.dataset.idir;
+          document.querySelectorAll('.idir-btn').forEach((b) => {
+            const on = b.dataset.idir === state.intervalDir;
+            b.className = `idir-btn rack-btn px-2 py-0.5 rounded text-[11px] font-semibold ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'}`;
+          });
+          syncStatusPills();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.soct-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sandboxOctShift = Number(btn.dataset.soct);
+          document.querySelectorAll('.soct-btn').forEach((b) => {
+            const on = Number(b.dataset.soct) === state.sandboxOctShift;
+            b.className = `soct-btn rack-btn px-2 py-0.5 rounded text-[11px] font-mono-tech ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'}`;
+          });
+          renderPianoStrip();
+        });
+      });
+
+      document.getElementById('btn-replay').addEventListener('click', replayCurrentQuestion);
+      document.getElementById('btn-next').addEventListener('click', () => startNextQuestion(true));
+      document.getElementById('btn-ab-compare').addEventListener('click', playABCompare);
+
+      // Sing Pitch & Micro-Intonation Controls
+      document.getElementById('btn-mic-toggle').addEventListener('click', toggleMic);
+      document.getElementById('sel-sing-prompt').addEventListener('change', (e) => {
+        state.singPromptMode = e.target.value;
+        saveState();
+      });
+      document.getElementById('sel-sing-tol').addEventListener('change', (e) => {
+        state.singToleranceCents = Number(e.target.value);
+        syncStatusPills();
+        if (state.mode === 'sing') {
+          document.getElementById('meter-title').textContent = `LIVE VOCAL PITCH METER (±${state.singToleranceCents}¢ TARGET)`;
+          updateCentMeterVisual(0, 0, false);
+        }
+        saveState();
+      });
+      document.getElementById('btn-sing-octflex').addEventListener('click', () => {
+        state.singOctaveFlex = !state.singOctaveFlex;
+        syncAllControlsUI();
+        saveState();
+      });
+      document.getElementById('btn-sing-slider-toggle').addEventListener('click', () => {
+        state.singSliderActive = !state.singSliderActive;
+        const wrap = document.getElementById('sing-slider-wrap');
+        wrap.classList.toggle('hidden', !state.singSliderActive);
+        if (state.singSliderActive) startSingSliderLoop();
+        else stopSingSliderLoop();
+      });
+      document.getElementById('sing-practice-slider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        document.getElementById('sing-slider-val').textContent = `${val >= 0 ? '+' : ''}${val}¢`;
+        if (state.mode === 'sing' && state.awaitingAnswer && state.targetMidi !== null) {
+          const targetFreq = midiToFreq(state.targetMidi, state.rootPc, state.tuningMode);
+          feedSingCentFrame(val, detunedFreq(targetFreq, val), performance.now());
+        }
+      });
+      document.getElementById('sel-detune-ctx').addEventListener('change', (e) => {
+        state.detuneContext = e.target.value;
+        saveState();
+      });
+      document.getElementById('sel-detune-tier').addEventListener('change', (e) => {
+        state.detuneTier = e.target.value;
+        syncStatusPills();
+        saveState();
+      });
+      document.querySelectorAll('.detune-ans-btn').forEach((btn) => {
+        btn.addEventListener('click', () => submitDetuneAnswer(btn.dataset.detuneAns));
+      });
+
+      // Export JSON & Reset Stats
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          app: 'PitchLab Studio v2.0',
+          exportedAt: new Date().toISOString(),
+          totalTrials: state.totalTrials,
+          totalHits: state.totalHits,
+          accuracyPct: state.totalTrials ? Math.round((state.totalHits / state.totalTrials) * 100) : 0,
+          medianRtMs: computeMedian(state.allRts),
+          confusionMatrix: state.confusion,
+          noteStats: state.noteStats,
+          intervalStats: state.intervalStats,
+          detuneStats: state.detuneStats
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pitchlab-studio-stats.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('Exported pitchlab-studio-stats.json');
+      });
+
+      document.getElementById('btn-reset-stats').addEventListener('click', () => {
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.totalTrials = 0;
+        state.totalHits = 0;
+        state.allRts = [];
+        state.confusion = createEmptyMatrix();
+        state.noteStats = createEmptyNoteStats();
+        state.intervalStats = createEmptyIntervalStats();
+        state.detuneStats = createEmptyDetuneStats();
+        saveState();
+        renderTelemetry();
+        showToast('Session stats & confusion matrix reset');
+      });
+
+      // Full-Screen Toggle
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl) {
+          const el = document.documentElement;
+          try {
+            const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+            if (p && typeof p.catch === 'function') p.catch(() => showToast('Full-screen restricted in preview frame'));
+          } catch (e) {}
+        } else {
+          try {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        document.getElementById('fs-label').textContent = document.fullscreenElement ? 'Exit Full' : 'Full Screen';
+      });
+
+      // =====================================================================
+      // 9. OPT-IN WEB MIDI IN & STUDIO KEYBOARD SHORTCUTS
+      // =====================================================================
+      let midiAccess = null;
+
+      function handleMidiMessage(evt) {
+        const data = evt && evt.data ? evt.data : [];
+        if (data.length < 3) return false;
+        const status = data[0];
+        const midi = data[1];
+        const vel = data[2];
+        if ((status & 0xf0) !== 0x90 || vel <= 0) return false;
+        const pc = ((midi % 12) + 12) % 12;
+        const velocity = Math.max(0.25, Math.min(1.0, vel / 127));
+        flashPianoKey(midi);
+        if (state.mode === 'sandbox') {
+          playSandboxNote(midi);
+        } else if (state.mode === 'functional' || state.mode === 'cold') {
+          submitPitchAnswer(pc, midi);
+        } else {
+          playStudioNote(midi, { velocity, duration: 0.65 });
+        }
+        return { pc, midi, velocity };
+      }
+
+      document.getElementById('btn-midi-toggle').addEventListener('click', async () => {
+        if (typeof navigator.requestMIDIAccess !== 'function') {
+          showToast('Web MIDI is not supported in this browser');
+          return;
+        }
+        try {
+          midiAccess = await navigator.requestMIDIAccess();
+          const attach = () => {
+            let count = 0;
+            midiAccess.inputs.forEach((inp) => {
+              inp.onmidimessage = handleMidiMessage;
+              count += 1;
+            });
+            state.midiConnected = true;
+            document.getElementById('midi-status-label').textContent = count > 0 ? `MIDI (${count})` : 'MIDI: On';
+            showToast(count > 0 ? `Connected ${count} MIDI input(s)` : 'MIDI ready — plug in a controller');
+          };
+          attach();
+          midiAccess.onstatechange = attach;
+        } catch (e) {
+          showToast('MIDI permission declined');
+        }
+      });
+
+      // Keyboard Shortcuts (Zero Conflicts)
+      const CHROMATIC_KEYS = {
+        a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+        const k = e.key.toLowerCase();
+
+        if (k === ' ') {
+          e.preventDefault();
+          replayCurrentQuestion();
+          return;
+        }
+        if (k === 'enter') {
+          e.preventDefault();
+          if (state.mode !== 'sandbox') startNextQuestion(true);
+          return;
+        }
+        if (k === 'r') {
+          playABCompare();
+          return;
+        }
+        if (k === 'c') {
+          if (state.mode === 'functional' || state.mode === 'sing') playAnchorCadence();
+          return;
+        }
+        if (k === 'd' && e.shiftKey) {
+          toggleDrone();
+          return;
+        }
+        // Micro-Intonation shortcuts
+        if (state.mode === 'detune') {
+          if (e.key === 'ArrowLeft' || k === '1') { e.preventDefault(); submitDetuneAnswer('flat'); return; }
+          if (e.key === 'ArrowDown' || k === '2') { e.preventDefault(); submitDetuneAnswer('intune'); return; }
+          if (e.key === 'ArrowRight' || k === '3') { e.preventDefault(); submitDetuneAnswer('sharp'); return; }
+        }
+        // Functional 1-7 scale degrees
+        if (state.mode === 'functional' && k >= '1' && k <= '7') {
+          const degIdx = Number(k) - 1;
+          const pc = degreeToPc(DIATONIC_OFFSETS[degIdx], state.rootPc);
+          submitPitchAnswer(pc);
+          return;
+        }
+        if (k in CHROMATIC_KEYS) {
+          const semi = CHROMATIC_KEYS[k];
+          const pc = semi % 12;
+          const base = 60 + (state.mode === 'sandbox' ? state.sandboxOctShift * 12 : 0);
+          submitPitchAnswer(pc, base + semi);
+          return;
+        }
+      });
+
+      // =====================================================================
+      // 10. AUTOMATED 18-GATE VERIFICATION SUITE (window.__pitchLabV2Tests)
+      // =====================================================================
+      window.__pitchLabV2Tests = async function runPitchLabV2Tests() {
+        const results = [];
+        const assert = (name, cond, detail = '') => {
+          results.push({ name, pass: Boolean(cond), detail });
+        };
+
+        // Snapshot live state & localStorage to restore cleanly in finally
+        const savedStorage = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })();
+        const snap = JSON.parse(JSON.stringify({
+          mode: state.mode,
+          timbreMode: state.timbreMode,
+          tuningMode: state.tuningMode,
+          room: state.room,
+          rootPc: state.rootPc,
+          keyRotateEvery: state.keyRotateEvery,
+          anchorStyle: state.anchorStyle,
+          droneVol: state.droneVol,
+          octaveSpan: state.octaveSpan,
+          useFlats: state.useFlats,
+          labelMode: state.labelMode,
+          blindMode: state.blindMode,
+          autoResolve: state.autoResolve,
+          echoWash: state.echoWash,
+          adaptive: state.adaptive,
+          autoAdvance: state.autoAdvance,
+          intervalDir: state.intervalDir,
+          activePreset: state.activePreset,
+          poolMask: state.poolMask,
+          intervalMask: state.intervalMask,
+          streak: state.streak,
+          bestStreak: state.bestStreak,
+          totalTrials: state.totalTrials,
+          totalHits: state.totalHits,
+          allRts: state.allRts,
+          confusion: state.confusion,
+          noteStats: state.noteStats,
+          intervalStats: state.intervalStats,
+          detuneStats: state.detuneStats,
+          singPromptMode: state.singPromptMode,
+          singToleranceCents: state.singToleranceCents,
+          singOctaveFlex: state.singOctaveFlex,
+          detuneContext: state.detuneContext,
+          detuneTier: state.detuneTier
+        }));
+        const wasDrone = droneActive;
+
+        try {
+          // Gate 1: 12-TET & 5-Limit JI Tuning Math
+          const fA4 = midiToFreq(69, 0, '12-TET');
+          const fC4 = midiToFreq(60, 0, '12-TET');
+          const fE4JI = midiToFreq(64, 0, 'JI-5Limit');
+          const cE4JI = getCentOffsetFrom12TET(64, 0, 'JI-5Limit');
+          assert(
+            '1. 12-TET & 5-Limit JI Tuning Math',
+            Math.abs(fA4 - 440) < 0.01 && Math.abs(fC4 - 261.63) < 0.05 && Math.abs(fE4JI - 327.03) < 0.05 && Math.abs(cE4JI + 13.69) < 0.05,
+            `A4=${fA4.toFixed(2)}, C4=${fC4.toFixed(2)}, E4_JI=${fE4JI.toFixed(2)} (${cE4JI.toFixed(2)}c)`
+          );
+
+          // Gate 2: All 6 Pure Web Audio Timbres
+          let timbresOk = true;
+          try {
+            TIMBRE_LIST.forEach((t) => playStudioNote(60, { timbre: t, duration: 0.08, velocity: 0.25 }));
+          } catch (e) {
+            timbresOk = false;
+          }
+          assert('2. All 6 Pure Web Audio Timbres', timbresOk && TIMBRE_LIST.length === 6);
+
+          // Gate 3: Tonic Drone Lifecycle
+          let droneOk = true;
+          try {
+            startDrone();
+            const onCheck = droneActive === true;
+            state.rootPc = 7;
+            updateDronePitch();
+            stopDrone();
+            droneOk = onCheck && droneActive === false;
+          } catch (e) {
+            droneOk = false;
+          }
+          assert('3. Tonic Drone Lifecycle', droneOk, `droneActive=${droneActive}`);
+
+          // Gate 4: Functional Degree & Key Mapping
+          const gDeg5 = degreeToPc(7, 7);
+          const aDegB3 = degreeToPc(3, 9);
+          assert('4. Functional Degree & Key Mapping', gDeg5 === 2 && aDegB3 === 0, `5_in_G=${gDeg5}, b3_in_A=${aDegB3}`);
+
+          // Gate 5: Pink-Noise Echo Wash Buffer
+          const ctx = ensureAudio();
+          const pbuf = createPinkNoiseBuffer(ctx);
+          const ch0 = pbuf.getChannelData(0);
+          let maxAbs = 0;
+          let allFinite = true;
+          for (let i = 0; i < ch0.length; i++) {
+            if (!Number.isFinite(ch0[i])) allFinite = false;
+            const a = Math.abs(ch0[i]);
+            if (a > maxAbs) maxAbs = a;
+          }
+          const expectedLen = Math.floor(ctx.sampleRate * 0.85);
+          assert(
+            '5. Pink-Noise Echo Wash Buffer',
+            allFinite && Math.abs(pbuf.length - expectedLen) <= 2 && maxAbs > 0 && maxAbs <= 0.35,
+            `len=${pbuf.length}, bounded=${maxAbs <= 0.35}`
+          );
+
+          // Gate 6: Interval Pair Engine & Matrix Isolation (v1.0 Fix)
+          state.confusion = createEmptyMatrix();
+          state.noteStats = createEmptyNoteStats();
+          state.intervalStats = createEmptyIntervalStats();
+          switchMode('interval');
+          state.intervalDir = 'asc';
+          startNextQuestion(false);
+          const ascOk = state.intervalPair && state.intervalPair.n2 > state.intervalPair.n1;
+          const ascSemi = state.intervalPair.semi;
+          const hitOk = submitIntervalAnswer(ascSemi) === true;
+          state.intervalDir = 'desc';
+          startNextQuestion(false);
+          const descOk = state.intervalPair && state.intervalPair.n2 < state.intervalPair.n1;
+          const descSemi = state.intervalPair.semi;
+          const wrongSemi = descSemi === 1 ? 2 : 1;
+          const missOk = submitIntervalAnswer(wrongSemi) === false;
+          const cmSum = state.confusion.flat().reduce((a, b) => a + b, 0);
+          const ivTotal = Object.values(state.intervalStats).reduce((a, b) => a + b.trials, 0);
+          assert(
+            '6. Interval Pair Engine & Matrix Isolation',
+            ascOk && descOk && hitOk && missOk && ivTotal === 2 && cmSum === 0,
+            `ivTotal=${ivTotal}, cmSum=${cmSum}`
+          );
+
+          // Gate 7: Adaptive Weak-Spot Sampler
+          state.noteStats = createEmptyNoteStats();
+          state.noteStats[4] = { hits: 0, trials: 10, rts: [1800, 1800, 1800] };
+          state.noteStats[0] = { hits: 10, trials: 10, rts: [500, 500, 500] };
+          state.adaptive = true;
+          const wWeak = computeAdaptiveWeight(4);
+          const wMastered = computeAdaptiveWeight(0);
+          let weakDraws = 0;
+          const testPool = [0, 2, 4, 5, 7, 9, 11];
+          for (let i = 0; i < 400; i++) {
+            if (sampleNextTargetPc(testPool) === 4) weakDraws++;
+          }
+          assert(
+            '7. Adaptive Weak-Spot Sampler',
+            wWeak > wMastered * 2.5 && weakDraws > 70,
+            `wWeak=${wWeak.toFixed(2)}, wMastered=${wMastered.toFixed(2)}, draws=${weakDraws}/400`
+          );
+
+          // Gate 8: 12×12 Confusion Matrix & Median RT
+          state.confusion = createEmptyMatrix();
+          state.noteStats = createEmptyNoteStats();
+          state.allRts = [];
+          state.totalTrials = 0;
+          state.totalHits = 0;
+          state.keyRotateEvery = 0;
+          switchMode('functional');
+          recordTrialResult(2, 2, 600);
+          recordTrialResult(2, 4, 1400);
+          recordTrialResult(2, 2, 1000);
+          const med = computeMedian(state.noteStats[2].rts);
+          assert(
+            '8. 12×12 Confusion Matrix & Median RT',
+            state.confusion[2][2] === 2 && state.confusion[2][4] === 1 && med === 1000,
+            `hits=${state.noteStats[2].hits}/${state.noteStats[2].trials}, med=${med}`
+          );
+
+          // Gate 9: A/B Miss Compare Delta & Pre-Stimulus Guard (v1.0 Fix)
+          switchMode('functional');
+          state.rootPc = 0;
+          state.targetPc = 4;
+          state.targetMidi = 64;
+          state.awaitingAnswer = true;
+          state.stimulusReady = false;
+          const blockedEarly = submitPitchAnswer(5, 65) === false && state.awaitingAnswer === true;
+          state.stimulusReady = true;
+          state.trialStartMs = performance.now() - 420;
+          submitPitchAnswer(5, 65);
+          const abEnabled = !document.getElementById('btn-ab-compare').disabled;
+          assert(
+            '9. A/B Miss Compare Delta & Pre-Stimulus Guard',
+            blockedEarly && state.lastMissDelta === 1 && abEnabled,
+            `blockedEarly=${blockedEarly}, delta=${state.lastMissDelta}, abEnabled=${abEnabled}`
+          );
+
+          // Gate 10: Web MIDI In Chromatic Mapping
+          switchMode('sandbox');
+          const midiResOn = handleMidiMessage({ data: [0x90, 66, 96] });
+          const midiResOff = handleMidiMessage({ data: [0x80, 66, 0] });
+          assert(
+            '10. Web MIDI In Chromatic Mapping',
+            midiResOn && midiResOn.pc === 6 && midiResOn.midi === 66 && midiResOff === false,
+            `on=${JSON.stringify(midiResOn)}, off=${midiResOff}`
+          );
+
+          // Gate 11: Grand Staff SVG (Treble & Bass)
+          const svgTreble = buildGrandStaffSVG([{ midi: 74, color: '#22d3ee', label: 'D5' }], false);
+          const svgBass = buildGrandStaffSVG([{ midi: 50, color: '#fbbf24', label: 'D3' }], false);
+          assert(
+            '11. Grand Staff SVG (Treble & Bass)',
+            svgTreble.startsWith('<svg') && svgTreble.includes('<circle') && svgBass.startsWith('<svg') && svgBass.includes('<circle') && svgTreble.includes('D5') && svgBass.includes('D3')
+          );
+
+          // Gate 12: Persistence & Clean 6-Mode Navigation
+          let navOk = true;
+          try {
+            ['functional', 'cold', 'interval', 'sing', 'detune', 'sandbox', 'functional'].forEach((m) => switchMode(m));
+            saveState();
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            navOk = parsed.mode === 'functional' && Array.isArray(parsed.confusion) && parsed.confusion.length === 12 && Boolean(parsed.detuneStats);
+          } catch (e) {
+            navOk = false;
+          }
+          assert('12. Persistence & Clean 6-Mode Navigation', navOk);
+
+          // Gate 13: Deferred Key Rotation Check (v1.0 Fix)
+          switchMode('functional');
+          state.rootPc = 0;
+          state.keyRotateEvery = 5;
+          state.totalTrials = 4;
+          state.pendingKeyRotate = false;
+          recordTrialResult(0, 0, 500);
+          const stayedDuringReveal = state.rootPc === 0 && state.pendingKeyRotate === true;
+          startNextQuestion(false);
+          const rotatedOnNext = state.rootPc !== 0 && state.pendingKeyRotate === false;
+          assert(
+            '13. Deferred Key Rotation Check',
+            stayedDuringReveal && rotatedOnNext,
+            `stayed=${stayedDuringReveal}, rotatedTo=${state.rootPc}`
+          );
+
+          // Gate 14: Adult-Range YIN Pitch Accuracy (Pure DSP Gate)
+          const sr = 44100;
+          const genSine = (f) => {
+            const buf = new Float32Array(2048);
+            for (let i = 0; i < 2048; i++) buf[i] = 0.5 * Math.sin(2 * Math.PI * f * i / sr);
+            return buf;
+          };
+          const centsErr = (got, exp) => Math.abs(1200 * Math.log2(got / exp));
+          const rE2 = detectPitchYIN(genSine(82.41), sr);
+          const rC3 = detectPitchYIN(genSine(130.81), sr);
+          const rA4 = detectPitchYIN(genSine(440.00), sr);
+          const rSil = detectPitchYIN(new Float32Array(2048), sr);
+          const eE2 = rE2.voiced ? centsErr(rE2.freq, 82.41) : 999;
+          const eC3 = rC3.voiced ? centsErr(rC3.freq, 130.81) : 999;
+          const eA4 = rA4.voiced ? centsErr(rA4.freq, 440.00) : 999;
+          assert(
+            '14. Adult-Range YIN Pitch Accuracy',
+            rE2.voiced && eE2 <= 6 && rC3.voiced && eC3 <= 6 && rA4.voiced && eA4 <= 6 && rSil.voiced === false,
+            `E2=${eE2.toFixed(2)}c, C3=${eC3.toFixed(2)}c, A4=${eA4.toFixed(2)}c, sil=${rSil.voiced}`
+          );
+
+          // Gate 15: YIN Octave-Flex vs. Exact-Octave Cent Mapping
+          const errFlex = computeVocalCentError(220, 69, { octaveFlexible: true, rootPc: 0, tuningMode: '12-TET' });
+          const errExact = computeVocalCentError(220, 69, { octaveFlexible: false, rootPc: 0, tuningMode: '12-TET' });
+          assert(
+            '15. YIN Octave-Flex vs. Exact-Octave Mapping',
+            Math.abs(errFlex.centsOff) < 1 && errFlex.octaveDelta === -1 && Math.abs(errExact.centsOff + 1200) < 1,
+            `flex=${errFlex.centsOff.toFixed(2)}c (oct=${errFlex.octaveDelta}), exact=${errExact.centsOff.toFixed(1)}c`
+          );
+
+          // Gate 16: Sing Pitch Mode Hold-to-Lock Gate
+          switchMode('sing');
+          state.singToleranceCents = 20;
+          state.keyRotateEvery = 0;
+          state.autoAdvance = false;
+          startNextQuestion(false);
+          const hitsBeforeSing = state.totalHits;
+          const streakBeforeSing = state.streak;
+          const t0Sing = 10000;
+          feedSingCentFrame(35, 449, t0Sing);
+          feedSingCentFrame(35, 449, t0Sing + 100);
+          const notSolvedWide = state.awaitingAnswer === true;
+          for (let step = 1; step <= 10; step++) {
+            feedSingCentFrame(6, 441.5, t0Sing + 100 + step * 50);
+          }
+          const lockedSing = state.awaitingAnswer === false && state.totalHits === hitsBeforeSing + 1 && state.streak === streakBeforeSing + 1;
+          assert(
+            '16. Sing Pitch Hold-to-Lock Gate',
+            notSolvedWide && lockedSing,
+            `notSolvedWide=${notSolvedWide}, locked=${lockedSing}`
+          );
+
+          // Gate 17: Micro-Intonation Detune Math & Grading Gate
+          const f440p15 = detunedFreq(440, 15);
+          const expected440p15 = 440 * Math.pow(2, 15 / 1200);
+          const mathOk = Math.abs(f440p15 - expected440p15) < 0.01;
+          switchMode('detune');
+          state.detuneTier = 'adaptive';
+          state.detuneStats = createEmptyDetuneStats();
+          state.autoAdvance = false;
+          // 3 consecutive hits should tighten adaptiveCents from 25 -> 23
+          let detHitsOk = true;
+          for (let i = 0; i < 3; i++) {
+            startNextQuestion(false);
+            if (!submitDetuneAnswer(state.detuneTrial.answer)) detHitsOk = false;
+          }
+          const tightened = state.detuneStats.adaptiveCents === 23;
+          // 1 wrong answer should widen 23 -> 26
+          startNextQuestion(false);
+          const wrongAns = state.detuneTrial.answer === 'sharp' ? 'flat' : 'sharp';
+          const wrongOk = submitDetuneAnswer(wrongAns) === false;
+          const widened = state.detuneStats.adaptiveCents === 26;
+          assert(
+            '17. Micro-Intonation Detune Math & Adaptive Grading',
+            mathOk && detHitsOk && tightened && wrongOk && widened,
+            `f=${f440p15.toFixed(2)}, tightened=${tightened}, widened=${widened}`
+          );
+
+          // Gate 18: Mic Cleanup Invariant
+          let micCleanOk = true;
+          try {
+            switchMode('sing');
+            stopMic();
+            switchMode('functional');
+            micCleanOk = micActive === false;
+          } catch (e) {
+            micCleanOk = false;
+          }
+          assert('18. Mic Cleanup Invariant', micCleanOk, `micActive=${micActive}`);
+        } finally {
+          clearDrillTimers();
+          stopMic();
+          stopSingSliderLoop();
+          if (wasDrone && !droneActive) startDrone();
+          if (!wasDrone && droneActive) stopDrone();
+          Object.assign(state, snap);
+          state.awaitingAnswer = false;
+          state.stimulusReady = false;
+          state.pendingKeyRotate = false;
+          state.lastAnswered = null;
+          state.lastMissDelta = null;
+          try {
+            if (savedStorage === null) localStorage.removeItem(STORAGE_KEY);
+            else localStorage.setItem(STORAGE_KEY, savedStorage);
+          } catch (e) {}
+          syncAllControlsUI();
+          switchMode(state.mode);
+          renderTelemetry();
+        }
+
+        const passed = results.filter((r) => r.pass).length;
+        const summary = { passed, failed: results.length - passed, total: results.length, results };
+        console.log('[PitchLab Studio v2.0 Self-Test]', summary);
+        return summary;
+      };
+      window.__pitchLabV1Tests = window.__pitchLabV2Tests;
+
+      // =====================================================================
+      // 11. INITIALIZATION GUARD
+      // =====================================================================
+      window.addEventListener('load', () => {
+        loadState();
+        syncAllControlsUI();
+        renderPianoStrip();
+        switchMode(state.mode);
+        renderTelemetry();
+        if (window.location.search.includes('selftest=1')) {
+          setTimeout(() => window.__pitchLabV2Tests(), 250);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

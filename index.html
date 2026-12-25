@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starlight Apps</title>
+<style>
+  :root { --fg:#1b1b1f; --muted:#5b5b66; --card:#ffffff; --border:#e4e4ea; --accent:#4f46e5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         color:var(--fg); background:#f7f7fa; line-height:1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  li a { font-weight: 650; font-size: 1.08rem; color: var(--accent); text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  li p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.86rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Starlight Apps</h1>
+  <p class="sub">Self-contained browser apps. Open one, or add it to your Home Screen for full-screen standalone mode.</p>
+  <ul>
+    <li><a href="paint-lab/">Rainbow Paint Lab v7 — Starlight Color Studio</a>
+        <p>A painting app for iPad.</p></li>
+    <li><a href="note-lab/">Rainbow Note Lab v5.0.1 — Duet, Mood Skies &amp; Keepsakes</a>
+        <p>A note-lab app for iPad.</p></li>
+    <li><a href="pitchlab/">PitchLab Studio v2.0 — Voice Production &amp; Micro-Intonation Lab</a>
+        <p>A voice production and intonation lab.</p></li>
+    <li><a href="word-lab/">Rainbow Word Lab v2.0 — Starlight Spelling Studio</a>
+        <p>A spelling studio for iPad.</p></li>
+  </ul>
+  <footer>Each app is a single self-contained HTML file. No build step, no backend, no account.</footer>
+</main>
+</body>
+</html>
