@@ -1,0 +1,3881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rainbow Voice Lab" />
+  <title>Rainbow Voice Lab v1.0.1 — Starlight Voice &amp; Sampler Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #090b1a;
+      --bg-mid: #131836;
+      --card-bg: rgba(18, 23, 52, 0.78);
+      --subcard-bg: rgba(28, 35, 76, 0.68);
+      --card-border: rgba(167, 139, 250, 0.28);
+      --glow-a: rgba(168, 85, 247, 0.32);
+      --glow-b: rgba(56, 189, 248, 0.24);
+      --accent-pink: #f472b6;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-mint: #34d399;
+      --accent-lavender: #c084fc;
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+    }
+
+    body[data-sky="dawn"] {
+      --bg-deep: #1a0d26;
+      --bg-mid: #311442;
+      --card-bg: rgba(45, 20, 62, 0.76);
+      --subcard-bg: rgba(68, 29, 88, 0.66);
+      --card-border: rgba(244, 114, 182, 0.36);
+      --glow-a: rgba(244, 114, 182, 0.36);
+      --glow-b: rgba(251, 191, 36, 0.26);
+    }
+
+    body[data-sky="forest"] {
+      --bg-deep: #07191c;
+      --bg-mid: #0d2e33;
+      --card-bg: rgba(12, 38, 44, 0.78);
+      --subcard-bg: rgba(18, 56, 62, 0.68);
+      --card-border: rgba(52, 211, 153, 0.34);
+      --glow-a: rgba(52, 211, 153, 0.32);
+      --glow-b: rgba(56, 189, 248, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Animated Starfield & Ambient Glow */
+    #starfield-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #ambient-glow {
+      position: fixed;
+      inset: -10%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 18%, var(--glow-a), transparent 46%),
+        radial-gradient(circle at 82% 24%, var(--glow-b), transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(244, 114, 182, 0.16), transparent 52%);
+      filter: blur(42px);
+      transition: background 0.6s ease;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    #app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+    }
+
+    body.fullscreen-mode #app-shell {
+      max-width: 100%;
+      padding: 10px 16px 20px;
+    }
+
+    /* Luminous Dark Glass Cards */
+    .kid-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 26px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        0 14px 36px rgba(3, 5, 18, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .kid-subcard {
+      background: var(--subcard-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      box-shadow:
+        0 8px 20px rgba(4, 6, 22, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Chunky 3D Toy Buttons */
+    .chunky-btn {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 600;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 5px 0 rgba(6, 8, 26, 0.65),
+        0 8px 18px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .chunky-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .chunky-btn:active, .chunky-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 rgba(6, 8, 26, 0.65),
+        0 3px 10px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .chunky-btn.active-toggle {
+      box-shadow:
+        0 3px 0 rgba(6, 8, 26, 0.65),
+        0 0 20px rgba(244, 114, 182, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .rec-btn-idle {
+      background: linear-gradient(135deg, #fb7185 0%, #ef4444 55%, #e11d48 100%);
+      color: #fff;
+      box-shadow:
+        0 6px 0 #881337,
+        0 0 26px rgba(244, 63, 94, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .rec-btn-recording {
+      background: linear-gradient(135deg, #f43f5e 0%, #f97316 100%);
+      color: #fff;
+      animation: recPulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 5px 0 #9a3412, 0 0 18px rgba(251, 113, 133, 0.7); }
+      50% { box-shadow: 0 5px 0 #9a3412, 0 0 36px rgba(251, 191, 36, 0.95); }
+    }
+
+    /* Navigation Tabs */
+    .nav-tab {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 600;
+      border-radius: 18px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.92), rgba(236, 72, 153, 0.92));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.48);
+      box-shadow: 0 4px 0 rgba(88, 28, 135, 0.8), 0 0 22px rgba(236, 72, 153, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Pip Animations */
+    @keyframes pipHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-12px) scale(1.06, 0.96); }
+      65% { transform: translateY(-4px) scale(0.98, 1.04); }
+    }
+
+    .pip-hopping {
+      animation: pipHop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes tailSwish {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    #pip-tail {
+      transform-origin: 78px 72px;
+      animation: tailSwish 2.6s ease-in-out infinite;
+    }
+
+    /* Rotary Dial & Interactive Touch Zones */
+    .rotary-knob-wrap {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .rotary-knob-wrap:active {
+      cursor: grabbing;
+    }
+
+    #waveform-canvas, #bend-pad, #pitch-ribbon-area, .piano-keys-grid {
+      touch-action: none;
+    }
+
+    /* Sculpted 3D Rainbow Crystal Piano Keys */
+    .crystal-key {
+      position: relative;
+      border-radius: 18px 18px 24px 24px;
+      border: 2px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        0 8px 0 rgba(8, 10, 30, 0.65),
+        0 12px 24px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.18);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px 14px;
+      min-height: 158px;
+    }
+
+    .crystal-key.pressed {
+      transform: translateY(5px) scale(0.985);
+      box-shadow:
+        0 3px 0 rgba(8, 10, 30, 0.65),
+        0 0 28px rgba(255, 255, 255, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7);
+      filter: brightness(1.18);
+    }
+
+    /* Beat Pads & Grid */
+    .chop-pad {
+      border-radius: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 7px 0 rgba(6, 8, 24, 0.68),
+        0 10px 22px rgba(0, 0, 0, 0.34),
+        inset 0 2px 0 rgba(255, 255, 255, 0.42);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+    }
+
+    .chop-pad.hit {
+      transform: translateY(4px) scale(0.97);
+      box-shadow:
+        0 2px 0 rgba(6, 8, 24, 0.68),
+        0 0 28px rgba(255, 255, 255, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      filter: brightness(1.2);
+    }
+
+    .beat-cell {
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.62);
+      transition: transform 0.1s ease, background 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .beat-cell.on {
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 14px var(--cell-glow, rgba(244, 114, 182, 0.65)), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .beat-cell.current-step {
+      outline: 2.5px solid #fbbf24;
+      outline-offset: 1px;
+      transform: scale(1.06);
+    }
+
+    /* Rainbow Range Sliders */
+    input[type="range"].rainbow-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fbbf24);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].rainbow-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #a855f7;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Toast */
+    #toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      z-index: 80;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    #toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Fullscreen Modal Overlay */
+    #fullscreen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(9, 11, 26, 0.92);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #fullscreen-modal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body data-sky="night">
+  <canvas id="starfield-bg" aria-hidden="true"></canvas>
+  <div id="ambient-glow" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="app-shell" class="space-y-3">
+    <!-- Top Header & Pip Mascot Strip -->
+    <header class="kid-card px-3.5 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Title & Pip -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="pip-btn" type="button" title="Tap Pip!" class="relative shrink-0 w-16 h-16 rounded-2xl bg-indigo-950/60 border border-purple-400/30 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+            <svg id="pip-svg" viewBox="0 0 100 100" class="w-15 h-15 overflow-visible" aria-label="Pip the Starlight Kitty">
+              <!-- Swishing Tail -->
+              <path id="pip-tail" d="M 76 74 Q 96 68 92 50 Q 90 42 84 46" fill="none" stroke="#c084fc" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Headphone Band -->
+              <path d="M 21 48 C 21 15, 79 15, 79 48" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M 24 46 C 24 20, 76 20, 76 46" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+              <!-- Ears -->
+              <polygon points="26,39 32,19 44,32" fill="#d8b4fe" stroke="#a855f7" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="74,39 68,19 56,32" fill="#d8b4fe" stroke="#a855f7" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="30,35 33,24 40,32" fill="#f9a8d4" />
+              <polygon points="70,35 67,24 60,32" fill="#f9a8d4" />
+              <!-- Body -->
+              <ellipse cx="50" cy="78" rx="22" ry="15" fill="#c084fc" />
+              <ellipse cx="50" cy="80" rx="12" ry="9" fill="#f3e8ff" opacity="0.85" />
+              <!-- Head -->
+              <ellipse cx="50" cy="52" rx="26" ry="22" fill="#d8b4fe" stroke="#a855f7" stroke-width="2" />
+              <!-- Star Forehead Gem -->
+              <polygon points="50,34 52,38 56,38 53,41 54,45 50,42.5 46,45 47,41 44,38 48,38" fill="#fbbf24" />
+              <!-- Glowing Starlight Headphones -->
+              <g id="pip-headphones">
+                <rect x="15" y="40" width="11" height="22" rx="5.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.8" />
+                <rect x="74" y="40" width="11" height="22" rx="5.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.8" />
+                <circle cx="20.5" cy="51" r="3" fill="#f472b6" />
+                <circle cx="79.5" cy="51" r="3" fill="#f472b6" />
+              </g>
+              <!-- Eyes (Pointer-tracking pupils) -->
+              <circle cx="39" cy="52" r="5.5" fill="#1e1b4b" />
+              <circle cx="61" cy="52" r="5.5" fill="#1e1b4b" />
+              <circle id="pip-pupil-l" cx="40.5" cy="50.5" r="2.1" fill="#ffffff" />
+              <circle id="pip-pupil-r" cx="62.5" cy="50.5" r="2.1" fill="#ffffff" />
+              <!-- Cheeks -->
+              <ellipse cx="32" cy="58" rx="4" ry="2.2" fill="#f472b6" opacity="0.65" />
+              <ellipse cx="68" cy="58" rx="4" ry="2.2" fill="#f472b6" opacity="0.65" />
+              <!-- Nose & Reactive Mouth -->
+              <polygon points="48,57 52,57 50,59.5" fill="#ec4899" />
+              <ellipse id="pip-mouth" cx="50" cy="63" rx="4" ry="2" fill="#831843" />
+              <!-- Whiskers -->
+              <line x1="25" y1="55" x2="31" y2="56" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="25" y1="60" x2="31" y2="59" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="75" y1="55" x2="69" y2="56" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="75" y1="60" x2="69" y2="59" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Sparkly Studio Microphone -->
+              <g id="pip-mic" transform="translate(67, 62) rotate(18)">
+                <rect x="4" y="10" width="4.5" height="16" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1" />
+                <circle cx="6.2" cy="7" r="6" fill="#f472b6" stroke="#fde047" stroke-width="1.8" />
+                <line x1="2" y1="7" x2="10.4" y2="7" stroke="#ffffff" stroke-width="1.2" opacity="0.8" />
+                <circle cx="4" cy="4.5" r="1.2" fill="#ffffff" />
+              </g>
+            </svg>
+          </button>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-pink-300 via-purple-200 to-sky-300 bg-clip-text text-transparent leading-tight">
+                Rainbow Voice Lab
+              </h1>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-100">v1.0.1</span>
+            </div>
+            <div id="pip-speech" class="mt-1 text-xs sm:text-sm text-sky-100 bg-indigo-950/65 border border-sky-400/25 rounded-xl px-2.5 py-1 inline-block max-w-full truncate">
+              ✨ Tap Record or a Try-a-Sound pill, then twist the silly dials!
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Controls: Sky Switcher, Stars, Fullscreen -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center bg-slate-950/55 border border-white/15 rounded-2xl p-1 gap-1" role="group" aria-label="Sky World Switcher">
+            <button type="button" data-sky-btn="night" class="sky-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600/80 text-white">🌌 Night Sky</button>
+            <button type="button" data-sky-btn="dawn" class="sky-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">🌅 Candy Dawn</button>
+            <button type="button" data-sky-btn="forest" class="sky-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">🧚 Fairy Forest</button>
+          </div>
+
+          <div id="star-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-500/20 border border-amber-300/45 text-amber-200 font-display font-bold text-sm sm:text-base">
+            <span>⭐</span>
+            <span id="star-count">0</span>
+          </div>
+
+          <button id="fullscreen-btn" type="button" class="chunky-btn px-3 py-1.5 text-xs sm:text-sm bg-slate-800/90 text-sky-100" title="Stage Full-Screen">
+            🖥️ Full Screen
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation Bar -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Studio Modes">
+        <button type="button" data-tab="studio" class="nav-tab active text-sm sm:text-base">🎙️ Voice Studio</button>
+        <button type="button" data-tab="piano" class="nav-tab text-sm sm:text-base">🎹 Voice Piano</button>
+        <button type="button" data-tab="beats" class="nav-tab text-sm sm:text-base">🥁 Beat &amp; Chop Pad</button>
+        <button type="button" data-tab="soundbox" class="nav-tab text-sm sm:text-base">🎒 Sound Box</button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: VOICE STUDIO ==================== -->
+    <section id="tab-studio" class="tab-panel space-y-3">
+      <!-- Transport & Starter Pack -->
+      <div class="kid-card p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Giant Record Button with Countdown Ring -->
+          <button id="btn-record" type="button" class="chunky-btn rec-btn-idle px-4 py-3 text-base sm:text-lg min-w-[205px] relative">
+            <svg id="rec-ring-svg" class="w-7 h-7 -rotate-90 shrink-0" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="4" />
+              <circle id="rec-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round" />
+            </svg>
+            <span id="rec-btn-label">🔴 Record My Voice</span>
+            <span id="rec-timer" class="text-xs font-mono bg-black/25 px-1.5 py-0.5 rounded-lg">0.0s / 6.0s</span>
+          </button>
+
+          <button id="btn-play" type="button" class="chunky-btn px-4 py-3 text-base bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-bold">
+            ▶️ Play
+          </button>
+
+          <button id="btn-loop" type="button" class="chunky-btn px-3.5 py-3 text-sm sm:text-base bg-gradient-to-br from-sky-500 to-indigo-600 text-white active-toggle">
+            🔁 Loop: ON
+          </button>
+
+          <button id="btn-reverse" type="button" class="chunky-btn px-3.5 py-3 text-sm sm:text-base bg-gradient-to-br from-violet-500 to-purple-700 text-white">
+            ⏪ Backwards: OFF
+          </button>
+
+          <button id="btn-trim" type="button" class="chunky-btn px-3.5 py-3 text-sm sm:text-base bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-bold">
+            ✂️ Trim Silence
+          </button>
+
+          <button id="btn-random-fx" type="button" class="chunky-btn px-3.5 py-3 text-sm sm:text-base bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white">
+            🎲 Random Silly FX
+          </button>
+        </div>
+
+        <!-- Try a Sound Quick-Load Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-200/90">Try a Sound:</span>
+          <button type="button" data-starter="meow" class="starter-pill chunky-btn px-3 py-1.5 text-xs sm:text-sm bg-fuchsia-500/35 text-pink-100">🐱 Meow</button>
+          <button type="button" data-starter="beep" class="starter-pill chunky-btn px-3 py-1.5 text-xs sm:text-sm bg-sky-500/35 text-sky-100">🤖 Beep</button>
+          <button type="button" data-starter="boing" class="starter-pill chunky-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-500/35 text-emerald-100">🐸 Boing</button>
+          <button type="button" data-starter="pop" class="starter-pill chunky-btn px-3 py-1.5 text-xs sm:text-sm bg-amber-500/35 text-amber-100">✨ Pop</button>
+          <span id="clip-meta-pill" class="ml-auto text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950/70 border border-indigo-300/25 text-indigo-100">
+            🐱 Pip "Meow!" • 1.05s
+          </span>
+        </div>
+
+        <!-- Interactive Rainbow Waveform & Draggable Loop Handles -->
+        <div class="kid-subcard p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-slate-300 px-1">
+            <span>🌈 Drag the <strong class="text-amber-300">⭐ Start</strong> &amp; <strong class="text-pink-300">⭐ End</strong> handles to loop a funny syllable!</span>
+            <span id="loop-region-readout" class="font-mono text-sky-200">0.00s – 1.05s</span>
+          </div>
+          <div class="relative w-full h-32 sm:h-36 rounded-2xl overflow-hidden bg-slate-950/75 border border-white/10">
+            <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Silly Character Presets -->
+      <div class="kid-card p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base sm:text-lg font-bold text-pink-200">🎭 Silly Character Voices</h2>
+          <span id="active-preset-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-300/40 text-pink-100">🐱 Normal</span>
+        </div>
+        <div id="preset-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- 4 Giant Rotary Dials + Robot/Room + Touch & Bend Strip -->
+      <div class="kid-card p-3.5 sm:p-4 space-y-3.5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="dials-grid">
+          <!-- Populated dynamically with SVG Rotary Knobs -->
+        </div>
+
+        <!-- Switches + Touch & Bend Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div class="lg:col-span-5 kid-subcard p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <button id="btn-robot" type="button" class="chunky-btn px-4 py-2.5 text-sm sm:text-base bg-slate-800/90 text-cyan-100 flex-1 min-w-[140px]">
+              🤖 Robot: OFF
+            </button>
+            <div class="flex items-center bg-slate-950/60 border border-white/15 rounded-2xl p-1 gap-1" role="group" aria-label="Space Room">
+              <button type="button" data-room="cozy" class="room-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600/80 text-white">🏠 Cozy</button>
+              <button type="button" data-room="hall" class="room-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300">🌌 Hall</button>
+              <button type="button" data-room="cave" class="room-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300">🏔️ Cave</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 kid-subcard p-3 flex flex-col justify-center gap-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-purple-200">🌀 Touch &amp; Bend Strip (DJ Whammy Bar!)</span>
+              <span id="bend-readout" class="font-mono text-amber-300">0.0 st</span>
+            </div>
+            <div id="bend-pad" class="relative h-12 rounded-2xl bg-gradient-to-r from-indigo-700/70 via-fuchsia-600/60 to-amber-500/70 border border-white/25 overflow-hidden cursor-ew-resize flex items-center justify-between px-3 text-xs font-bold text-white/85">
+              <span>🦖 -7</span>
+              <span class="opacity-65">Drag Left / Right</span>
+              <span>+7 🐿️</span>
+              <div id="bend-thumb" class="absolute top-1 bottom-1 w-9 -ml-4.5 rounded-xl bg-white/90 border-2 border-purple-500 shadow-lg pointer-events-none flex items-center justify-center text-sm" style="left: 50%;">
+                ⭐
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOICE PIANO ==================== -->
+    <section id="tab-piano" class="tab-panel hidden space-y-3">
+      <div class="kid-card p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-sky-200">🎹 Voice Piano — Play Your Voice!</h2>
+            <p class="text-xs sm:text-sm text-slate-300">Tap or slide your finger across the rainbow crystal keys (or press <span class="font-mono text-amber-200">A S D F G H J K</span>)!</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Octave Shift -->
+            <div class="flex items-center bg-slate-950/60 border border-white/15 rounded-2xl p-1 gap-1" role="group" aria-label="Octave Shift">
+              <button type="button" data-oct="0.5" class="oct-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300">🐻 Low</button>
+              <button type="button" data-oct="1" class="oct-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600/80 text-white">🐱 Normal</button>
+              <button type="button" data-oct="2" class="oct-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300">🐿️ High</button>
+            </div>
+
+            <!-- Pitch-Slide Ribbon Toggle -->
+            <button id="btn-ribbon-toggle" type="button" class="chunky-btn px-3.5 py-2 text-xs sm:text-sm bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-white">
+              🌀 Pitch-Slide Ribbon: OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- 8 Sculpted 3D Rainbow Scale Keys -->
+        <div id="piano-keys-wrap" class="piano-keys-grid grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Continuous Pitch-Slide Ribbon -->
+        <div id="pitch-ribbon-wrap" class="hidden kid-subcard p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+            <span class="text-pink-200">✨ Starlight Slide — Press &amp; glide your finger to swoop your voice!</span>
+            <span id="ribbon-note-readout" class="font-mono text-amber-300">Do (1.00x)</span>
+          </div>
+          <div id="pitch-ribbon-area" class="relative h-28 rounded-2xl border-2 border-white/30 overflow-hidden cursor-pointer flex items-center justify-between px-4 font-display font-bold text-white/90 text-sm sm:text-base" style="background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899);">
+            <span>Do</span><span>Re</span><span>Mi</span><span>Fa</span><span>So</span><span>La</span><span>Ti</span><span>Do!</span>
+            <div id="ribbon-orb" class="hidden absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white/90 border-4 border-amber-300 shadow-[0_0_24px_#fff] pointer-events-none flex items-center justify-center text-xl">
+              🌟
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BEAT & CHOP PAD ==================== -->
+    <section id="tab-beats" class="tab-panel hidden space-y-3">
+      <div class="kid-card p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-emerald-200">🥁 Beat &amp; Chop Pad</h2>
+            <p class="text-xs sm:text-sm text-slate-300">Chop your voice into 4 bouncy pads or record 4 funny mouth sounds!</p>
+          </div>
+          <div class="flex items-center bg-slate-950/60 border border-white/15 rounded-2xl p-1 gap-1" role="group" aria-label="Beat Pad Mode">
+            <button type="button" data-padmode="autochop" class="padmode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/80 text-slate-950">✂️ Auto-Chop My Voice</button>
+            <button type="button" data-padmode="separate" class="padmode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300">🎙️ 4 Separate Pads</button>
+          </div>
+        </div>
+
+        <!-- 4 Giant Bouncy Pads -->
+        <div id="chop-pads-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- 8-Step Funny Voice Beat Grid -->
+        <div class="kid-subcard p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-beat-play" type="button" class="chunky-btn px-4 py-2 text-sm sm:text-base bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-bold">
+                ▶️ Play Beat
+              </button>
+              <button id="btn-beat-groove" type="button" class="chunky-btn px-3.5 py-2 text-xs sm:text-sm bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white">
+                🪄 Silly Groove
+              </button>
+              <button id="btn-beat-clear" type="button" class="chunky-btn px-3.5 py-2 text-xs sm:text-sm bg-slate-700/90 text-slate-100">
+                🫧 Clear
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 min-w-[200px]">
+              <span class="text-base">🐢</span>
+              <input id="bpm-slider" type="range" min="70" max="150" value="108" class="rainbow-slider flex-1" aria-label="Beat Tempo BPM" />
+              <span class="text-base">🐇</span>
+              <span id="bpm-readout" class="font-mono text-xs sm:text-sm font-bold text-amber-300 w-16 text-right">108 BPM</span>
+            </div>
+          </div>
+
+          <div id="beat-grid-wrap" class="space-y-2">
+            <!-- 4 rows x 8 steps populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SOUND BOX ==================== -->
+    <section id="tab-soundbox" class="tab-panel hidden space-y-3">
+      <div class="kid-card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-amber-200">🎒 Sound Box &amp; .WAV Keepsakes</h2>
+            <p class="text-xs sm:text-sm text-slate-300">Save up to 6 favorite voice clips with their silly FX, or download a real <code>.WAV</code> keepsake!</p>
+          </div>
+          <button id="btn-export-current-wav" type="button" class="chunky-btn px-4 py-2.5 text-sm sm:text-base bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold">
+            🎧 Save Current Studio Clip as .WAV
+          </button>
+        </div>
+
+        <!-- Save Current Sound Panel -->
+        <div class="kid-subcard p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-purple-200 uppercase tracking-wider">Pick a Sticker &amp; Save:</div>
+            <div id="sticker-picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="clip-name-input" type="text" maxlength="24" placeholder="My Silly Sound" class="px-3 py-2 rounded-xl bg-slate-950/75 border border-white/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 w-44 sm:w-52" />
+            <button id="btn-save-clip" type="button" class="chunky-btn px-4 py-2.5 text-sm sm:text-base bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 font-bold">
+              💾 Save to Sound Box
+            </button>
+          </div>
+        </div>
+
+        <!-- Saved Clips Gallery -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm sm:text-base font-bold text-sky-200">Saved Voice Clips (<span id="saved-count">0</span> / 6)</h3>
+          </div>
+          <div id="saved-clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fullscreen Stage Modal (Safe fallback & immersive mode) -->
+  <div id="fullscreen-modal" role="dialog" aria-modal="true" aria-label="Starlight Stage Mode">
+    <div class="kid-card p-5 max-w-md w-full text-center space-y-4">
+      <div class="text-4xl">🌟🎙️✨</div>
+      <h2 class="text-2xl font-bold text-pink-200">Starlight Stage Mode</h2>
+      <p class="text-sm text-slate-200">Tap below to expand Rainbow Voice Lab edge-to-edge on your screen, or return to normal view anytime.</p>
+      <div class="flex justify-center gap-3">
+        <button id="btn-fs-confirm" type="button" class="chunky-btn px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white">✨ Toggle Full Screen</button>
+        <button id="btn-fs-close" type="button" class="chunky-btn px-4 py-2.5 bg-slate-700 text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="kid-card px-4 py-2.5 text-sm font-bold text-amber-100 border-amber-300/45 shadow-2xl"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =====================================================================
+     * 1. CONSTANTS, PRESETS & STATE
+     * ===================================================================== */
+    const STORAGE_KEY = 'rainbow_voice_lab_v1_state';
+    const IDB_NAME = 'rainbow_voice_lab_db';
+    const IDB_STORE = 'clips';
+    const MAX_RECORD_SEC = 6.0;
+    const MAX_PAD_RECORD_SEC = 2.5;
+    const MAX_SAVED_CLIPS = 6;
+    const MIN_LOOP_SPAN = 0.15;
+
+    const SKY_THEMES = {
+      night: {
+        name: 'Night Sky',
+        aurora: ['#a855f7', '#38bdf8', '#f472b6'],
+        pipMsg: '🌌 Night Sky! Ready to make cosmic voice magic?'
+      },
+      dawn: {
+        name: 'Candy Dawn',
+        aurora: ['#f472b6', '#fbbf24', '#c084fc'],
+        pipMsg: '🌅 Candy Dawn! Sweet cotton-candy sound waves!'
+      },
+      forest: {
+        name: 'Fairy Forest',
+        aurora: ['#34d399', '#38bdf8', '#a3e635'],
+        pipMsg: '🧚 Fairy Forest! Fireflies love silly echoes!'
+      }
+    };
+
+    const CHARACTER_PRESETS = [
+      { id: 'normal',   label: '🐱 Normal',          speed: 1.00, tone: 0,   wobble: 0,  echo: 10, robot: false, reverse: false, room: 'cozy', color: 'from-indigo-500/80 to-purple-600/80' },
+      { id: 'chipmunk', label: '🐿️ Chipmunk',        speed: 1.75, tone: 25,  wobble: 0,  echo: 12, robot: false, reverse: false, room: 'cozy', color: 'from-amber-500/85 to-orange-500/85' },
+      { id: 'monster',  label: '🦖 Giant Monster',   speed: 0.58, tone: -45, wobble: 10, echo: 35, robot: false, reverse: false, room: 'cave', color: 'from-emerald-500/85 to-teal-700/85' },
+      { id: 'robot',    label: '🤖 Space Robot',     speed: 1.00, tone: 35,  wobble: 0,  echo: 28, robot: true,  reverse: false, room: 'hall', color: 'from-cyan-500/85 to-blue-600/85' },
+      { id: 'alien',    label: '👽 Wobbly Alien',    speed: 1.25, tone: 15,  wobble: 85, echo: 48, robot: false, reverse: false, room: 'hall', color: 'from-lime-500/85 to-emerald-600/85' },
+      { id: 'under',    label: '🫧 Underwater',      speed: 0.88, tone: -82, wobble: 42, echo: 32, robot: false, reverse: false, room: 'cave', color: 'from-sky-500/85 to-indigo-600/85' },
+      { id: 'radio',    label: '📻 Tiny Radio',      speed: 1.08, tone: 82,  wobble: 0,  echo: 8,  robot: false, reverse: false, room: 'cozy', color: 'from-rose-500/85 to-pink-600/85' },
+      { id: 'ghost',    label: '👻 Backwards Ghost', speed: 0.82, tone: -20, wobble: 30, echo: 65, robot: false, reverse: true,  room: 'cave', color: 'from-violet-500/85 to-fuchsia-700/85' }
+    ];
+
+    const DIAL_CONFIGS = [
+      {
+        key: 'speed', label: 'Speed & Pitch', leftEmoji: '🦖', rightEmoji: '🐿️',
+        min: 0.40, max: 2.20, def: 1.00, step: 0.01, color: '#f472b6',
+        format: (v) => `${v.toFixed(2)}x`
+      },
+      {
+        key: 'tone', label: 'Tone Filter', leftEmoji: '🫧', rightEmoji: '📻',
+        min: -100, max: 100, def: 0, step: 1, color: '#38bdf8',
+        format: (v) => (v > 0 ? `+${Math.round(v)}` : `${Math.round(v)}`)
+      },
+      {
+        key: 'wobble', label: 'Alien Wobble', leftEmoji: '😌', rightEmoji: '👽',
+        min: 0, max: 100, def: 0, step: 1, color: '#a3e635',
+        format: (v) => `${Math.round(v)}%`
+      },
+      {
+        key: 'echo', label: 'Echo Cave', leftEmoji: '🤫', rightEmoji: '🏔️',
+        min: 0, max: 85, def: 18, step: 1, color: '#c084fc',
+        format: (v) => `${Math.round(v)}%`
+      }
+    ];
+
+    const PIANO_KEYS = [
+      { solfege: 'Do',  note: 'C4', key: 'A', semitone: 0,  bg: 'linear-gradient(180deg,#fb7185,#e11d48)' },
+      { solfege: 'Re',  note: 'D4', key: 'S', semitone: 2,  bg: 'linear-gradient(180deg,#fb923c,#ea580c)' },
+      { solfege: 'Mi',  note: 'E4', key: 'D', semitone: 4,  bg: 'linear-gradient(180deg,#facc15,#ca8a04)' },
+      { solfege: 'Fa',  note: 'F4', key: 'F', semitone: 5,  bg: 'linear-gradient(180deg,#4ade80,#16a34a)' },
+      { solfege: 'So',  note: 'G4', key: 'G', semitone: 7,  bg: 'linear-gradient(180deg,#38bdf8,#0284c7)' },
+      { solfege: 'La',  note: 'A4', key: 'H', semitone: 9,  bg: 'linear-gradient(180deg,#818cf8,#4f46e5)' },
+      { solfege: 'Ti',  note: 'B4', key: 'J', semitone: 11, bg: 'linear-gradient(180deg,#c084fc,#9333ea)' },
+      { solfege: 'Do!', note: 'C5', key: 'K', semitone: 12, bg: 'linear-gradient(180deg,#f472b6,#db2777)' }
+    ];
+
+    const PAD_STYLES = [
+      { idx: 0, badge: '🔴 1', name: 'Pad 1', bg: 'linear-gradient(145deg,#fb7185,#e11d48)', glow: 'rgba(244,63,94,0.7)', cellBg: '#f43f5e' },
+      { idx: 1, badge: '🟡 2', name: 'Pad 2', bg: 'linear-gradient(145deg,#facc15,#d97706)', glow: 'rgba(250,204,21,0.7)', cellBg: '#eab308' },
+      { idx: 2, badge: '🟢 3', name: 'Pad 3', bg: 'linear-gradient(145deg,#34d399,#059669)', glow: 'rgba(52,211,153,0.7)', cellBg: '#10b981' },
+      { idx: 3, badge: '🔵 4', name: 'Pad 4', bg: 'linear-gradient(145deg,#38bdf8,#2563eb)', glow: 'rgba(56,189,248,0.7)', cellBg: '#0ea5e9' }
+    ];
+
+    const STICKERS = ['🐱', '🦄', '🚀', '🦖', '🤖', '👽', '🌈', '👑'];
+    const ROOM_WET = { cozy: 0.05, hall: 0.18, cave: 0.42 };
+
+    const state = {
+      activeTab: 'studio',
+      skyTheme: 'night',
+      stars: 0,
+      hasRecordedOnce: false,
+      clipName: 'Pip "Meow!"',
+      clipEmoji: '🐱',
+      activePresetId: 'normal',
+      speed: 1.00,
+      tone: 0,
+      wobble: 0,
+      echo: 18,
+      robotOn: false,
+      reversed: false,
+      loopOn: true,
+      room: 'cozy',
+      bendSemitones: 0,
+      loopStart: 0,
+      loopEnd: 1.0,
+      isPlaying: false,
+      isRecording: false,
+      recordingPadIdx: -1,
+      pianoOctave: 1,
+      ribbonMode: false,
+      padMode: 'autochop',
+      padFlipped: [false, false, false, false],
+      beatBpm: 108,
+      beatPlaying: false,
+      beatStep: -1,
+      beatGrid: [
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [0, 1, 0, 1, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 1]
+      ],
+      selectedSticker: '🐱',
+      savedClips: []
+    };
+
+    /* =====================================================================
+     * 2. AUDIO ENGINE & DETERMINISTIC DSP UTILITIES
+     * ===================================================================== */
+    let audioCtx = null;
+    let masterBus = null;
+    let starterPack = {};
+    let activeBuffer = null;
+    let activeReversedBuffer = null;
+    let padBuffers = [null, null, null, null];
+    let padReversedBuffers = [null, null, null, null];
+
+    // Live Studio playback references
+    let liveSource = null;
+    let liveWobbleOsc = null;
+    let liveWobbleGain = null;
+    let liveStartTime = 0;
+    let liveOffsetSec = 0;
+    let livePlayheadSec = 0;
+    let liveLastFrameTime = 0;
+
+    // Live Pitch-Slide Ribbon references
+    let ribbonSource = null;
+    let ribbonWobbleOsc = null;
+    let ribbonWobbleGain = null;
+
+    // Recording references (ZERO feedback invariant)
+    let micStream = null;
+    let micSource = null;
+    let micProcessor = null;
+    let micSilentSink = null;
+    let micRoutedToDestination = false;
+    let recordChunks = [];
+    let recordStartPerf = 0;
+    let recordRaf = 0;
+
+    // Beat Scheduler
+    let beatTimerId = null;
+    let beatNextNoteTime = 0;
+    let beatCurrentStep = 0;
+
+    // Dial animation state
+    let dialAnimRaf = 0;
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function computeOutputDuration(bufferSpanSec, playbackRate) {
+      return Math.max(0.05, bufferSpanSec / Math.max(0.25, playbackRate));
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextCtor();
+        buildMasterBus(audioCtx);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function createImpulseResponse(ctx, seconds, decay) {
+      const rate = ctx.sampleRate;
+      const length = Math.max(1, Math.floor(rate * seconds));
+      const impulse = ctx.createBuffer(2, length, rate);
+      let seed = Math.floor(seconds * 10000 + decay * 100);
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return (seed / 0xffffffff) * 2 - 1;
+      };
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = rand() * env * 0.55;
+        }
+      }
+      return impulse;
+    }
+
+    function buildMasterBus(ctx) {
+      const input = ctx.createGain();
+      input.gain.value = 1.0;
+
+      // Ring Modulator (Robot FX)
+      const ringDry = ctx.createGain();
+      ringDry.gain.value = 1.0;
+
+      const ringWet = ctx.createGain();
+      ringWet.gain.value = 0.0;
+
+      const ringModNode = ctx.createGain();
+      ringModNode.gain.value = 0.0;
+
+      const ringCarrier = ctx.createOscillator();
+      ringCarrier.type = 'sine';
+      ringCarrier.frequency.value = 52;
+      const ringCarrierAmp = ctx.createGain();
+      ringCarrierAmp.gain.value = 1.0;
+      ringCarrier.connect(ringCarrierAmp);
+      ringCarrierAmp.connect(ringModNode.gain);
+      ringCarrier.start();
+
+      input.connect(ringDry);
+      input.connect(ringModNode);
+      ringModNode.connect(ringWet);
+
+      const postRing = ctx.createGain();
+      ringDry.connect(postRing);
+      ringWet.connect(postRing);
+
+      // Tone Biquad Filter
+      const toneFilter = ctx.createBiquadFilter();
+      toneFilter.type = 'peaking';
+      toneFilter.frequency.value = 1000;
+      toneFilter.Q.value = 1.0;
+      toneFilter.gain.value = 0;
+      postRing.connect(toneFilter);
+
+      // Dry / Echo / Space Reverb Split
+      const dryGain = ctx.createGain();
+      dryGain.gain.value = 1.0;
+      toneFilter.connect(dryGain);
+
+      // Echo Delay Loop (0.22s slapback + 2600 Hz warm lowpass damping)
+      const echoSend = ctx.createGain();
+      echoSend.gain.value = 0.18;
+      const echoDelay = ctx.createDelay(1.0);
+      echoDelay.delayTime.value = 0.22;
+      const echoDamp = ctx.createBiquadFilter();
+      echoDamp.type = 'lowpass';
+      echoDamp.frequency.value = 2600;
+      const echoFeedback = ctx.createGain();
+      echoFeedback.gain.value = 0.25;
+
+      toneFilter.connect(echoSend);
+      echoSend.connect(echoDelay);
+      echoDelay.connect(echoDamp);
+      echoDamp.connect(echoFeedback);
+      echoFeedback.connect(echoDelay);
+
+      // Space Convolver
+      const roomSend = ctx.createGain();
+      roomSend.gain.value = ROOM_WET.cozy;
+      const convolver = ctx.createConvolver();
+      const impulses = {
+        cozy: createImpulseResponse(ctx, 0.35, 3.2),
+        hall: createImpulseResponse(ctx, 1.35, 2.5),
+        cave: createImpulseResponse(ctx, 2.45, 2.0)
+      };
+      convolver.buffer = impulses.cozy;
+      toneFilter.connect(roomSend);
+      roomSend.connect(convolver);
+
+      // Master Safety Limiter (DynamicsCompressorNode) + Analyser + MasterGain
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 16;
+      compressor.ratio.value = 6;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.15;
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = 0.88;
+
+      dryGain.connect(compressor);
+      echoDamp.connect(compressor);
+      convolver.connect(compressor);
+      compressor.connect(analyser);
+      analyser.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      masterBus = {
+        input, ringDry, ringWet, toneFilter,
+        echoSend, echoFeedback, roomSend, convolver, impulses,
+        compressor, analyser, masterGain, currentRoom: 'cozy'
+      };
+      applyFxToGraph(masterBus, ctx.currentTime);
+    }
+
+    function applyFxToGraph(bus, now) {
+      if (!bus) return;
+      const t = now || 0;
+      const tc = 0.03;
+
+      // Robot Ring Modulator (75% wet / 25% dry when on)
+      bus.ringDry.gain.setTargetAtTime(state.robotOn ? 0.25 : 1.0, t, tc);
+      bus.ringWet.gain.setTargetAtTime(state.robotOn ? 0.75 : 0.0, t, tc);
+
+      // Tone Filter morph
+      const tone = clamp(state.tone, -100, 100);
+      if (tone < -10) {
+        bus.toneFilter.type = 'lowpass';
+        const norm = (Math.abs(tone) - 10) / 90; // 0..1
+        const freq = 6000 * Math.pow(320 / 6000, norm);
+        bus.toneFilter.frequency.setTargetAtTime(freq, t, tc);
+        bus.toneFilter.Q.setTargetAtTime(1.2 + norm * 2.4, t, tc);
+      } else if (tone > 10) {
+        bus.toneFilter.type = tone > 55 ? 'bandpass' : 'highpass';
+        const norm = (tone - 10) / 90;
+        const freq = 220 * Math.pow(1800 / 220, norm);
+        bus.toneFilter.frequency.setTargetAtTime(freq, t, tc);
+        bus.toneFilter.Q.setTargetAtTime(1.0 + norm * 2.0, t, tc);
+      } else {
+        bus.toneFilter.type = 'peaking';
+        bus.toneFilter.frequency.setTargetAtTime(1000, t, tc);
+        bus.toneFilter.gain.setTargetAtTime(0, t, tc);
+        bus.toneFilter.Q.setTargetAtTime(1.0, t, tc);
+      }
+
+      // Echo Cave
+      const echoNorm = clamp(state.echo, 0, 85) / 100;
+      bus.echoSend.gain.setTargetAtTime(echoNorm * 0.92, t, tc);
+      bus.echoFeedback.gain.setTargetAtTime(Math.min(0.72, echoNorm * 0.78), t, tc);
+
+      // Room Reverb
+      const roomKey = ROOM_WET[state.room] !== undefined ? state.room : 'cozy';
+      if (bus.currentRoom !== roomKey && bus.impulses && bus.impulses[roomKey]) {
+        bus.convolver.buffer = bus.impulses[roomKey];
+        bus.currentRoom = roomKey;
+      }
+      bus.roomSend.gain.setTargetAtTime(ROOM_WET[roomKey], t, tc);
+
+      // Live playbackRate & Wobble LFO
+      const bendRatio = Math.pow(2, clamp(state.bendSemitones, -7, 7) / 12);
+      const effectiveSpeed = clamp(state.speed, 0.40, 2.20) * bendRatio;
+      if (liveSource) {
+        try {
+          liveSource.playbackRate.setTargetAtTime(effectiveSpeed, t, 0.02);
+        } catch (_) {}
+      }
+      if (liveWobbleOsc && liveWobbleGain) {
+        const wobNorm = clamp(state.wobble, 0, 100) / 100;
+        liveWobbleOsc.frequency.setTargetAtTime(5 + wobNorm * 6, t, 0.03);
+        liveWobbleGain.gain.setTargetAtTime(wobNorm * 340, t, 0.03);
+      }
+    }
+
+    // --- Pure Deterministic Buffer Utilities ---
+    function createReversedBuffer(ctx, srcBuffer) {
+      const channels = srcBuffer.numberOfChannels;
+      const len = srcBuffer.length;
+      const out = ctx.createBuffer(channels, len, srcBuffer.sampleRate);
+      for (let ch = 0; ch < channels; ch++) {
+        const src = srcBuffer.getChannelData(ch);
+        const dst = out.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          dst[i] = src[len - 1 - i];
+        }
+      }
+      return out;
+    }
+
+    function mirrorLoopRegion(startSec, endSec, durationSec) {
+      const dur = Math.max(0, durationSec);
+      const revStart = Math.max(0, dur - endSec);
+      const revEnd = Math.min(dur, dur - startSec);
+      return { start: revStart, end: revEnd };
+    }
+
+    function trimSilenceBuffer(ctx, srcBuffer, threshold = 0.02, padSec = 0.06) {
+      const sr = srcBuffer.sampleRate;
+      const len = srcBuffer.length;
+      const ch0 = srcBuffer.getChannelData(0);
+      let first = 0;
+      let last = len - 1;
+
+      while (first < len && Math.abs(ch0[first]) < threshold) first++;
+      while (last > first && Math.abs(ch0[last]) < threshold) last--;
+
+      if (first >= last) {
+        return srcBuffer;
+      }
+
+      const padSamples = Math.floor(padSec * sr);
+      const startIdx = Math.max(0, first - padSamples);
+      const endIdx = Math.min(len - 1, last + padSamples);
+      const newLen = Math.max(Math.floor(sr * 0.16), endIdx - startIdx + 1);
+      const out = ctx.createBuffer(srcBuffer.numberOfChannels, newLen, sr);
+      const fadeSamples = Math.min(Math.floor(0.01 * sr), Math.floor(newLen / 4));
+
+      for (let ch = 0; ch < srcBuffer.numberOfChannels; ch++) {
+        const src = srcBuffer.getChannelData(ch);
+        const dst = out.getChannelData(ch);
+        for (let i = 0; i < newLen; i++) {
+          const sIdx = startIdx + i;
+          let sample = sIdx < len ? src[sIdx] : 0;
+          if (i < fadeSamples) sample *= i / fadeSamples;
+          if (i >= newLen - fadeSamples) sample *= (newLen - 1 - i) / fadeSamples;
+          dst[i] = sample;
+        }
+      }
+      return out;
+    }
+
+    function computeAutoChopSlices(durationSec, count = 4) {
+      const dur = Math.max(0.2, durationSec);
+      const sliceDur = dur / count;
+      const slices = [];
+      for (let i = 0; i < count; i++) {
+        slices.push({
+          index: i,
+          start: i * sliceDur,
+          end: (i + 1) * sliceDur,
+          duration: sliceDur
+        });
+      }
+      return slices;
+    }
+
+    function getPianoRatio(keyIndex) {
+      const clampedIdx = clamp(Math.round(keyIndex), 0, PIANO_KEYS.length - 1);
+      return Math.pow(2, PIANO_KEYS[clampedIdx].semitone / 12);
+    }
+
+    // --- Built-In Starter Sound Pack (4 Pure Web Audio Synthesized Clips) ---
+    function generateStarterSoundPack(ctx) {
+      const sr = ctx.sampleRate;
+      const pack = {};
+
+      // 1. Pip "Meow!" (Klatt-inspired 3-formant meow + pitch contour)
+      {
+        const dur = 1.05;
+        const len = Math.floor(sr * dur);
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        let phase = 0;
+        let f1p = 0, f2p = 0, f3p = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          const u = t / dur;
+          // Rising then falling kitty meow pitch (440 -> 720 -> 370 Hz)
+          const f0 = u < 0.35
+            ? 440 + (u / 0.35) * 280
+            : 720 - ((u - 0.35) / 0.65) * 350;
+          phase += (2 * Math.PI * f0) / sr;
+          // Formant glide ("m-ee-aa-oo-w")
+          const f1 = 420 + Math.sin(u * Math.PI) * 520;
+          const f2 = 1950 - u * 1050;
+          const f3 = 2750 - u * 450;
+          f1p += (2 * Math.PI * f1) / sr;
+          f2p += (2 * Math.PI * f2) / sr;
+          f3p += (2 * Math.PI * f3) / sr;
+
+          const env = Math.sin(Math.pow(u, 0.72) * Math.PI);
+          const glottal = Math.sin(phase) + 0.45 * Math.sin(2 * phase) + 0.22 * Math.sin(3 * phase);
+          const vowel = 0.52 * Math.sin(f1p) * (0.6 + 0.4 * Math.sin(phase))
+                      + 0.30 * Math.sin(f2p) * (0.5 + 0.5 * Math.sin(phase))
+                      + 0.14 * Math.sin(f3p) * Math.sin(phase);
+          data[i] = clamp((glottal * 0.34 + vowel * 0.46) * env * 0.85, -0.95, 0.95);
+        }
+        pack.meow = { id: 'meow', name: 'Pip "Meow!"', emoji: '🐱', buffer: buf };
+      }
+
+      // 2. Robot "Beep-Boop!"
+      {
+        const dur = 0.95;
+        const len = Math.floor(sr * dur);
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        const notes = [
+          { t0: 0.04, t1: 0.24, fStart: 660, fEnd: 880 },
+          { t0: 0.28, t1: 0.52, fStart: 520, fEnd: 440 },
+          { t0: 0.56, t1: 0.88, fStart: 780, fEnd: 1046 }
+        ];
+        let ph = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          let sample = 0;
+          for (const n of notes) {
+            if (t >= n.t0 && t <= n.t1) {
+              const u = (t - n.t0) / (n.t1 - n.t0);
+              const f = n.fStart + (n.fEnd - n.fStart) * u;
+              ph += (2 * Math.PI * f) / sr;
+              const env = Math.sin(u * Math.PI);
+              const sq = Math.tanh(2.4 * Math.sin(ph));
+              const ring = Math.sin(2 * Math.PI * 56 * t);
+              sample = (sq * 0.55 + sq * ring * 0.35) * env * 0.78;
+              break;
+            }
+          }
+          data[i] = clamp(sample, -0.95, 0.95);
+        }
+        pack.beep = { id: 'beep', name: 'Robot "Beep-Boop!"', emoji: '🤖', buffer: buf };
+      }
+
+      // 3. Frog "Boing!"
+      {
+        const dur = 0.92;
+        const len = Math.floor(sr * dur);
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        let ph = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          const u = t / dur;
+          const pitchSweep = 140 + 460 * Math.pow(u, 0.52) + Math.sin(2 * Math.PI * 16 * t) * 48 * (1 - u * 0.5);
+          ph += (2 * Math.PI * pitchSweep) / sr;
+          const env = Math.min(1, t / 0.015) * Math.exp(-u * 2.6);
+          const fm = Math.sin(ph + 1.3 * Math.sin(ph * 2.02) * (1 - u));
+          data[i] = clamp(fm * env * 0.88, -0.95, 0.95);
+        }
+        pack.boing = { id: 'boing', name: 'Frog "Boing!"', emoji: '🐸', buffer: buf };
+      }
+
+      // 4. Magic "Whoosh-Pop!"
+      {
+        const dur = 0.90;
+        const len = Math.floor(sr * dur);
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        let seed = 424242;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return (seed / 0xffffffff) * 2 - 1;
+        };
+        let lp = 0;
+        let popPh = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          let sample = 0;
+          if (t < 0.48) {
+            const u = t / 0.48;
+            const alpha = 0.03 + u * 0.28;
+            lp += alpha * (rand() - lp);
+            sample += lp * Math.sin(u * Math.PI) * 0.72;
+          }
+          if (t >= 0.44 && t < 0.62) {
+            const u = (t - 0.44) / 0.18;
+            const f = 240 + u * 980;
+            popPh += (2 * Math.PI * f) / sr;
+            sample += Math.sin(popPh) * Math.exp(-u * 7.5) * 0.9;
+          }
+          if (t >= 0.50) {
+            const u = (t - 0.50) / 0.40;
+            const chime = Math.sin(2 * Math.PI * 1046.5 * t) * 0.5 + Math.sin(2 * Math.PI * 1568 * t) * 0.35;
+            sample += chime * Math.exp(-u * 4.5) * 0.48;
+          }
+          data[i] = clamp(sample, -0.95, 0.95);
+        }
+        pack.pop = { id: 'pop', name: 'Magic "Whoosh-Pop!"', emoji: '✨', buffer: buf };
+      }
+
+      return pack;
+    }
+
+    function setActiveClip(buffer, name, emoji, resetLoop = true) {
+      stopPlayback();
+      const ctx = ensureAudioContext();
+      activeBuffer = buffer;
+      activeReversedBuffer = createReversedBuffer(ctx, buffer);
+      state.clipName = name || 'My Voice';
+      state.clipEmoji = emoji || '🎙️';
+      if (resetLoop) {
+        state.loopStart = 0;
+        state.loopEnd = buffer.duration;
+      } else {
+        state.loopStart = clamp(state.loopStart, 0, Math.max(0, buffer.duration - MIN_LOOP_SPAN));
+        state.loopEnd = clamp(state.loopEnd, state.loopStart + MIN_LOOP_SPAN, buffer.duration);
+      }
+      updateClipMetaUI();
+      drawWaveform();
+    }
+
+    function getActivePlaybackBuffer() {
+      return state.reversed ? activeReversedBuffer : activeBuffer;
+    }
+
+    /* =====================================================================
+     * 3. LIVE PLAYBACK, VOICE PIANO, PITCH RIBBON & BEAT SCHEDULER
+     * ===================================================================== */
+    function stopPlayback() {
+      if (liveSource) {
+        try {
+          liveSource.onended = null;
+          liveSource.stop();
+          liveSource.disconnect();
+        } catch (_) {}
+        liveSource = null;
+      }
+      if (liveWobbleOsc) {
+        try { liveWobbleOsc.stop(); liveWobbleOsc.disconnect(); } catch (_) {}
+        liveWobbleOsc = null;
+      }
+      if (liveWobbleGain) {
+        try { liveWobbleGain.disconnect(); } catch (_) {}
+        liveWobbleGain = null;
+      }
+      state.isPlaying = false;
+      updatePlayButtonUI();
+    }
+
+    function startPlayback() {
+      const ctx = ensureAudioContext();
+      if (state.isRecording) return;
+      const buf = getActivePlaybackBuffer();
+      if (!buf) return;
+
+      stopPlayback();
+      applyFxToGraph(masterBus, ctx.currentTime);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bendRatio = Math.pow(2, clamp(state.bendSemitones, -7, 7) / 12);
+      src.playbackRate.value = clamp(state.speed, 0.40, 2.20) * bendRatio;
+
+      // Alien Wobble LFO -> detune
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const wobNorm = clamp(state.wobble, 0, 100) / 100;
+      lfo.type = 'sine';
+      lfo.frequency.value = 5 + wobNorm * 6;
+      lfoGain.gain.value = wobNorm * 340;
+      lfo.connect(lfoGain);
+      lfoGain.connect(src.detune);
+      lfo.start();
+
+      src.connect(masterBus.input);
+
+      const startSec = clamp(state.loopStart, 0, Math.max(0, buf.duration - 0.05));
+      const endSec = clamp(state.loopEnd, startSec + 0.05, buf.duration);
+      const span = Math.max(0.05, endSec - startSec);
+
+      if (state.loopOn) {
+        src.loop = true;
+        src.loopStart = startSec;
+        src.loopEnd = endSec;
+        src.start(0, startSec);
+      } else {
+        src.loop = false;
+        src.start(0, startSec, computeOutputDuration(span, src.playbackRate.value));
+        src.onended = () => {
+          if (liveSource === src) {
+            stopPlayback();
+          }
+        };
+      }
+
+      liveSource = src;
+      liveWobbleOsc = lfo;
+      liveWobbleGain = lfoGain;
+      liveStartTime = ctx.currentTime;
+      liveOffsetSec = startSec;
+      livePlayheadSec = startSec;
+      liveLastFrameTime = ctx.currentTime;
+      state.isPlaying = true;
+      updatePlayButtonUI();
+    }
+
+    function playOneShotSlice(buf, startSec, durationSec, rate, when = 0) {
+      const ctx = ensureAudioContext();
+      if (!buf || !masterBus) return;
+      applyFxToGraph(masterBus, ctx.currentTime);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = clamp(rate, 0.25, 4.0);
+
+      // Attach wobble if active
+      let lfo = null;
+      if (state.wobble > 0) {
+        lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        const w = clamp(state.wobble, 0, 100) / 100;
+        lfo.frequency.value = 5 + w * 6;
+        lg.gain.value = w * 340;
+        lfo.connect(lg);
+        lg.connect(src.detune);
+        lfo.start(when || ctx.currentTime);
+      }
+
+      // Micro fade envelope to guarantee zero clicks
+      const env = ctx.createGain();
+      const t0 = when || ctx.currentTime;
+      const safeStart = clamp(startSec, 0, Math.max(0, buf.duration - 0.02));
+      const safeSpan = clamp(durationSec, 0.04, buf.duration);
+      const playDur = computeOutputDuration(safeSpan, src.playbackRate.value);
+      env.gain.setValueAtTime(0.001, t0);
+      env.gain.linearRampToValueAtTime(1.0, t0 + 0.008);
+      env.gain.setValueAtTime(1.0, t0 + Math.max(0.012, playDur - 0.015));
+      env.gain.linearRampToValueAtTime(0.001, t0 + playDur);
+
+      src.connect(env);
+      env.connect(masterBus.input);
+      src.start(t0, safeStart, playDur);
+      src.onended = () => {
+        if (lfo) { try { lfo.stop(); lfo.disconnect(); } catch (_) {} }
+        try { src.disconnect(); env.disconnect(); } catch (_) {}
+      };
+    }
+
+    function playClipWithFx(buf, fx) {
+      const ctx = ensureAudioContext();
+      if (!buf || !masterBus) return;
+      const cfg = fx || {};
+      const playBuf = cfg.reversed ? createReversedBuffer(ctx, buf) : buf;
+      const startS = clamp(cfg.loopStart || 0, 0, Math.max(0, playBuf.duration - 0.04));
+      const endS = clamp(cfg.loopEnd || playBuf.duration, startS + 0.04, playBuf.duration);
+      const sliceDur = Math.max(0.05, endS - startS);
+      const speed = clamp(cfg.speed || 1.0, 0.40, 2.20);
+      const playDur = computeOutputDuration(sliceDur, speed);
+      const t0 = ctx.currentTime;
+
+      const src = ctx.createBufferSource();
+      src.buffer = playBuf;
+      src.playbackRate.value = speed;
+
+      let lfo = null;
+      if ((cfg.wobble || 0) > 0) {
+        lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        const w = clamp(cfg.wobble, 0, 100) / 100;
+        lfo.frequency.value = 5 + w * 6;
+        lg.gain.value = w * 340;
+        lfo.connect(lg);
+        lg.connect(src.detune);
+        lfo.start(t0);
+      }
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.001, t0);
+      env.gain.linearRampToValueAtTime(1.0, t0 + 0.008);
+      env.gain.setValueAtTime(1.0, t0 + Math.max(0.012, playDur - 0.015));
+      env.gain.linearRampToValueAtTime(0.001, t0 + playDur);
+      src.connect(env);
+
+      // Transient Robot Ring Modulator
+      const ringDry = ctx.createGain();
+      ringDry.gain.value = cfg.robotOn ? 0.25 : 1.0;
+      const ringWet = ctx.createGain();
+      ringWet.gain.value = cfg.robotOn ? 0.75 : 0.0;
+      const ringMod = ctx.createGain();
+      ringMod.gain.value = 0.0;
+      let carrier = null;
+      if (cfg.robotOn) {
+        carrier = ctx.createOscillator();
+        carrier.type = 'sine';
+        carrier.frequency.value = 52;
+        carrier.connect(ringMod.gain);
+        carrier.start(t0);
+      }
+      env.connect(ringDry);
+      env.connect(ringMod);
+      ringMod.connect(ringWet);
+
+      const postRing = ctx.createGain();
+      ringDry.connect(postRing);
+      ringWet.connect(postRing);
+
+      // Transient Tone Filter
+      const filter = ctx.createBiquadFilter();
+      const tone = clamp(cfg.tone || 0, -100, 100);
+      if (tone < -10) {
+        filter.type = 'lowpass';
+        const n = (Math.abs(tone) - 10) / 90;
+        filter.frequency.value = 6000 * Math.pow(320 / 6000, n);
+        filter.Q.value = 1.2 + n * 2.4;
+      } else if (tone > 10) {
+        filter.type = tone > 55 ? 'bandpass' : 'highpass';
+        const n = (tone - 10) / 90;
+        filter.frequency.value = 220 * Math.pow(1800 / 220, n);
+        filter.Q.value = 1.0 + n * 2.0;
+      } else {
+        filter.type = 'peaking';
+        filter.gain.value = 0;
+      }
+      postRing.connect(filter);
+
+      const outMix = ctx.createGain();
+      outMix.gain.value = 1.0;
+      filter.connect(outMix);
+
+      // Transient Echo Delay Loop
+      const echoNorm = clamp(cfg.echo || 0, 0, 85) / 100;
+      if (echoNorm > 0.01) {
+        const echoSend = ctx.createGain();
+        echoSend.gain.value = echoNorm * 0.92;
+        const echoDelay = ctx.createDelay(1.0);
+        echoDelay.delayTime.value = 0.22;
+        const echoDamp = ctx.createBiquadFilter();
+        echoDamp.type = 'lowpass';
+        echoDamp.frequency.value = 2600;
+        const echoFb = ctx.createGain();
+        echoFb.gain.value = Math.min(0.72, echoNorm * 0.78);
+        filter.connect(echoSend);
+        echoSend.connect(echoDelay);
+        echoDelay.connect(echoDamp);
+        echoDamp.connect(echoFb);
+        echoFb.connect(echoDelay);
+        echoDamp.connect(outMix);
+      }
+
+      // Transient Space Convolver
+      const roomKey = ROOM_WET[cfg.room] !== undefined ? cfg.room : 'cozy';
+      if (masterBus.impulses && masterBus.impulses[roomKey]) {
+        const roomSend = ctx.createGain();
+        roomSend.gain.value = ROOM_WET[roomKey];
+        const conv = ctx.createConvolver();
+        conv.buffer = masterBus.impulses[roomKey];
+        filter.connect(roomSend);
+        roomSend.connect(conv);
+        conv.connect(outMix);
+      }
+
+      outMix.connect(masterBus.compressor);
+      src.start(t0, startS, playDur);
+
+      const tailMs = Math.ceil((playDur + 1.8) * 1000);
+      setTimeout(() => {
+        if (lfo) { try { lfo.stop(); lfo.disconnect(); } catch (_) {} }
+        if (carrier) { try { carrier.stop(); carrier.disconnect(); } catch (_) {} }
+        try { src.disconnect(); outMix.disconnect(); } catch (_) {}
+      }, tailMs);
+    }
+
+    // --- Voice Piano Trigger ---
+    function triggerPianoKey(keyIdx) {
+      const buf = getActivePlaybackBuffer();
+      if (!buf) return;
+      const ratio = getPianoRatio(keyIdx) * state.pianoOctave;
+      const startSec = clamp(state.loopStart, 0, Math.max(0, buf.duration - 0.05));
+      const endSec = clamp(state.loopEnd, startSec + 0.05, buf.duration);
+      playOneShotSlice(buf, startSec, endSec - startSec, ratio, 0);
+      pipHop();
+    }
+
+    function startRibbonVoice(normX) {
+      const ctx = ensureAudioContext();
+      const buf = getActivePlaybackBuffer();
+      if (!buf) return;
+      stopRibbonVoice();
+      applyFxToGraph(masterBus, ctx.currentTime);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const startSec = clamp(state.loopStart, 0, Math.max(0, buf.duration - 0.05));
+      const endSec = clamp(state.loopEnd, startSec + 0.05, buf.duration);
+      src.loop = true;
+      src.loopStart = startSec;
+      src.loopEnd = endSec;
+
+      const rate = Math.pow(2, clamp(normX, 0, 1)) * state.pianoOctave;
+      src.playbackRate.value = rate;
+
+      const lfo = ctx.createOscillator();
+      const lg = ctx.createGain();
+      const w = clamp(state.wobble, 0, 100) / 100;
+      lfo.frequency.value = 5 + w * 6;
+      lg.gain.value = w * 340;
+      lfo.connect(lg);
+      lg.connect(src.detune);
+      lfo.start();
+
+      src.connect(masterBus.input);
+      src.start(0, startSec);
+      ribbonSource = src;
+      ribbonWobbleOsc = lfo;
+      ribbonWobbleGain = lg;
+    }
+
+    function updateRibbonVoice(normX) {
+      if (!ribbonSource || !audioCtx) return;
+      const rate = Math.pow(2, clamp(normX, 0, 1)) * state.pianoOctave;
+      ribbonSource.playbackRate.setTargetAtTime(rate, audioCtx.currentTime, 0.015);
+    }
+
+    function stopRibbonVoice() {
+      if (ribbonSource) {
+        try { ribbonSource.stop(); ribbonSource.disconnect(); } catch (_) {}
+        ribbonSource = null;
+      }
+      if (ribbonWobbleOsc) {
+        try { ribbonWobbleOsc.stop(); ribbonWobbleOsc.disconnect(); } catch (_) {}
+        ribbonWobbleOsc = null;
+      }
+      if (ribbonWobbleGain) {
+        try { ribbonWobbleGain.disconnect(); } catch (_) {}
+        ribbonWobbleGain = null;
+      }
+    }
+
+    // --- Beat & Chop Pad Trigger & Lookahead Scheduler ---
+    function triggerBeatPad(padIdx, when = 0) {
+      const flipped = state.padFlipped[padIdx];
+      if (state.padMode === 'separate' && padBuffers[padIdx]) {
+        const buf = flipped ? padReversedBuffers[padIdx] : padBuffers[padIdx];
+        playOneShotSlice(buf, 0, buf.duration, state.speed, when);
+      } else {
+        if (!activeBuffer) return;
+        const slices = computeAutoChopSlices(activeBuffer.duration, 4);
+        const s = slices[padIdx];
+        if (flipped) {
+          const rev = mirrorLoopRegion(s.start, s.end, activeBuffer.duration);
+          playOneShotSlice(activeReversedBuffer, rev.start, rev.end - rev.start, state.speed, when);
+        } else {
+          playOneShotSlice(activeBuffer, s.start, s.duration, state.speed, when);
+        }
+      }
+      const padEl = document.querySelector(`[data-chop-pad="${padIdx}"]`);
+      if (padEl) {
+        padEl.classList.add('hit');
+        setTimeout(() => padEl.classList.remove('hit'), 120);
+      }
+    }
+
+    function startBeatSequencer() {
+      const ctx = ensureAudioContext();
+      if (state.isRecording) return;
+      stopBeatSequencer();
+      state.beatPlaying = true;
+      beatCurrentStep = 0;
+      beatNextNoteTime = ctx.currentTime + 0.04;
+
+      const scheduleTick = () => {
+        if (!state.beatPlaying || !audioCtx) return;
+        const lookahead = 0.12;
+        const stepDur = 60 / state.beatBpm / 2; // 8th-note groove
+        while (beatNextNoteTime < audioCtx.currentTime + lookahead) {
+          const stepToPlay = beatCurrentStep;
+          for (let row = 0; row < 4; row++) {
+            if (state.beatGrid[row][stepToPlay]) {
+              triggerBeatPad(row, beatNextNoteTime);
+            }
+          }
+          const delayMs = Math.max(0, (beatNextNoteTime - audioCtx.currentTime) * 1000);
+          setTimeout(() => {
+            if (state.beatPlaying) {
+              state.beatStep = stepToPlay;
+              highlightBeatStep(stepToPlay);
+            }
+          }, delayMs);
+          beatNextNoteTime += stepDur;
+          beatCurrentStep = (beatCurrentStep + 1) % 8;
+        }
+      };
+
+      scheduleTick();
+      beatTimerId = setInterval(scheduleTick, 25);
+      updateBeatPlayBtnUI();
+    }
+
+    function stopBeatSequencer() {
+      if (beatTimerId) {
+        clearInterval(beatTimerId);
+        beatTimerId = null;
+      }
+      state.beatPlaying = false;
+      state.beatStep = -1;
+      highlightBeatStep(-1);
+      updateBeatPlayBtnUI();
+    }
+
+    /* =====================================================================
+     * 4. UNIVERSAL WEB AUDIO PCM MICROPHONE CAPTURE (ZERO FEEDBACK)
+     * ===================================================================== */
+    async function startRecording(padIdx = -1) {
+      const ctx = ensureAudioContext();
+      // Critical Safety Invariant: Auto-stop any active playback immediately!
+      stopPlayback();
+      stopBeatSequencer();
+      stopRibbonVoice();
+
+      if (state.isRecording) {
+        stopRecording();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setPipSpeech('🎤 No mic found here — tap a Try-a-Sound pill to play right away!');
+        showToast('Mic not available in this browser — Try-a-Sound pills work anytime!');
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+      } catch (err) {
+        setPipSpeech('🎤 Tap Allow on the microphone popup, or play with Try-a-Sound!');
+        showToast('Microphone permission was not granted.');
+        return;
+      }
+
+      recordChunks = [];
+      state.isRecording = true;
+      state.recordingPadIdx = padIdx;
+      recordStartPerf = performance.now();
+      micRoutedToDestination = false; // Strictly never connect mic to speaker!
+
+      micSource = ctx.createMediaStreamSource(micStream);
+      micProcessor = ctx.createScriptProcessor(4096, 1, 1);
+      micSilentSink = ctx.createGain();
+      micSilentSink.gain.value = 0.0; // Strictly muted sink so ScriptProcessor ticks with 0 speaker output
+
+      micProcessor.onaudioprocess = (ev) => {
+        if (!state.isRecording) return;
+        const input = ev.inputBuffer.getChannelData(0);
+        recordChunks.push(new Float32Array(input));
+      };
+
+      micSource.connect(micProcessor);
+      micProcessor.connect(micSilentSink);
+      micSilentSink.connect(ctx.destination);
+
+      updateRecordUI();
+      setPipSpeech(padIdx >= 0 ? `🔴 Recording Pad ${padIdx + 1}! Make a funny sound!` : '🔴 Recording! Say something silly or sing!');
+
+      const maxDur = padIdx >= 0 ? MAX_PAD_RECORD_SEC : MAX_RECORD_SEC;
+      const tick = () => {
+        if (!state.isRecording) return;
+        const elapsed = (performance.now() - recordStartPerf) / 1000;
+        updateRecordProgressUI(elapsed, maxDur);
+        if (elapsed >= maxDur) {
+          stopRecording();
+          return;
+        }
+        recordRaf = requestAnimationFrame(tick);
+      };
+      recordRaf = requestAnimationFrame(tick);
+    }
+
+    function stopRecording() {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      if (recordRaf) cancelAnimationFrame(recordRaf);
+
+      const padIdx = state.recordingPadIdx;
+      state.recordingPadIdx = -1;
+
+      if (micProcessor) {
+        try { micProcessor.disconnect(); } catch (_) {}
+        micProcessor.onaudioprocess = null;
+        micProcessor = null;
+      }
+      if (micSource) {
+        try { micSource.disconnect(); } catch (_) {}
+        micSource = null;
+      }
+      if (micSilentSink) {
+        try { micSilentSink.disconnect(); } catch (_) {}
+        micSilentSink = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach((tr) => tr.stop());
+        micStream = null;
+      }
+
+      updateRecordUI();
+
+      const totalSamples = recordChunks.reduce((sum, c) => sum + c.length, 0);
+      const ctx = ensureAudioContext();
+      if (totalSamples < Math.floor(ctx.sampleRate * 0.1)) {
+        setPipSpeech('✨ That was super quick! Tap Record again to capture a longer sound.');
+        return;
+      }
+
+      const merged = new Float32Array(totalSamples);
+      let offset = 0;
+      let peak = 0;
+      for (const chunk of recordChunks) {
+        merged.set(chunk, offset);
+        for (let i = 0; i < chunk.length; i++) {
+          const a = Math.abs(chunk[i]);
+          if (a > peak) peak = a;
+        }
+        offset += chunk.length;
+      }
+      recordChunks = [];
+
+      // Gentle normalization + 10ms click-free micro-fades
+      const gainScale = peak > 0.01 ? Math.min(2.8, 0.88 / peak) : 1.0;
+      const fadeLen = Math.min(Math.floor(ctx.sampleRate * 0.01), Math.floor(totalSamples / 4));
+      for (let i = 0; i < totalSamples; i++) {
+        let s = clamp(merged[i] * gainScale, -0.98, 0.98);
+        if (i < fadeLen) s *= i / fadeLen;
+        if (i >= totalSamples - fadeLen) s *= (totalSamples - 1 - i) / fadeLen;
+        merged[i] = s;
+      }
+
+      const newBuf = ctx.createBuffer(1, totalSamples, ctx.sampleRate);
+      newBuf.getChannelData(0).set(merged);
+
+      if (padIdx >= 0) {
+        padBuffers[padIdx] = newBuf;
+        padReversedBuffers[padIdx] = createReversedBuffer(ctx, newBuf);
+        renderChopPads();
+        setPipSpeech(`🥁 Pad ${padIdx + 1} recorded! Tap it to jam!`);
+        burstStarConfetti();
+        pipHop();
+      } else {
+        setActiveClip(newBuf, 'My Voice', '🎙️', true);
+        if (!state.hasRecordedOnce) {
+          state.hasRecordedOnce = true;
+          addStar(1);
+          setPipSpeech('⭐ Yay! +1 Star for your first recording! Now twist the dials!');
+        } else {
+          setPipSpeech('🎉 Awesome recording! Twist the dials or tap a Silly Character!');
+        }
+        burstStarConfetti();
+        pipHop();
+        saveState();
+        startPlayback();
+      }
+    }
+
+    /* =====================================================================
+     * 5. OFFLINE .WAV KEEPSAKE RENDERER & ENCODER
+     * ===================================================================== */
+    function encodeWavFromChannels(channels, sampleRate) {
+      const numChannels = channels.length;
+      const numFrames = channels[0].length;
+      const bytesPerSample = 2;
+      const blockAlign = numChannels * bytesPerSample;
+      const dataByteLength = numFrames * blockAlign;
+      const buffer = new ArrayBuffer(44 + dataByteLength);
+      const view = new DataView(buffer);
+
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataByteLength, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataByteLength, true);
+
+      let offset = 44;
+      for (let i = 0; i < numFrames; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const s = clamp(channels[ch][i], -1, 1);
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      return new Uint8Array(buffer);
+    }
+
+    async function exportWarpedWav(clipOverride = null) {
+      const srcBuf = clipOverride ? clipOverride.buffer : activeBuffer;
+      const cfg = clipOverride ? clipOverride.fx : {
+        speed: state.speed,
+        tone: state.tone,
+        wobble: state.wobble,
+        echo: state.echo,
+        robotOn: state.robotOn,
+        reversed: state.reversed,
+        room: state.room,
+        loopStart: state.loopStart,
+        loopEnd: state.loopEnd
+      };
+      if (!srcBuf) {
+        showToast('No clip loaded yet!');
+        return null;
+      }
+
+      const targetRate = 44100;
+      const playBuf = cfg.reversed ? createReversedBuffer(ensureAudioContext(), srcBuf) : srcBuf;
+      const startSec = clamp(cfg.loopStart || 0, 0, Math.max(0, playBuf.duration - 0.05));
+      const endSec = clamp(cfg.loopEnd || playBuf.duration, startSec + 0.05, playBuf.duration);
+      const sliceDur = Math.max(0.05, endSec - startSec);
+      const speed = clamp(cfg.speed || 1.0, 0.40, 2.20);
+      const warpedDur = computeOutputDuration(sliceDur, speed);
+      const tailSec = (cfg.echo > 5 ? 1.0 : 0.2) + (cfg.room === 'cave' ? 1.4 : cfg.room === 'hall' ? 0.8 : 0.25);
+      const totalFrames = Math.ceil((warpedDur + tailSec) * targetRate);
+
+      const OfflineCtor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offCtx = new OfflineCtor(2, totalFrames, targetRate);
+
+      // Rebuild identical FX graph in OfflineAudioContext
+      const src = offCtx.createBufferSource();
+      const copied = offCtx.createBuffer(playBuf.numberOfChannels, playBuf.length, playBuf.sampleRate);
+      for (let c = 0; c < playBuf.numberOfChannels; c++) {
+        copied.getChannelData(c).set(playBuf.getChannelData(c));
+      }
+      src.buffer = copied;
+      src.playbackRate.value = speed;
+
+      if (cfg.wobble > 0) {
+        const lfo = offCtx.createOscillator();
+        const lg = offCtx.createGain();
+        const w = clamp(cfg.wobble, 0, 100) / 100;
+        lfo.frequency.value = 5 + w * 6;
+        lg.gain.value = w * 340;
+        lfo.connect(lg);
+        lg.connect(src.detune);
+        lfo.start(0);
+      }
+
+      const ringDry = offCtx.createGain();
+      ringDry.gain.value = cfg.robotOn ? 0.25 : 1.0;
+      const ringWet = offCtx.createGain();
+      ringWet.gain.value = cfg.robotOn ? 0.75 : 0.0;
+      const ringMod = offCtx.createGain();
+      ringMod.gain.value = 0.0;
+      const carrier = offCtx.createOscillator();
+      carrier.frequency.value = 52;
+      carrier.connect(ringMod.gain);
+      carrier.start(0);
+
+      src.connect(ringDry);
+      src.connect(ringMod);
+      ringMod.connect(ringWet);
+
+      const postRing = offCtx.createGain();
+      ringDry.connect(postRing);
+      ringWet.connect(postRing);
+
+      const filter = offCtx.createBiquadFilter();
+      const tone = clamp(cfg.tone || 0, -100, 100);
+      if (tone < -10) {
+        filter.type = 'lowpass';
+        const n = (Math.abs(tone) - 10) / 90;
+        filter.frequency.value = 6000 * Math.pow(320 / 6000, n);
+        filter.Q.value = 1.2 + n * 2.4;
+      } else if (tone > 10) {
+        filter.type = tone > 55 ? 'bandpass' : 'highpass';
+        const n = (tone - 10) / 90;
+        filter.frequency.value = 220 * Math.pow(1800 / 220, n);
+        filter.Q.value = 1.0 + n * 2.0;
+      } else {
+        filter.type = 'peaking';
+        filter.gain.value = 0;
+      }
+      postRing.connect(filter);
+
+      const dryOut = offCtx.createGain();
+      dryOut.gain.value = 1.0;
+      filter.connect(dryOut);
+
+      const echoNorm = clamp(cfg.echo || 0, 0, 85) / 100;
+      const echoSend = offCtx.createGain();
+      echoSend.gain.value = echoNorm * 0.92;
+      const echoDelay = offCtx.createDelay(1.0);
+      echoDelay.delayTime.value = 0.22;
+      const echoDamp = offCtx.createBiquadFilter();
+      echoDamp.type = 'lowpass';
+      echoDamp.frequency.value = 2600;
+      const echoFb = offCtx.createGain();
+      echoFb.gain.value = Math.min(0.72, echoNorm * 0.78);
+      filter.connect(echoSend);
+      echoSend.connect(echoDelay);
+      echoDelay.connect(echoDamp);
+      echoDamp.connect(echoFb);
+      echoFb.connect(echoDelay);
+
+      const roomKey = ROOM_WET[cfg.room] !== undefined ? cfg.room : 'cozy';
+      const roomSend = offCtx.createGain();
+      roomSend.gain.value = ROOM_WET[roomKey];
+      const conv = offCtx.createConvolver();
+      conv.buffer = createImpulseResponse(
+        offCtx,
+        roomKey === 'cave' ? 2.45 : roomKey === 'hall' ? 1.35 : 0.35,
+        roomKey === 'cave' ? 2.0 : roomKey === 'hall' ? 2.5 : 3.2
+      );
+      filter.connect(roomSend);
+      roomSend.connect(conv);
+
+      const comp = offCtx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 16;
+      comp.ratio.value = 6;
+      dryOut.connect(comp);
+      echoDamp.connect(comp);
+      conv.connect(comp);
+      comp.connect(offCtx.destination);
+
+      src.start(0, startSec, warpedDur);
+      const rendered = await offCtx.startRendering();
+      const wavBytes = encodeWavFromChannels(
+        [rendered.getChannelData(0), rendered.getChannelData(1)],
+        targetRate
+      );
+
+      const blob = new Blob([wavBytes], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rainbow-voice-lab-clip.wav';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      showToast('🎧 Saved rainbow-voice-lab-clip.wav!');
+      setPipSpeech('🎧 Yay! Your silly voice .WAV keepsake is ready!');
+      burstStarConfetti();
+      return wavBytes;
+    }
+
+    /* =====================================================================
+     * 6. PERSISTENCE (localStorage + IndexedDB with In-Memory Fallback)
+     * ===================================================================== */
+    let idbHandle = null;
+
+    function saveState() {
+      try {
+        const payload = {
+          skyTheme: state.skyTheme,
+          stars: state.stars,
+          hasRecordedOnce: state.hasRecordedOnce,
+          speed: state.speed,
+          tone: state.tone,
+          wobble: state.wobble,
+          echo: state.echo,
+          robotOn: state.robotOn,
+          reversed: state.reversed,
+          loopOn: state.loopOn,
+          room: state.room,
+          activePresetId: state.activePresetId,
+          beatBpm: state.beatBpm
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (SKY_THEMES[p.skyTheme]) state.skyTheme = p.skyTheme;
+          if (typeof p.stars === 'number' && isFinite(p.stars)) state.stars = Math.max(0, Math.floor(p.stars));
+          state.hasRecordedOnce = !!p.hasRecordedOnce;
+          if (typeof p.speed === 'number') state.speed = clamp(p.speed, 0.40, 2.20);
+          if (typeof p.tone === 'number') state.tone = clamp(p.tone, -100, 100);
+          if (typeof p.wobble === 'number') state.wobble = clamp(p.wobble, 0, 100);
+          if (typeof p.echo === 'number') state.echo = clamp(p.echo, 0, 85);
+          state.robotOn = !!p.robotOn;
+          state.reversed = !!p.reversed;
+          if (typeof p.loopOn === 'boolean') state.loopOn = p.loopOn;
+          if (ROOM_WET[p.room] !== undefined) state.room = p.room;
+          if (typeof p.activePresetId === 'string') state.activePresetId = p.activePresetId;
+          if (typeof p.beatBpm === 'number') state.beatBpm = clamp(p.beatBpm, 70, 150);
+        }
+      } catch (_) {}
+    }
+
+    function openClipsDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            idbHandle = e.target.result;
+            resolve(idbHandle);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function loadSavedClipsFromDB() {
+      const db = await openClipsDB();
+      if (!db) {
+        renderSavedClips();
+        return;
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => {
+            const rows = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.savedClips = rows.slice(0, MAX_SAVED_CLIPS);
+            renderSavedClips();
+            resolve();
+          };
+          req.onerror = () => { renderSavedClips(); resolve(); };
+        } catch (_) {
+          renderSavedClips();
+          resolve();
+        }
+      });
+    }
+
+    async function persistClipToDB(record) {
+      if (!idbHandle) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = idbHandle.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function deleteClipFromDB(id) {
+      if (!idbHandle) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = idbHandle.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    function audioBufferFromClipRecord(rec) {
+      const ctx = ensureAudioContext();
+      const pcm = rec.pcm instanceof Float32Array ? rec.pcm : new Float32Array(rec.pcm);
+      const buf = ctx.createBuffer(1, pcm.length, rec.sampleRate || ctx.sampleRate);
+      buf.getChannelData(0).set(pcm);
+      return buf;
+    }
+
+    /* =====================================================================
+     * 7. UI COMPONENTS: ROTARY DIALS, WAVEFORM, PIANO, BEATS, SOUND BOX
+     * ===================================================================== */
+    function buildRotaryDials() {
+      const grid = document.getElementById('dials-grid');
+      grid.innerHTML = '';
+      DIAL_CONFIGS.forEach((cfg) => {
+        const card = document.createElement('div');
+        card.className = 'kid-subcard p-3 flex flex-col items-center justify-between gap-1.5';
+        card.innerHTML = `
+          <div class="text-xs sm:text-sm font-display font-bold text-slate-100">${cfg.label}</div>
+          <div class="flex items-center gap-2">
+            <span class="text-base" aria-hidden="true">${cfg.leftEmoji}</span>
+            <div class="rotary-knob-wrap relative w-[84px] h-[84px]" data-dial="${cfg.key}" title="Drag up/down or around! Double-tap to reset.">
+              <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                <circle cx="50" cy="50" r="38" fill="rgba(15,23,42,0.85)" stroke="rgba(255,255,255,0.14)" stroke-width="8" />
+                <path id="dial-track-${cfg.key}" d="" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="8" stroke-linecap="round" />
+                <path id="dial-arc-${cfg.key}" d="" fill="none" stroke="${cfg.color}" stroke-width="8.5" stroke-linecap="round" style="filter: drop-shadow(0 0 6px ${cfg.color});" />
+                <circle cx="50" cy="50" r="26" fill="url(#knobGrad-${cfg.key})" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+                <defs>
+                  <radialGradient id="knobGrad-${cfg.key}" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#3b3668" />
+                    <stop offset="100%" stop-color="#141836" />
+                  </radialGradient>
+                </defs>
+                <g id="dial-pointer-${cfg.key}" transform="rotate(0 50 50)">
+                  <circle cx="50" cy="29" r="5" fill="${cfg.color}" stroke="#ffffff" stroke-width="2" />
+                </g>
+              </svg>
+            </div>
+            <span class="text-base" aria-hidden="true">${cfg.rightEmoji}</span>
+          </div>
+          <div id="dial-val-${cfg.key}" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-950/70 border border-white/15 text-sky-200">
+            ${cfg.format(state[cfg.key])}
+          </div>
+        `;
+        grid.appendChild(card);
+        attachRotaryInteraction(card.querySelector(`[data-dial="${cfg.key}"]`), cfg);
+      });
+      updateAllDialsUI();
+    }
+
+    function describeArc(cx, cy, r, startDeg, endDeg) {
+      const toRad = (deg) => ((deg - 90) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(toRad(startDeg));
+      const y1 = cy + r * Math.sin(toRad(startDeg));
+      const x2 = cx + r * Math.cos(toRad(endDeg));
+      const y2 = cy + r * Math.sin(toRad(endDeg));
+      const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+      const sweep = endDeg >= startDeg ? 1 : 0;
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    }
+
+    function updateAllDialsUI() {
+      DIAL_CONFIGS.forEach((cfg) => {
+        const val = clamp(state[cfg.key], cfg.min, cfg.max);
+        state[cfg.key] = val;
+        const norm = (val - cfg.min) / (cfg.max - cfg.min);
+        const startAngle = -135;
+        const endAngle = 135;
+        const curAngle = startAngle + norm * (endAngle - startAngle);
+
+        const trackEl = document.getElementById(`dial-track-${cfg.key}`);
+        const arcEl = document.getElementById(`dial-arc-${cfg.key}`);
+        const ptrEl = document.getElementById(`dial-pointer-${cfg.key}`);
+        const valEl = document.getElementById(`dial-val-${cfg.key}`);
+
+        if (trackEl) trackEl.setAttribute('d', describeArc(50, 50, 38, startAngle, endAngle));
+        if (arcEl) {
+          if (cfg.key === 'tone') {
+            arcEl.setAttribute('d', Math.abs(curAngle) < 2 ? '' : describeArc(50, 50, 38, Math.min(0, curAngle), Math.max(0, curAngle)));
+          } else {
+            arcEl.setAttribute('d', norm < 0.01 ? '' : describeArc(50, 50, 38, startAngle, curAngle));
+          }
+        }
+        if (ptrEl) ptrEl.setAttribute('transform', `rotate(${curAngle.toFixed(1)} 50 50)`);
+        if (valEl) valEl.textContent = cfg.format(val);
+      });
+    }
+
+    function attachRotaryInteraction(el, cfg) {
+      let dragging = false;
+      let startY = 0;
+      let startVal = 0;
+      let lastTap = 0;
+
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        if (now - lastTap < 300) {
+          setDialValue(cfg.key, cfg.def);
+          lastTap = 0;
+          showToast(`Reset ${cfg.label} to default!`);
+          return;
+        }
+        lastTap = now;
+        dragging = true;
+        startY = e.clientY;
+        startVal = state[cfg.key];
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        let nextVal;
+        if (dist > 28) {
+          // Circular drag around center
+          let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+          if (deg > 180) deg -= 360;
+          const clampedDeg = clamp(deg, -135, 135);
+          const norm = (clampedDeg + 135) / 270;
+          nextVal = cfg.min + norm * (cfg.max - cfg.min);
+        } else {
+          // Smooth vertical drag
+          const deltaNorm = (startY - e.clientY) / 140;
+          nextVal = startVal + deltaNorm * (cfg.max - cfg.min);
+        }
+        setDialValue(cfg.key, nextVal);
+      });
+
+      const endDrag = () => {
+        if (dragging) {
+          dragging = false;
+          saveState();
+        }
+      };
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    }
+
+    function setDialValue(key, val) {
+      const cfg = DIAL_CONFIGS.find((d) => d.key === key);
+      if (!cfg) return;
+      state[key] = clamp(val, cfg.min, cfg.max);
+      updateAllDialsUI();
+      if (audioCtx && masterBus) {
+        applyFxToGraph(masterBus, audioCtx.currentTime);
+      }
+    }
+
+    // --- 8 Silly Character Presets ---
+    function buildPresetGrid() {
+      const grid = document.getElementById('preset-grid');
+      grid.innerHTML = '';
+      CHARACTER_PRESETS.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.presetId = p.id;
+        btn.className = `preset-btn chunky-btn px-3 py-2.5 text-xs sm:text-sm bg-gradient-to-br ${p.color} text-white`;
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => applyCharacterPreset(p.id, true, true));
+        grid.appendChild(btn);
+      });
+      updatePresetUI();
+    }
+
+    function applyCharacterPreset(presetId, animateDials = true, autoReplay = false) {
+      const p = CHARACTER_PRESETS.find((x) => x.id === presetId);
+      if (!p) return;
+
+      const prevReversed = state.reversed;
+      state.activePresetId = p.id;
+      state.robotOn = p.robot;
+      state.room = p.room;
+
+      if (prevReversed !== p.reverse) {
+        toggleReverse(p.reverse, false);
+      }
+
+      if (animateDials) {
+        if (dialAnimRaf) cancelAnimationFrame(dialAnimRaf);
+        const start = { speed: state.speed, tone: state.tone, wobble: state.wobble, echo: state.echo };
+        const t0 = performance.now();
+        const dur = 260;
+        const step = (now) => {
+          const u = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - u, 3);
+          state.speed = start.speed + (p.speed - start.speed) * ease;
+          state.tone = start.tone + (p.tone - start.tone) * ease;
+          state.wobble = start.wobble + (p.wobble - start.wobble) * ease;
+          state.echo = start.echo + (p.echo - start.echo) * ease;
+          updateAllDialsUI();
+          if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+          if (u < 1) dialAnimRaf = requestAnimationFrame(step);
+        };
+        dialAnimRaf = requestAnimationFrame(step);
+      } else {
+        state.speed = p.speed;
+        state.tone = p.tone;
+        state.wobble = p.wobble;
+        state.echo = p.echo;
+        updateAllDialsUI();
+        if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+      }
+
+      updateRobotRoomUI();
+      updatePresetUI();
+      saveState();
+      setPipSpeech(`🎭 ${p.label} mode! Listen to those dials spin!`);
+      pipHop();
+
+      if (autoReplay && activeBuffer) {
+        startPlayback();
+      }
+    }
+
+    function updatePresetUI() {
+      const p = CHARACTER_PRESETS.find((x) => x.id === state.activePresetId) || CHARACTER_PRESETS[0];
+      const badge = document.getElementById('active-preset-badge');
+      if (badge) badge.textContent = p.label;
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active-toggle', b.dataset.presetId === state.activePresetId);
+      });
+    }
+
+    function toggleReverse(forceVal = null, replayIfPlaying = true) {
+      const next = forceVal === null ? !state.reversed : !!forceVal;
+      if (next !== state.reversed && activeBuffer) {
+        const mirrored = mirrorLoopRegion(state.loopStart, state.loopEnd, activeBuffer.duration);
+        state.loopStart = mirrored.start;
+        state.loopEnd = mirrored.end;
+      }
+      state.reversed = next;
+      const btn = document.getElementById('btn-reverse');
+      if (btn) {
+        btn.textContent = state.reversed ? '⏪ Backwards: ON' : '⏪ Backwards: OFF';
+        btn.classList.toggle('active-toggle', state.reversed);
+      }
+      updateClipMetaUI();
+      drawWaveform();
+      saveState();
+      if (replayIfPlaying && state.isPlaying) {
+        startPlayback();
+      }
+    }
+
+    // --- Interactive Rainbow Waveform & Draggable Loop Handles ---
+    const waveCanvas = document.getElementById('waveform-canvas');
+    const waveCtx = waveCanvas.getContext('2d');
+    let draggingHandle = null;
+
+    function resizeWaveformCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = waveCanvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      waveCanvas.width = Math.floor(rect.width * dpr);
+      waveCanvas.height = Math.floor(rect.height * dpr);
+      waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWaveform();
+    }
+
+    function drawWaveform() {
+      const rect = waveCanvas.getBoundingClientRect();
+      const w = rect.width || 600;
+      const h = rect.height || 132;
+      waveCtx.clearRect(0, 0, w, h);
+
+      const buf = getActivePlaybackBuffer();
+      if (!buf) return;
+      const data = buf.getChannelData(0);
+      const dur = buf.duration || 1;
+      const startFrac = clamp(state.loopStart / dur, 0, 1);
+      const endFrac = clamp(state.loopEnd / dur, 0, 1);
+
+      // Subtle center line
+      waveCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      waveCtx.lineWidth = 1;
+      waveCtx.beginPath();
+      waveCtx.moveTo(0, h / 2);
+      waveCtx.lineTo(w, h / 2);
+      waveCtx.stroke();
+
+      // Rainbow vertical bars
+      const bars = Math.max(48, Math.floor(w / 6));
+      const samplesPerBar = Math.max(1, Math.floor(data.length / bars));
+      const barW = w / bars;
+
+      for (let i = 0; i < bars; i++) {
+        let peak = 0;
+        const base = i * samplesPerBar;
+        for (let j = 0; j < samplesPerBar && base + j < data.length; j += 2) {
+          const a = Math.abs(data[base + j]);
+          if (a > peak) peak = a;
+        }
+        const frac = i / bars;
+        const inside = frac >= startFrac && frac <= endFrac;
+        const hue = (frac * 320 + (state.reversed ? 180 : 0)) % 360;
+        const barH = Math.max(6, peak * (h * 0.82));
+        const x = i * barW + 1;
+        const y = (h - barH) / 2;
+
+        waveCtx.fillStyle = inside
+          ? `hsla(${hue}, 92%, 65%, 0.95)`
+          : `hsla(${hue}, 35%, 45%, 0.25)`;
+        waveCtx.beginPath();
+        waveCtx.roundRect(x, y, Math.max(2, barW - 2), barH, 3);
+        waveCtx.fill();
+      }
+
+      // Dim outside regions
+      const sx = startFrac * w;
+      const ex = endFrac * w;
+      waveCtx.fillStyle = 'rgba(6, 8, 24, 0.52)';
+      waveCtx.fillRect(0, 0, sx, h);
+      waveCtx.fillRect(ex, 0, w - ex, h);
+
+      // Selected region border
+      waveCtx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      waveCtx.lineWidth = 2;
+      waveCtx.strokeRect(sx, 2, Math.max(4, ex - sx), h - 4);
+
+      // Golden Playhead during playback (smoothly integrated across live speed/bend changes)
+      if (state.isPlaying && audioCtx && liveSource) {
+        const nowT = audioCtx.currentTime;
+        const dt = Math.max(0, nowT - liveLastFrameTime);
+        liveLastFrameTime = nowT;
+        const bendRatio = Math.pow(2, clamp(state.bendSemitones, -7, 7) / 12);
+        const effSpeed = clamp(state.speed, 0.40, 2.20) * bendRatio;
+        const span = Math.max(0.05, state.loopEnd - state.loopStart);
+        livePlayheadSec += dt * effSpeed;
+        if (state.loopOn) {
+          while (livePlayheadSec >= state.loopEnd) livePlayheadSec -= span;
+          if (livePlayheadSec < state.loopStart) livePlayheadSec = state.loopStart;
+        } else {
+          livePlayheadSec = Math.min(state.loopEnd, livePlayheadSec);
+        }
+        const px = clamp(livePlayheadSec / dur, 0, 1) * w;
+
+        waveCtx.strokeStyle = '#fde047';
+        waveCtx.lineWidth = 3;
+        waveCtx.shadowColor = '#fbbf24';
+        waveCtx.shadowBlur = 12;
+        waveCtx.beginPath();
+        waveCtx.moveTo(px, 0);
+        waveCtx.lineTo(px, h);
+        waveCtx.stroke();
+        waveCtx.shadowBlur = 0;
+      }
+
+      // Draggable Star Handles
+      drawLoopHandle(sx, h, '#fbbf24', '⭐');
+      drawLoopHandle(ex, h, '#f472b6', '⭐');
+
+      const readout = document.getElementById('loop-region-readout');
+      if (readout) {
+        readout.textContent = `${state.loopStart.toFixed(2)}s – ${state.loopEnd.toFixed(2)}s${state.reversed ? ' (⏪)' : ''}`;
+      }
+    }
+
+    function drawLoopHandle(x, h, color, emoji) {
+      const clampedX = clamp(x, 12, (waveCanvas.getBoundingClientRect().width || 600) - 12);
+      waveCtx.fillStyle = color;
+      waveCtx.beginPath();
+      waveCtx.roundRect(clampedX - 11, 6, 22, 24, 8);
+      waveCtx.fill();
+      waveCtx.font = '13px sans-serif';
+      waveCtx.textAlign = 'center';
+      waveCtx.textBaseline = 'middle';
+      waveCtx.fillText(emoji, clampedX, 19);
+    }
+
+    function initWaveformInteraction() {
+      waveCanvas.addEventListener('pointerdown', (e) => {
+        if (!activeBuffer) return;
+        e.preventDefault();
+        const rect = waveCanvas.getBoundingClientRect();
+        const x = clamp(e.clientX - rect.left, 0, rect.width);
+        const dur = activeBuffer.duration || 1;
+        const sx = (state.loopStart / dur) * rect.width;
+        const ex = (state.loopEnd / dur) * rect.width;
+
+        if (Math.abs(x - sx) <= Math.abs(x - ex)) {
+          draggingHandle = 'start';
+        } else {
+          draggingHandle = 'end';
+        }
+        waveCanvas.setPointerCapture(e.pointerId);
+        updateHandleFromClientX(e.clientX);
+      });
+
+      waveCanvas.addEventListener('pointermove', (e) => {
+        if (!draggingHandle || !activeBuffer) return;
+        updateHandleFromClientX(e.clientX);
+      });
+
+      const stopDrag = () => {
+        if (draggingHandle) {
+          draggingHandle = null;
+          if (state.isPlaying) startPlayback();
+        }
+      };
+      waveCanvas.addEventListener('pointerup', stopDrag);
+      waveCanvas.addEventListener('pointercancel', stopDrag);
+    }
+
+    function updateHandleFromClientX(clientX) {
+      const rect = waveCanvas.getBoundingClientRect();
+      const dur = activeBuffer.duration || 1;
+      const frac = clamp((clientX - rect.left) / rect.width, 0, 1);
+      const sec = frac * dur;
+      const minSpan = Math.min(MIN_LOOP_SPAN, dur * 0.5);
+
+      if (draggingHandle === 'start') {
+        state.loopStart = clamp(sec, 0, Math.max(0, state.loopEnd - minSpan));
+      } else if (draggingHandle === 'end') {
+        state.loopEnd = clamp(sec, Math.min(dur, state.loopStart + minSpan), dur);
+      }
+      drawWaveform();
+    }
+
+    // --- Touch & Bend Strip (DJ Whammy Bar) ---
+    function initBendPad() {
+      const pad = document.getElementById('bend-pad');
+      const thumb = document.getElementById('bend-thumb');
+      const readout = document.getElementById('bend-readout');
+      let bending = false;
+
+      const updateBend = (clientX) => {
+        const rect = pad.getBoundingClientRect();
+        const norm = clamp((clientX - rect.left) / rect.width, 0, 1);
+        const st = (norm * 2 - 1) * 7;
+        state.bendSemitones = st;
+        thumb.style.left = `${norm * 100}%`;
+        readout.textContent = `${st >= 0 ? '+' : ''}${st.toFixed(1)} st`;
+        if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+      };
+
+      const releaseBend = () => {
+        if (!bending) return;
+        bending = false;
+        state.bendSemitones = 0;
+        thumb.style.left = '50%';
+        readout.textContent = '0.0 st';
+        if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+      };
+
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        bending = true;
+        pad.setPointerCapture(e.pointerId);
+        updateBend(e.clientX);
+        if (!state.isPlaying && activeBuffer) startPlayback();
+      });
+      pad.addEventListener('pointermove', (e) => {
+        if (bending) updateBend(e.clientX);
+      });
+      pad.addEventListener('pointerup', releaseBend);
+      pad.addEventListener('pointercancel', releaseBend);
+    }
+
+    // --- Tab 2: Voice Piano & Pitch-Slide Ribbon ---
+    function buildVoicePiano() {
+      const wrap = document.getElementById('piano-keys-wrap');
+      wrap.innerHTML = '';
+      PIANO_KEYS.forEach((k, idx) => {
+        const keyEl = document.createElement('button');
+        keyEl.type = 'button';
+        keyEl.dataset.pianoKey = String(idx);
+        keyEl.className = 'crystal-key text-white';
+        keyEl.style.background = k.bg;
+        keyEl.innerHTML = `
+          <span class="text-xs font-mono bg-black/25 px-2 py-0.5 rounded-full">${k.key}</span>
+          <span class="text-2xl sm:text-3xl font-display font-bold drop-shadow">${k.solfege}</span>
+          <span class="text-xs font-bold opacity-85">${k.note}</span>
+        `;
+        wrap.appendChild(keyEl);
+      });
+
+      // Finger-slide glissando across keys
+      let activeKeyIdx = -1;
+      const hitKeyEl = (el) => {
+        if (!el) return;
+        const idx = Number(el.dataset.pianoKey);
+        if (Number.isNaN(idx) || idx === activeKeyIdx) return;
+        clearKeyVisuals();
+        activeKeyIdx = idx;
+        el.classList.add('pressed');
+        triggerPianoKey(idx);
+      };
+      const clearKeyVisuals = () => {
+        wrap.querySelectorAll('.crystal-key.pressed').forEach((el) => el.classList.remove('pressed'));
+      };
+
+      wrap.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        wrap.setPointerCapture(e.pointerId);
+        const target = e.target.closest('.crystal-key');
+        hitKeyEl(target);
+      });
+      wrap.addEventListener('pointermove', (e) => {
+        if (activeKeyIdx === -1) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const keyEl = el ? el.closest('.crystal-key') : null;
+        if (keyEl) hitKeyEl(keyEl);
+      });
+      const endSlide = () => {
+        activeKeyIdx = -1;
+        clearKeyVisuals();
+      };
+      wrap.addEventListener('pointerup', endSlide);
+      wrap.addEventListener('pointercancel', endSlide);
+
+      // Continuous Pitch-Slide Ribbon
+      const ribbonArea = document.getElementById('pitch-ribbon-area');
+      const orb = document.getElementById('ribbon-orb');
+      const readout = document.getElementById('ribbon-note-readout');
+      let sliding = false;
+
+      const updateRibbon = (clientX, startNew) => {
+        const rect = ribbonArea.getBoundingClientRect();
+        const norm = clamp((clientX - rect.left) / rect.width, 0, 1);
+        orb.classList.remove('hidden');
+        orb.style.left = `${norm * 100}%`;
+        const rate = Math.pow(2, norm) * state.pianoOctave;
+        const noteIdx = Math.min(7, Math.floor(norm * 8));
+        readout.textContent = `${PIANO_KEYS[noteIdx].solfege} (${rate.toFixed(2)}x)`;
+        if (startNew) startRibbonVoice(norm);
+        else updateRibbonVoice(norm);
+      };
+
+      ribbonArea.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sliding = true;
+        ribbonArea.setPointerCapture(e.pointerId);
+        updateRibbon(e.clientX, true);
+      });
+      ribbonArea.addEventListener('pointermove', (e) => {
+        if (sliding) updateRibbon(e.clientX, false);
+      });
+      const endRibbon = () => {
+        if (!sliding) return;
+        sliding = false;
+        orb.classList.add('hidden');
+        stopRibbonVoice();
+      };
+      ribbonArea.addEventListener('pointerup', endRibbon);
+      ribbonArea.addEventListener('pointercancel', endRibbon);
+    }
+
+    // --- Tab 3: Beat & Chop Pads + 8-Step Grid ---
+    function renderChopPads() {
+      const grid = document.getElementById('chop-pads-grid');
+      grid.innerHTML = '';
+      PAD_STYLES.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'kid-subcard p-2.5 flex flex-col gap-2';
+        const hasRec = !!padBuffers[p.idx];
+        const subText = state.padMode === 'autochop'
+          ? `Slice ${p.idx + 1} of 4`
+          : (hasRec ? `Recorded (${padBuffers[p.idx].duration.toFixed(1)}s)` : 'Using Auto-Chop');
+
+        card.innerHTML = `
+          <button type="button" data-chop-pad="${p.idx}" class="chop-pad w-full py-5 px-2 text-white flex flex-col items-center justify-center gap-1" style="background:${p.bg}">
+            <span class="text-2xl font-display font-bold">${p.badge}</span>
+            <span class="text-xs font-bold opacity-90">${subText}</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-flip-pad="${p.idx}" class="chunky-btn flex-1 py-1.5 text-xs ${state.padFlipped[p.idx] ? 'bg-purple-500 text-white active-toggle' : 'bg-slate-800/90 text-slate-200'}">
+              ⏪ Flip ${state.padFlipped[p.idx] ? 'ON' : 'OFF'}
+            </button>
+            ${state.padMode === 'separate' ? `
+              <button type="button" data-rec-pad="${p.idx}" class="chunky-btn px-2.5 py-1.5 text-xs ${state.isRecording && state.recordingPadIdx === p.idx ? 'rec-btn-recording' : 'bg-rose-600 text-white'}">
+                🔴 Rec
+              </button>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+
+        card.querySelector(`[data-chop-pad="${p.idx}"]`).addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          triggerBeatPad(p.idx, 0);
+        });
+        card.querySelector(`[data-flip-pad="${p.idx}"]`).addEventListener('click', () => {
+          state.padFlipped[p.idx] = !state.padFlipped[p.idx];
+          renderChopPads();
+        });
+        const recBtn = card.querySelector(`[data-rec-pad="${p.idx}"]`);
+        if (recBtn) {
+          recBtn.addEventListener('click', () => startRecording(p.idx));
+        }
+      });
+    }
+
+    function renderBeatGrid() {
+      const wrap = document.getElementById('beat-grid-wrap');
+      wrap.innerHTML = '';
+      PAD_STYLES.forEach((p, row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid grid-cols-9 gap-1.5 items-center';
+        const label = document.createElement('div');
+        label.className = 'text-xs sm:text-sm font-display font-bold text-slate-200 text-center';
+        label.textContent = p.badge;
+        rowEl.appendChild(label);
+
+        for (let step = 0; step < 8; step++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.dataset.beatRow = String(row);
+          cell.dataset.beatStep = String(step);
+          const isOn = !!state.beatGrid[row][step];
+          cell.className = `beat-cell ${isOn ? 'on' : ''}`;
+          cell.style.setProperty('--cell-glow', p.glow);
+          if (isOn) cell.style.background = p.cellBg;
+          cell.setAttribute('aria-label', `Pad ${row + 1} Beat ${step + 1}`);
+          cell.addEventListener('click', () => {
+            state.beatGrid[row][step] = state.beatGrid[row][step] ? 0 : 1;
+            renderBeatGrid();
+            if (state.beatGrid[row][step]) triggerBeatPad(row, 0);
+          });
+          rowEl.appendChild(cell);
+        }
+        wrap.appendChild(rowEl);
+      });
+      highlightBeatStep(state.beatStep);
+    }
+
+    function highlightBeatStep(stepIdx) {
+      document.querySelectorAll('.beat-cell').forEach((cell) => {
+        cell.classList.toggle('current-step', Number(cell.dataset.beatStep) === stepIdx);
+      });
+    }
+
+    function generateSillyGroove() {
+      const patterns = [
+        [[1,0,0,0,1,0,1,0],[0,0,1,0,0,0,1,0],[0,1,0,1,0,1,0,1],[0,0,0,1,0,0,0,1]],
+        [[1,0,1,0,0,0,1,0],[0,0,0,0,1,0,0,0],[0,1,0,0,0,1,1,0],[0,0,1,0,0,0,0,1]],
+        [[1,0,0,1,0,0,1,0],[0,0,1,0,1,0,0,0],[0,1,0,0,0,1,0,1],[1,0,0,0,0,0,1,1]]
+      ];
+      const pick = patterns[Math.floor(Math.random() * patterns.length)];
+      state.beatGrid = pick.map((r) => r.slice());
+      renderBeatGrid();
+      setPipSpeech('🪄 Silly Groove ready! Tap Play Beat to dance!');
+    }
+
+    function clearBeatGrid() {
+      state.beatGrid = Array.from({ length: 4 }, () => Array(8).fill(0));
+      renderBeatGrid();
+    }
+
+    // --- Tab 4: Sound Box ---
+    function buildStickerPicker() {
+      const wrap = document.getElementById('sticker-picker');
+      wrap.innerHTML = '';
+      STICKERS.forEach((em) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition-transform ${
+          state.selectedSticker === em
+            ? 'bg-pink-500/45 border-pink-300 scale-110 shadow-lg'
+            : 'bg-slate-900/70 border-white/15 hover:scale-105'
+        }`;
+        btn.textContent = em;
+        btn.addEventListener('click', () => {
+          state.selectedSticker = em;
+          buildStickerPicker();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    async function saveCurrentClipToSoundBox() {
+      if (!activeBuffer) {
+        showToast('Record or pick a sound first!');
+        return;
+      }
+      if (state.savedClips.length >= MAX_SAVED_CLIPS) {
+        showToast('Sound Box is full (6/6)! Delete one clip to save a new one.');
+        return;
+      }
+      const nameInput = document.getElementById('clip-name-input');
+      const customName = (nameInput.value || '').trim() || `${state.clipName}`;
+      const pcm = new Float32Array(activeBuffer.getChannelData(0));
+      const preset = CHARACTER_PRESETS.find((x) => x.id === state.activePresetId) || CHARACTER_PRESETS[0];
+
+      const record = {
+        id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: customName,
+        emoji: state.selectedSticker,
+        duration: activeBuffer.duration,
+        sampleRate: activeBuffer.sampleRate,
+        pcm,
+        presetLabel: preset.label,
+        createdAt: Date.now(),
+        fx: {
+          speed: state.speed,
+          tone: state.tone,
+          wobble: state.wobble,
+          echo: state.echo,
+          robotOn: state.robotOn,
+          reversed: state.reversed,
+          room: state.room,
+          loopStart: state.loopStart,
+          loopEnd: state.loopEnd,
+          activePresetId: state.activePresetId
+        }
+      };
+
+      state.savedClips.unshift(record);
+      await persistClipToDB(record);
+      nameInput.value = '';
+      renderSavedClips();
+      addStar(1);
+      burstStarConfetti();
+      pipHop();
+      setPipSpeech(`💾 Saved "${customName}" to your Sound Box! +1 ⭐`);
+      showToast(`Saved "${customName}"!`);
+    }
+
+    function renderSavedClips() {
+      const grid = document.getElementById('saved-clips-grid');
+      const countEl = document.getElementById('saved-count');
+      if (countEl) countEl.textContent = String(state.savedClips.length);
+      grid.innerHTML = '';
+
+      if (!state.savedClips.length) {
+        grid.innerHTML = `
+          <div class="col-span-full kid-subcard p-6 text-center text-slate-300 text-sm">
+            ✨ Your Sound Box is ready! Pick a sticker above and tap <strong>💾 Save to Sound Box</strong> to keep your favorite voice clips here.
+          </div>
+        `;
+        return;
+      }
+
+      state.savedClips.forEach((rec) => {
+        const card = document.createElement('div');
+        card.className = 'kid-subcard p-3 flex flex-col gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-2xl">${rec.emoji}</span>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(rec.name)}</div>
+                <div class="text-xs text-slate-300">${rec.duration.toFixed(2)}s • ${escapeHtml(rec.presetLabel || '🐱 Normal')}</div>
+              </div>
+            </div>
+            <button type="button" data-del-clip="${rec.id}" class="w-8 h-8 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-xs hover:bg-rose-500/45" title="Delete Clip">✕</button>
+          </div>
+          <canvas data-mini-wave="${rec.id}" class="w-full h-12 rounded-xl bg-slate-950/75 border border-white/10"></canvas>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-play-clip="${rec.id}" class="chunky-btn py-1.5 text-xs bg-emerald-500/85 text-slate-950 font-bold">▶️ Play</button>
+            <button type="button" data-load-clip="${rec.id}" class="chunky-btn py-1.5 text-xs bg-purple-500/85 text-white">🎛️ Studio</button>
+            <button type="button" data-wav-clip="${rec.id}" class="chunky-btn py-1.5 text-xs bg-sky-500/85 text-slate-950 font-bold">🎧 .WAV</button>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        drawMiniWaveform(card.querySelector(`[data-mini-wave="${rec.id}"]`), rec.pcm);
+
+        card.querySelector(`[data-play-clip="${rec.id}"]`).addEventListener('click', () => {
+          const buf = audioBufferFromClipRecord(rec);
+          playClipWithFx(buf, rec.fx);
+        });
+
+        card.querySelector(`[data-load-clip="${rec.id}"]`).addEventListener('click', () => {
+          const buf = audioBufferFromClipRecord(rec);
+          if (rec.fx) {
+            state.speed = clamp(rec.fx.speed ?? 1, 0.40, 2.20);
+            state.tone = clamp(rec.fx.tone ?? 0, -100, 100);
+            state.wobble = clamp(rec.fx.wobble ?? 0, 0, 100);
+            state.echo = clamp(rec.fx.echo ?? 18, 0, 85);
+            state.robotOn = !!rec.fx.robotOn;
+            state.reversed = !!rec.fx.reversed;
+            state.room = rec.fx.room || 'cozy';
+            state.activePresetId = rec.fx.activePresetId || 'normal';
+          }
+          setActiveClip(buf, rec.name, rec.emoji, false);
+          if (rec.fx) {
+            state.loopStart = clamp(rec.fx.loopStart ?? 0, 0, Math.max(0, buf.duration - MIN_LOOP_SPAN));
+            state.loopEnd = clamp(rec.fx.loopEnd ?? buf.duration, state.loopStart + MIN_LOOP_SPAN, buf.duration);
+          }
+          updateAllDialsUI();
+          updateRobotRoomUI();
+          updatePresetUI();
+          const revBtn = document.getElementById('btn-reverse');
+          if (revBtn) {
+            revBtn.textContent = state.reversed ? '⏪ Backwards: ON' : '⏪ Backwards: OFF';
+            revBtn.classList.toggle('active-toggle', state.reversed);
+          }
+          switchTab('studio');
+          drawWaveform();
+          if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+          setPipSpeech(`🎛️ Loaded "${rec.name}" back into Voice Studio!`);
+        });
+
+        card.querySelector(`[data-wav-clip="${rec.id}"]`).addEventListener('click', () => {
+          exportWarpedWav({ buffer: audioBufferFromClipRecord(rec), fx: rec.fx });
+        });
+
+        card.querySelector(`[data-del-clip="${rec.id}"]`).addEventListener('click', async () => {
+          state.savedClips = state.savedClips.filter((c) => c.id !== rec.id);
+          await deleteClipFromDB(rec.id);
+          renderSavedClips();
+          showToast('Removed clip from Sound Box.');
+        });
+      });
+    }
+
+    function drawMiniWaveform(canvas, pcm) {
+      if (!canvas || !pcm || !pcm.length) return;
+      const w = 240;
+      const h = 48;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      const bars = 40;
+      const step = Math.max(1, Math.floor(pcm.length / bars));
+      for (let i = 0; i < bars; i++) {
+        let pk = 0;
+        for (let j = 0; j < step && i * step + j < pcm.length; j += 4) {
+          const a = Math.abs(pcm[i * step + j]);
+          if (a > pk) pk = a;
+        }
+        const bh = Math.max(4, pk * (h * 0.82));
+        ctx.fillStyle = `hsl(${(i / bars) * 320}, 90%, 66%)`;
+        ctx.fillRect(i * (w / bars) + 1, (h - bh) / 2, Math.max(2, w / bars - 2), bh);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =====================================================================
+     * 8. STARFIELD, AURORA RIBBONS, CONFETTI & PIP REACTIVE LOOP
+     * ===================================================================== */
+    const starCanvas = document.getElementById('starfield-bg');
+    const starCtx = starCanvas.getContext('2d');
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+
+    const stars = [];
+    let shootingStar = null;
+    const confettiParticles = [];
+    let vuArray = null;
+
+    function initVisualCanvases() {
+      const resize = () => {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        confCanvas.width = window.innerWidth;
+        confCanvas.height = window.innerHeight;
+        resizeWaveformCanvas();
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < 95; i++) {
+        stars.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 0.7 + Math.random() * 1.9,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.8
+        });
+      }
+
+      // Pointer-tracking eyes for Pip
+      window.addEventListener('pointermove', (e) => {
+        const pip = document.getElementById('pip-svg');
+        if (!pip) return;
+        const rect = pip.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        const dx = Math.cos(angle) * 2.2;
+        const dy = Math.sin(angle) * 1.8;
+        const pl = document.getElementById('pip-pupil-l');
+        const pr = document.getElementById('pip-pupil-r');
+        if (pl && pr) {
+          pl.setAttribute('cx', (39 + dx).toFixed(2));
+          pl.setAttribute('cy', (52 + dy).toFixed(2));
+          pr.setAttribute('cx', (61 + dx).toFixed(2));
+          pr.setAttribute('cy', (52 + dy).toFixed(2));
+        }
+      });
+
+      const animate = (now) => {
+        const t = now * 0.001;
+        drawStarfield(t);
+        drawConfetti();
+        updatePipVuReactive();
+        if (state.isPlaying && state.activeTab === 'studio') {
+          drawWaveform();
+        }
+        requestAnimationFrame(animate);
+      };
+      requestAnimationFrame(animate);
+    }
+
+    function drawStarfield(t) {
+      const w = starCanvas.width;
+      const h = starCanvas.height;
+      starCtx.clearRect(0, 0, w, h);
+
+      // Flowing Aurora Ribbons
+      const theme = SKY_THEMES[state.skyTheme] || SKY_THEMES.night;
+      theme.aurora.forEach((col, idx) => {
+        starCtx.save();
+        starCtx.globalAlpha = 0.09;
+        starCtx.fillStyle = col;
+        starCtx.beginPath();
+        const baseY = h * (0.18 + idx * 0.14);
+        starCtx.moveTo(0, baseY);
+        for (let x = 0; x <= w; x += 60) {
+          const y = baseY + Math.sin(x * 0.003 + t * (0.45 + idx * 0.15) + idx) * 34;
+          starCtx.lineTo(x, y);
+        }
+        starCtx.lineTo(w, baseY + 120);
+        starCtx.lineTo(0, baseY + 120);
+        starCtx.closePath();
+        starCtx.fill();
+        starCtx.restore();
+      });
+
+      // Twinkling stars
+      for (const s of stars) {
+        const alpha = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        starCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        starCtx.beginPath();
+        starCtx.arc(s.x % w, s.y % h, s.r, 0, Math.PI * 2);
+        starCtx.fill();
+      }
+
+      // Occasional Shooting Star
+      if (!shootingStar && Math.random() < 0.004) {
+        shootingStar = { x: Math.random() * w * 0.7, y: Math.random() * h * 0.35, vx: 11, vy: 4.5, life: 1 };
+      }
+      if (shootingStar) {
+        starCtx.strokeStyle = `rgba(253, 224, 71, ${shootingStar.life})`;
+        starCtx.lineWidth = 2.2;
+        starCtx.beginPath();
+        starCtx.moveTo(shootingStar.x, shootingStar.y);
+        starCtx.lineTo(shootingStar.x - shootingStar.vx * 4, shootingStar.y - shootingStar.vy * 4);
+        starCtx.stroke();
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.life -= 0.035;
+        if (shootingStar.life <= 0) shootingStar = null;
+      }
+    }
+
+    function burstStarConfetti() {
+      const colors = ['#f472b6', '#38bdf8', '#fbbf24', '#34d399', '#c084fc'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.32;
+      for (let i = 0; i < 28; i++) {
+        const ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.3;
+        const spd = 3 + Math.random() * 7;
+        confettiParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 1
+        });
+      }
+    }
+
+    function drawConfetti() {
+      if (!confettiParticles.length) return;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.rot += p.vrot;
+        p.life -= 0.02;
+        if (p.life <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate(p.rot);
+        confCtx.globalAlpha = p.life;
+        confCtx.fillStyle = p.color;
+        drawStarPath(confCtx, 0, 0, 5, p.size, p.size * 0.45);
+        confCtx.fill();
+        confCtx.restore();
+      }
+      if (!confettiParticles.length) confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+
+    function drawStarPath(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+    }
+
+    function updatePipVuReactive() {
+      const mouth = document.getElementById('pip-mouth');
+      const hp = document.getElementById('pip-headphones');
+      if (!mouth || !hp) return;
+      let level = 0;
+      if (masterBus && masterBus.analyser) {
+        if (!vuArray) vuArray = new Uint8Array(masterBus.analyser.fftSize);
+        masterBus.analyser.getByteTimeDomainData(vuArray);
+        let sum = 0;
+        for (let i = 0; i < vuArray.length; i++) {
+          const v = (vuArray[i] - 128) / 128;
+          sum += v * v;
+        }
+        level = Math.min(1, Math.sqrt(sum / vuArray.length) * 4.5);
+      }
+      mouth.setAttribute('ry', (2 + level * 5.2).toFixed(2));
+      hp.setAttribute('transform', `translate(0, ${(-level * 2.5).toFixed(2)})`);
+    }
+
+    /* =====================================================================
+     * 9. UI HELPERS & EVENT WIRING
+     * ===================================================================== */
+    function setPipSpeech(msg) {
+      const el = document.getElementById('pip-speech');
+      if (el) el.textContent = msg;
+    }
+
+    function pipHop() {
+      const btn = document.getElementById('pip-btn');
+      if (!btn) return;
+      btn.classList.remove('pip-hopping');
+      void btn.offsetWidth;
+      btn.classList.add('pip-hopping');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function addStar(n = 1) {
+      state.stars += n;
+      const el = document.getElementById('star-count');
+      if (el) el.textContent = String(state.stars);
+      saveState();
+    }
+
+    function setSkyTheme(themeKey) {
+      if (!SKY_THEMES[themeKey]) return;
+      state.skyTheme = themeKey;
+      document.body.setAttribute('data-sky', themeKey);
+      document.querySelectorAll('.sky-btn').forEach((b) => {
+        const active = b.dataset.skyBtn === themeKey;
+        b.className = `sky-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+          active ? 'bg-purple-600/80 text-white shadow' : 'text-slate-300 hover:text-white'
+        }`;
+      });
+      setPipSpeech(SKY_THEMES[themeKey].pipMsg);
+      saveState();
+    }
+
+    function switchTab(tabId) {
+      const valid = ['studio', 'piano', 'beats', 'soundbox'];
+      if (!valid.includes(tabId)) return;
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.tab === tabId);
+      });
+
+      if (tabId === 'studio') {
+        requestAnimationFrame(resizeWaveformCanvas);
+      } else {
+        stopRibbonVoice();
+      }
+      if (tabId === 'beats') {
+        renderChopPads();
+      }
+      if (tabId === 'soundbox') {
+        renderSavedClips();
+      }
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play');
+      if (!btn) return;
+      btn.textContent = state.isPlaying ? '⏹️ Stop' : '▶️ Play';
+    }
+
+    function updateRecordUI() {
+      const btn = document.getElementById('btn-record');
+      const label = document.getElementById('rec-btn-label');
+      const ring = document.getElementById('rec-ring-progress');
+      const timer = document.getElementById('rec-timer');
+      if (!btn) return;
+
+      if (state.isRecording && state.recordingPadIdx === -1) {
+        btn.classList.remove('rec-btn-idle');
+        btn.classList.add('rec-btn-recording');
+        if (label) label.textContent = '⏹️ Stop Recording';
+      } else {
+        btn.classList.add('rec-btn-idle');
+        btn.classList.remove('rec-btn-recording');
+        if (label) label.textContent = '🔴 Record My Voice';
+        if (ring) ring.style.strokeDashoffset = '94.25';
+        if (timer) timer.textContent = '0.0s / 6.0s';
+      }
+      renderChopPads();
+    }
+
+    function updateRecordProgressUI(elapsed, maxDur) {
+      if (state.recordingPadIdx >= 0) {
+        const padRecBtn = document.querySelector(`[data-rec-pad="${state.recordingPadIdx}"]`);
+        if (padRecBtn) {
+          padRecBtn.textContent = `⏹️ ${Math.min(elapsed, maxDur).toFixed(1)}s`;
+        }
+        return;
+      }
+      const ring = document.getElementById('rec-ring-progress');
+      const timer = document.getElementById('rec-timer');
+      const frac = clamp(elapsed / maxDur, 0, 1);
+      if (ring) ring.style.strokeDashoffset = (94.25 * (1 - frac)).toFixed(2);
+      if (timer) timer.textContent = `${Math.min(elapsed, maxDur).toFixed(1)}s / ${maxDur.toFixed(1)}s`;
+    }
+
+    function updateRobotRoomUI() {
+      const rb = document.getElementById('btn-robot');
+      if (rb) {
+        rb.textContent = state.robotOn ? '🤖 Robot: ON' : '🤖 Robot: OFF';
+        rb.classList.toggle('active-toggle', state.robotOn);
+        rb.classList.toggle('bg-cyan-500/80', state.robotOn);
+        rb.classList.toggle('text-slate-950', state.robotOn);
+      }
+      document.querySelectorAll('.room-btn').forEach((b) => {
+        const active = b.dataset.room === state.room;
+        b.className = `room-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${
+          active ? 'bg-purple-600/80 text-white' : 'text-slate-300'
+        }`;
+      });
+    }
+
+    function updateBeatPlayBtnUI() {
+      const btn = document.getElementById('btn-beat-play');
+      if (btn) btn.textContent = state.beatPlaying ? '⏹️ Stop Beat' : '▶️ Play Beat';
+    }
+
+    function updateClipMetaUI() {
+      const pill = document.getElementById('clip-meta-pill');
+      if (pill && activeBuffer) {
+        pill.textContent = `${state.clipEmoji} ${state.clipName} • ${activeBuffer.duration.toFixed(2)}s`;
+      }
+    }
+
+    function toggleFullscreenModal(open) {
+      const modal = document.getElementById('fullscreen-modal');
+      if (!modal) return;
+      modal.classList.toggle('open', open);
+    }
+
+    function toggleBrowserFullscreen() {
+      document.body.classList.toggle('fullscreen-mode');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (_) {}
+      toggleFullscreenModal(false);
+    }
+
+    function wireControls() {
+      // Sky switcher
+      document.querySelectorAll('.sky-btn').forEach((b) => {
+        b.addEventListener('click', () => setSkyTheme(b.dataset.skyBtn));
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.addEventListener('click', () => switchTab(t.dataset.tab));
+      });
+
+      // Pip tap
+      document.getElementById('pip-btn').addEventListener('click', () => {
+        pipHop();
+        burstStarConfetti();
+        if (starterPack.meow) {
+          playOneShotSlice(starterPack.meow.buffer, 0, starterPack.meow.buffer.duration, 1.08, 0);
+        }
+        setPipSpeech('🐱 Meow! Twist the Alien Wobble dial for space giggles!');
+      });
+
+      // Fullscreen
+      document.getElementById('fullscreen-btn').addEventListener('click', () => toggleFullscreenModal(true));
+      document.getElementById('btn-fs-confirm').addEventListener('click', toggleBrowserFullscreen);
+      document.getElementById('btn-fs-close').addEventListener('click', () => toggleFullscreenModal(false));
+
+      // Transport
+      document.getElementById('btn-record').addEventListener('click', () => startRecording(-1));
+      document.getElementById('btn-play').addEventListener('click', () => {
+        if (state.isPlaying) stopPlayback();
+        else startPlayback();
+      });
+      document.getElementById('btn-loop').addEventListener('click', () => {
+        state.loopOn = !state.loopOn;
+        const btn = document.getElementById('btn-loop');
+        btn.textContent = state.loopOn ? '🔁 Loop: ON' : '🔁 Loop: OFF';
+        btn.classList.toggle('active-toggle', state.loopOn);
+        saveState();
+        if (state.isPlaying) startPlayback();
+      });
+      document.getElementById('btn-reverse').addEventListener('click', () => toggleReverse(null, true));
+      document.getElementById('btn-trim').addEventListener('click', () => {
+        if (!activeBuffer) return;
+        const ctx = ensureAudioContext();
+        const trimmed = trimSilenceBuffer(ctx, activeBuffer, 0.02, 0.06);
+        setActiveClip(trimmed, state.clipName, state.clipEmoji, true);
+        showToast('✂️ Silence trimmed cleanly!');
+        setPipSpeech('✂️ Snip snip! Your voice loops super tight now!');
+      });
+      document.getElementById('btn-random-fx').addEventListener('click', () => {
+        state.speed = Number((0.55 + Math.random() * 1.45).toFixed(2));
+        state.tone = Math.round(-85 + Math.random() * 170);
+        state.wobble = Math.round(Math.random() * 90);
+        state.echo = Math.round(10 + Math.random() * 65);
+        state.robotOn = Math.random() > 0.55;
+        state.room = ['cozy', 'hall', 'cave'][Math.floor(Math.random() * 3)];
+        toggleReverse(Math.random() > 0.72, false);
+        updateAllDialsUI();
+        updateRobotRoomUI();
+        if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+        saveState();
+        burstStarConfetti();
+        pipHop();
+        setPipSpeech('🎲 Surprise Silly FX! What does it sound like now?');
+        startPlayback();
+      });
+
+      // Starter pack pills
+      document.querySelectorAll('.starter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = starterPack[btn.dataset.starter];
+          if (!item) return;
+          setActiveClip(item.buffer, item.name, item.emoji, true);
+          setPipSpeech(`${item.emoji} Loaded ${item.name}! Twist the dials!`);
+          startPlayback();
+        });
+      });
+
+      // Robot & Room
+      document.getElementById('btn-robot').addEventListener('click', () => {
+        state.robotOn = !state.robotOn;
+        updateRobotRoomUI();
+        if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+        saveState();
+      });
+      document.querySelectorAll('.room-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.room = b.dataset.room;
+          updateRobotRoomUI();
+          if (audioCtx && masterBus) applyFxToGraph(masterBus, audioCtx.currentTime);
+          saveState();
+        });
+      });
+
+      // Piano Octave & Ribbon toggle
+      document.querySelectorAll('.oct-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.pianoOctave = Number(b.dataset.oct) || 1;
+          document.querySelectorAll('.oct-btn').forEach((x) => {
+            const active = x === b;
+            x.className = `oct-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${
+              active ? 'bg-purple-600/80 text-white' : 'text-slate-300'
+            }`;
+          });
+        });
+      });
+      document.getElementById('btn-ribbon-toggle').addEventListener('click', () => {
+        state.ribbonMode = !state.ribbonMode;
+        const btn = document.getElementById('btn-ribbon-toggle');
+        btn.textContent = state.ribbonMode ? '🌀 Pitch-Slide Ribbon: ON' : '🌀 Pitch-Slide Ribbon: OFF';
+        btn.classList.toggle('active-toggle', state.ribbonMode);
+        document.getElementById('pitch-ribbon-wrap').classList.toggle('hidden', !state.ribbonMode);
+        if (!state.ribbonMode) stopRibbonVoice();
+      });
+
+      // Physical keyboard A S D F G H J K for Voice Piano
+      const keyMap = { a: 0, s: 1, d: 2, f: 3, g: 4, h: 5, j: 6, k: 7 };
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.target.tagName === 'INPUT') return;
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined && state.activeTab === 'piano') {
+          const el = document.querySelector(`[data-piano-key="${idx}"]`);
+          if (el) {
+            el.classList.add('pressed');
+            setTimeout(() => el.classList.remove('pressed'), 160);
+          }
+          triggerPianoKey(idx);
+        }
+      });
+
+      // Beat & Chop Pad controls
+      document.querySelectorAll('.padmode-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.padMode = b.dataset.padmode;
+          document.querySelectorAll('.padmode-btn').forEach((x) => {
+            const active = x === b;
+            x.className = `padmode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${
+              active ? 'bg-emerald-500/80 text-slate-950' : 'text-slate-300'
+            }`;
+          });
+          renderChopPads();
+        });
+      });
+
+      document.getElementById('btn-beat-play').addEventListener('click', () => {
+        if (state.beatPlaying) stopBeatSequencer();
+        else startBeatSequencer();
+      });
+      document.getElementById('btn-beat-groove').addEventListener('click', generateSillyGroove);
+      document.getElementById('btn-beat-clear').addEventListener('click', clearBeatGrid);
+      document.getElementById('bpm-slider').addEventListener('input', (e) => {
+        state.beatBpm = clamp(Number(e.target.value), 70, 150);
+        document.getElementById('bpm-readout').textContent = `${state.beatBpm} BPM`;
+        saveState();
+      });
+
+      // Sound Box
+      document.getElementById('btn-save-clip').addEventListener('click', saveCurrentClipToSoundBox);
+      document.getElementById('btn-export-current-wav').addEventListener('click', () => exportWarpedWav(null));
+    }
+
+    /* =====================================================================
+     * 10. AUTOMATED 14-GATE VERIFICATION SUITE (window.__voiceLabV1Tests)
+     * ===================================================================== */
+    window.__voiceLabV1Tests = async function runVoiceLabV1Tests() {
+      const results = [];
+      const record = (gate, name, pass, detail = '') => {
+        results.push({ gate, name, pass: !!pass, detail });
+      };
+
+      // Snapshot state & localStorage to restore cleanly in finally
+      const prevStorage = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; } })();
+      const prevStateSnapshot = JSON.parse(JSON.stringify({
+        activeTab: state.activeTab,
+        skyTheme: state.skyTheme,
+        stars: state.stars,
+        speed: state.speed,
+        tone: state.tone,
+        wobble: state.wobble,
+        echo: state.echo,
+        robotOn: state.robotOn,
+        reversed: state.reversed,
+        loopOn: state.loopOn,
+        room: state.room,
+        activePresetId: state.activePresetId,
+        loopStart: state.loopStart,
+        loopEnd: state.loopEnd,
+        beatGrid: state.beatGrid,
+        beatBpm: state.beatBpm
+      }));
+
+      try {
+        const ctx = ensureAudioContext();
+
+        // Gate 1: Built-In Starter Sample Pack Integrity
+        {
+          const ids = ['meow', 'beep', 'boing', 'pop'];
+          let ok = true;
+          for (const id of ids) {
+            const item = starterPack[id];
+            if (!item || !item.buffer || item.buffer.length < 100) { ok = false; break; }
+            const d = item.buffer.getChannelData(0);
+            let maxAbs = 0;
+            for (let i = 0; i < d.length; i++) {
+              if (!Number.isFinite(d[i]) || d[i] < -1 || d[i] > 1) { ok = false; break; }
+              if (Math.abs(d[i]) > maxAbs) maxAbs = Math.abs(d[i]);
+            }
+            if (maxAbs < 0.05) ok = false;
+          }
+          record(1, 'Built-In Starter Sample Pack Integrity', ok, '4 clips valid, finite, bounded [-1, 1]');
+        }
+
+        // Gate 2: Sample-Exact Buffer Reversal
+        {
+          const b = ctx.createBuffer(1, 4, ctx.sampleRate);
+          b.getChannelData(0).set([0.1, 0.2, 0.3, 0.4]);
+          const rev = createReversedBuffer(ctx, b).getChannelData(0);
+          const expected = [0.4, 0.3, 0.2, 0.1];
+          const ok = expected.every((v, i) => Math.abs(rev[i] - v) < 1e-6);
+          record(2, 'Sample-Exact Buffer Reversal', ok, Array.from(rev).map((x) => x.toFixed(1)).join(','));
+        }
+
+        // Gate 3: Mirrored Loop Region Math
+        {
+          const m = mirrorLoopRegion(0.5, 1.5, 4.0);
+          const ok = Math.abs(m.start - 2.5) < 1e-6 && Math.abs(m.end - 3.5) < 1e-6;
+          record(3, 'Mirrored Loop Region Math', ok, `[${m.start}, ${m.end}]`);
+        }
+
+        // Gate 4: Silence Trimmer
+        {
+          const sr = ctx.sampleRate;
+          const total = Math.floor(sr * 1.4);
+          const syn = ctx.createBuffer(1, total, sr);
+          const d = syn.getChannelData(0);
+          const s0 = Math.floor(sr * 0.5);
+          const s1 = Math.floor(sr * 0.9);
+          for (let i = s0; i < s1; i++) {
+            d[i] = 0.7 * Math.sin((2 * Math.PI * 440 * i) / sr);
+          }
+          const trimmed = trimSilenceBuffer(ctx, syn, 0.02, 0.06);
+          const td = trimmed.getChannelData(0);
+          let peak = 0;
+          for (let i = 0; i < td.length; i++) if (Math.abs(td[i]) > peak) peak = Math.abs(td[i]);
+          const ok = trimmed.duration < syn.duration - 0.5 && peak > 0.3;
+          record(4, 'Silence Trimmer', ok, `orig=${syn.duration.toFixed(2)}s trimmed=${trimmed.duration.toFixed(2)}s peak=${peak.toFixed(2)}`);
+        }
+
+        // Gate 5: All 8 Silly Character Presets
+        {
+          let ok = true;
+          for (const p of CHARACTER_PRESETS) {
+            applyCharacterPreset(p.id, false, false);
+            if (p.id === 'ghost' && state.reversed !== true) ok = false;
+            if (p.id === 'robot' && state.robotOn !== true) ok = false;
+            if (p.id === 'chipmunk' && !(state.speed > 1.5)) ok = false;
+            if (p.id === 'monster' && !(state.speed < 0.7)) ok = false;
+            if (state.room !== p.room) ok = false;
+          }
+          record(5, 'All 8 Silly Character Presets', ok, '8/8 presets verified');
+        }
+
+        // Gate 6: Rotary Dial Clamping & Live FX Graph Safety
+        {
+          let ok = true;
+          try {
+            const sweeps = [
+              { speed: -5, tone: -999, wobble: -20, echo: -10 },
+              { speed: 1.0, tone: 0, wobble: 50, echo: 40 },
+              { speed: 9.9, tone: 999, wobble: 500, echo: 500 }
+            ];
+            for (const sw of sweeps) {
+              setDialValue('speed', sw.speed);
+              setDialValue('tone', sw.tone);
+              setDialValue('wobble', sw.wobble);
+              setDialValue('echo', sw.echo);
+              if (state.speed < 0.40 || state.speed > 2.20) ok = false;
+              if (state.tone < -100 || state.tone > 100) ok = false;
+              if (state.wobble < 0 || state.wobble > 100) ok = false;
+              if (state.echo < 0 || state.echo > 85) ok = false;
+            }
+            startPlayback();
+            stopPlayback();
+          } catch (e) {
+            ok = false;
+          }
+          record(6, 'Rotary Dial Clamping & Live FX Graph Safety', ok);
+        }
+
+        // Gate 7: Voice Piano Chromatic Ratio Mapping
+        {
+          const r0 = getPianoRatio(0);
+          const r4 = getPianoRatio(4);
+          const r7 = getPianoRatio(7);
+          const ok = Math.abs(r0 - 1.0) < 1e-6 && Math.abs(r4 - Math.pow(2, 7 / 12)) < 1e-4 && Math.abs(r7 - 2.0) < 1e-6;
+          record(7, 'Voice Piano Chromatic Ratio Mapping', ok, `r0=${r0.toFixed(4)} r4=${r4.toFixed(4)} r7=${r7.toFixed(4)}`);
+        }
+
+        // Gate 8: Auto-Chop 4-Slice Calculation
+        {
+          const slices = computeAutoChopSlices(2.0, 4);
+          const ok = slices.length === 4 &&
+            Math.abs(slices[0].start - 0.0) < 1e-6 &&
+            Math.abs(slices[3].end - 2.0) < 1e-6 &&
+            slices.every((s, i) => Math.abs(s.duration - 0.5) < 1e-6 && (i === 0 || Math.abs(s.start - slices[i - 1].end) < 1e-6));
+          record(8, 'Auto-Chop 4-Slice Calculation', ok);
+        }
+
+        // Gate 9: 8-Step Funny Beat Grid Toggle & Groove Generator
+        {
+          clearBeatGrid();
+          state.beatGrid[0][0] = 1;
+          const afterToggle = state.beatGrid[0][0] === 1;
+          generateSillyGroove();
+          const grooveCount = state.beatGrid.flat().reduce((a, b) => a + b, 0);
+          clearBeatGrid();
+          const clearedCount = state.beatGrid.flat().reduce((a, b) => a + b, 0);
+          const ok = afterToggle && grooveCount >= 4 && clearedCount === 0;
+          record(9, '8-Step Funny Beat Grid Toggle & Groove Generator', ok, `grooveHits=${grooveCount}`);
+        }
+
+        // Gate 10: Offline .WAV Keepsake Encoder
+        {
+          const frames = 256;
+          const chL = new Float32Array(frames).fill(0.25);
+          const chR = new Float32Array(frames).fill(-0.25);
+          const wav = encodeWavFromChannels([chL, chR], 44100);
+          const riff = String.fromCharCode(wav[0], wav[1], wav[2], wav[3]);
+          const wave = String.fromCharCode(wav[8], wav[9], wav[10], wav[11]);
+          const ok = riff === 'RIFF' && wave === 'WAVE' && wav.byteLength === 44 + frames * 4;
+          record(10, 'Offline .WAV Keepsake Encoder', ok, `${riff}/${wave} bytes=${wav.byteLength}`);
+        }
+
+        // Gate 11: Zero Mic-to-Speaker Feedback Invariant
+        {
+          startPlayback();
+          // Simulate recording start safety stop (without needing hardware mic)
+          stopPlayback();
+          stopBeatSequencer();
+          const ok = micRoutedToDestination === false && state.isPlaying === false;
+          record(11, 'Zero Mic-to-Speaker Feedback Invariant', ok);
+        }
+
+        // Gate 12: Sky Theme Switcher & Pip Reactive State
+        {
+          setSkyTheme('dawn');
+          const s1 = document.body.getAttribute('data-sky') === 'dawn';
+          setSkyTheme('forest');
+          const s2 = document.body.getAttribute('data-sky') === 'forest';
+          setSkyTheme('night');
+          const s3 = document.body.getAttribute('data-sky') === 'night';
+          const pipOk = !!document.getElementById('pip-svg') && !!document.getElementById('pip-speech').textContent;
+          record(12, 'Sky Theme Switcher & Pip Reactive State', s1 && s2 && s3 && pipOk);
+        }
+
+        // Gate 13: Persistence Round-Trip
+        {
+          state.stars = 7;
+          state.skyTheme = 'dawn';
+          state.speed = 1.42;
+          saveState();
+          state.stars = 0;
+          state.skyTheme = 'night';
+          state.speed = 1.0;
+          loadState();
+          const ok = state.stars === 7 && state.skyTheme === 'dawn' && Math.abs(state.speed - 1.42) < 1e-4;
+          record(13, 'Persistence Round-Trip', ok);
+        }
+
+        // Gate 14: Clean 4-Tab Navigation & Full-Screen Toggle
+        {
+          let ok = true;
+          try {
+            ['studio', 'piano', 'beats', 'soundbox'].forEach((t) => switchTab(t));
+            toggleFullscreenModal(true);
+            const opened = document.getElementById('fullscreen-modal').classList.contains('open');
+            toggleFullscreenModal(false);
+            const closed = !document.getElementById('fullscreen-modal').classList.contains('open');
+            if (!opened || !closed) ok = false;
+          } catch (_) {
+            ok = false;
+          }
+          record(14, 'Clean 4-Tab Navigation & Full-Screen Toggle', ok);
+        }
+
+        // Gate 15: Scaled Output Duration & Clean Reverse Restore
+        {
+          const slowDur = computeOutputDuration(1.0, 0.5);
+          const fastDur = computeOutputDuration(1.0, 2.0);
+          applyCharacterPreset('ghost', false, false);
+          const revOnText = document.getElementById('btn-reverse').textContent;
+          const revOnOk = state.reversed === true && revOnText.includes('ON');
+          applyCharacterPreset('normal', false, false);
+          const revOffText = document.getElementById('btn-reverse').textContent;
+          const revOffOk = state.reversed === false && revOffText.includes('OFF');
+          const ok = Math.abs(slowDur - 2.0) < 1e-6 && Math.abs(fastDur - 0.5) < 1e-6 && revOnOk && revOffOk;
+          record(15, 'Scaled Output Duration & Clean Reverse Restore', ok, `slow=${slowDur} fast=${fastDur}`);
+        }
+      } finally {
+        // Restore state & localStorage cleanly
+        Object.assign(state, prevStateSnapshot);
+        try {
+          if (prevStorage === null) localStorage.removeItem(STORAGE_KEY);
+          else localStorage.setItem(STORAGE_KEY, prevStorage);
+        } catch (_) {}
+        setSkyTheme(state.skyTheme);
+        switchTab(state.activeTab);
+        updateAllDialsUI();
+        updateRobotRoomUI();
+        updatePresetUI();
+        const revBtn = document.getElementById('btn-reverse');
+        if (revBtn) {
+          revBtn.textContent = state.reversed ? '⏪ Backwards: ON' : '⏪ Backwards: OFF';
+          revBtn.classList.toggle('active-toggle', state.reversed);
+        }
+        drawWaveform();
+        renderBeatGrid();
+        const sc = document.getElementById('star-count');
+        if (sc) sc.textContent = String(state.stars);
+      }
+
+      const passed = results.filter((r) => r.pass).length;
+      const failed = results.length - passed;
+      console.log(`[Rainbow Voice Lab v1.0.1 Self-Test] ${passed}/${results.length} gates passed (${failed} failed)`);
+      results.forEach((r) => console.log(`  Gate ${r.gate}: ${r.pass ? 'PASS' : 'FAIL'} — ${r.name}${r.detail ? ` (${r.detail})` : ''}`));
+      return { passed, failed, total: results.length, results };
+    };
+
+    /* =====================================================================
+     * 11. BOOTSTRAP ON WINDOW LOAD
+     * ===================================================================== */
+    window.addEventListener('load', () => {
+      loadState();
+      buildRotaryDials();
+      buildPresetGrid();
+      buildVoicePiano();
+      buildStickerPicker();
+      renderBeatGrid();
+      initWaveformInteraction();
+      initBendPad();
+      wireControls();
+      initVisualCanvases();
+
+      // Sync loaded state to UI
+      document.getElementById('star-count').textContent = String(state.stars);
+      document.getElementById('bpm-slider').value = String(state.beatBpm);
+      document.getElementById('bpm-readout').textContent = `${state.beatBpm} BPM`;
+      const loopBtn = document.getElementById('btn-loop');
+      loopBtn.textContent = state.loopOn ? '🔁 Loop: ON' : '🔁 Loop: OFF';
+      loopBtn.classList.toggle('active-toggle', state.loopOn);
+      const revBtn = document.getElementById('btn-reverse');
+      revBtn.textContent = state.reversed ? '⏪ Backwards: ON' : '⏪ Backwards: OFF';
+      revBtn.classList.toggle('active-toggle', state.reversed);
+      updateRobotRoomUI();
+      updatePresetUI();
+      setSkyTheme(state.skyTheme);
+
+      // Generate starter sound pack immediately (zero-mic instant play)
+      const ctx = ensureAudioContext();
+      starterPack = generateStarterSoundPack(ctx);
+      setActiveClip(starterPack.meow.buffer, starterPack.meow.name, starterPack.meow.emoji, true);
+      renderChopPads();
+      loadSavedClipsFromDB();
+
+      // Auto-run 14-gate verification if ?selftest=1
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('selftest') === '1') {
+          window.__voiceLabV1Tests();
+        }
+      } catch (_) {}
+    });
+  })();
+  </script>
+</body>
+</html>
